@@ -11,7 +11,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner">
-  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true">◇</span>BSD<sup>3</sup></a>
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
   <nav aria-label="Main navigation"><a href="/" aria-current="page">Home</a><a href="/handbook/">Handbook</a><a href="/releases/">Releases</a></nav>
   <a class="source-link" href="https://github.com/denislemire/bsd-cubed">GitHub</a>
 </div></header>
@@ -25,7 +25,13 @@
     <div class="actions"><a class="button primary" href="/handbook/">Read the handbook</a><a class="button secondary" href="/releases/">View releases</a></div>
   </div>
   <figure class="system-figure">
-    <div class="system-art" aria-hidden="true"><div class="orbit orbit-wide"></div><div class="orbit orbit-narrow"></div><div class="cube"><i></i><i></i><i></i></div></div>
+    <div class="system-art" role="img" aria-label="The BSD Desktop Daemon bridges GNOME session requests and FreeBSD native services.">
+      <div class="bridge" aria-hidden="true">
+        <div class="bridge-end"><span class="bridge-port"></span><span>GNOME</span></div>
+        <div class="bridge-center"><span class="bridge-daemon">bsddd</span><span>BSD Desktop Daemon</span></div>
+        <div class="bridge-end"><span class="bridge-port"></span><span>FreeBSD</span></div>
+      </div>
+    </div>
     <figcaption class="telemetry"><span class="status-dot"></span>Verified on physical hardware
       <dl><div><dt>Desktop</dt><dd>GNOME Shell 51.1</dd></div><div><dt>Session</dt><dd>Native Wayland</dd></div><div><dt>Login</dt><dd>GDM 51.0</dd></div></dl>
     </figcaption>
@@ -53,7 +59,7 @@
 </div></section>
 </main>
 <footer class="site-footer"><div class="wrap footer-inner">
-  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true">◇</span>BSD<sup>3</sup></a>
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
   <p>BSD Desktop Daemon · An independent open-source project</p>
   <a href="https://github.com/denislemire/bsd-cubed/issues">Report an issue</a>
 </div></footer>

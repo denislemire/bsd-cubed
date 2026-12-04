@@ -27,7 +27,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .header-inner, .footer-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 1.8rem; }
 .brand { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; font-size: 1.38rem; font-weight: 780; letter-spacing: -.07em; white-space: nowrap; }
 .brand sup { font-size: .65em; align-self: flex-start; margin-left: .085em; margin-top: .1em; }
-.mark { color: var(--accent); font-size: 1.5rem; line-height: 1; margin-right: .55rem; }
+.mark { position: relative; display: inline-block; width: 1.6rem; height: .95rem; margin-right: .55rem; color: var(--accent); }
+.mark::before { content: ""; position: absolute; inset: .14rem .16rem .26rem; border: 2px solid currentColor; border-bottom: 0; border-radius: .65rem .65rem 0 0; }
+.mark::after { content: ""; position: absolute; bottom: .06rem; left: .09rem; width: .28rem; height: .28rem; border-radius: 50%; background: currentColor; box-shadow: 1.14rem 0 currentColor; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: clamp(1rem, 3vw, 2.35rem); }
 .site-header nav a, .source-link { color: var(--muted); text-decoration: none; font-size: .94rem; }
 .site-header nav a:hover, .source-link:hover, .site-header nav [aria-current="page"] { color: var(--ink); }
@@ -47,16 +49,15 @@ h2 { font-size: clamp(1.75rem, 4vw, 2.85rem); font-weight: 720; }
 .secondary { color: var(--ink); }
 .secondary:hover { background: var(--surface); }
 .system-figure { margin: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--border); border-radius: .85rem; }
-.system-art { height: clamp(195px, 26vw, 310px); position: relative; display: grid; place-items: center; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 59%, #28524d 0%, #192e3c 52%, #132330 75%); }
-.system-art::before { content: ""; position: absolute; inset: -45%; background-image: linear-gradient(#8fdcc21c 1px, transparent 1px), linear-gradient(90deg, #8fdcc21c 1px, transparent 1px); background-size: 30px 30px; transform: rotate(-24deg) skewX(21deg); mask-image: radial-gradient(ellipse, black 22%, transparent 66%); }
-.orbit { position: absolute; width: 76%; height: 51%; border: 1px solid #a7edda38; border-radius: 50%; transform: rotate(-23deg); }
-.orbit-narrow { width: 63%; height: 42%; }
-.cube { position: relative; width: clamp(128px, 17vw, 192px); aspect-ratio: 200 / 224; filter: drop-shadow(0 9px 22px #0b2422a8); }
-.cube i { position: absolute; inset: 0; }
-.cube i:nth-child(1) { background: linear-gradient(135deg, #e2fff5, #71d7bf 66%, #3a877a); clip-path: polygon(50% 3%, 96% 27%, 50% 51%, 4% 27%); }
-.cube i:nth-child(2) { background: linear-gradient(145deg, #42b5a0, #27645c 75%); clip-path: polygon(4% 28%, 49.5% 52.5%, 49.5% 97%, 4% 72%); }
-.cube i:nth-child(3) { background: linear-gradient(145deg, #2f8e7e, #153732 84%); clip-path: polygon(50.5% 52.5%, 96% 28%, 96% 72%, 50.5% 97%); }
+.system-art { min-height: clamp(185px, 22vw, 283px); position: relative; display: grid; place-items: center; overflow: hidden; padding: 1.4rem;
+  background: radial-gradient(ellipse at 50% 44%, #25524c 0%, #1a3440 52%, #142432 85%); }
+.system-art::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(#a7edda16 1px, transparent 1px), linear-gradient(90deg, #a7edda16 1px, transparent 1px); background-size: 22px 22px; mask-image: radial-gradient(ellipse, black 25%, transparent 78%); }
+.bridge { display: grid; position: relative; grid-template-columns: 1fr minmax(7rem, 1.65fr) 1fr; width: 100%; max-width: 28rem; align-items: start; text-align: center; color: var(--accent); font: .875rem/1.35 var(--mono); }
+.bridge::before { content: ""; position: absolute; top: 1.65rem; inset-inline: 12%; height: 2px; background: #85dbc3; box-shadow: 0 0 12px #9bffe193; }
+.bridge-end, .bridge-center { display: grid; position: relative; justify-items: center; gap: .65rem; }
+.bridge-port { display: block; width: .9rem; height: .9rem; margin: 1.24rem 0 1.3rem; border: 2px solid var(--accent); border-radius: 50%; background: #1c373d; box-shadow: 0 0 0 .28rem #25494a; }
+.bridge-daemon { display: grid; place-items: center; width: 100%; min-height: 3.4rem; border: 1px solid #9be4d05e; border-radius: .55rem; color: #e2fff6; background: #173533; box-shadow: 0 0 23px #63dbc22b; font-size: clamp(1.32rem, 3vw, 1.86rem); font-weight: 650; letter-spacing: -.04em; }
+.bridge-center > span:last-child { color: #d3e8e5; }
 .telemetry { position: relative; padding: 1.1rem 1.35rem 1.2rem; color: var(--ink); border-top: 1px solid var(--border); font: 500 .875rem/1.5 var(--mono); }
 .telemetry dl { margin: .65rem 0 0; }
 .telemetry dl div, .verification dl div, .specs div, .release-specs div { display: flex; justify-content: space-between; gap: .85rem; padding-block: .38rem; }
