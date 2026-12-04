@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101924">
+<meta name="description" content="Compatibility, installation, upgrades, rollback and troubleshooting for the BSD³ GNOME 51 preview.">
+<title>Handbook · BSD³</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true">◇</span>BSD<sup>3</sup></a>
+  <nav aria-label="Main navigation"><a href="/">Home</a><a href="/handbook/" aria-current="page">Handbook</a><a href="/releases/">Releases</a></nav>
+  <a class="source-link" href="https://github.com/denislemire/bsd-cubed">GitHub</a>
+</div></header>
+<main id="main">
+
+<div class="wrap document">
+  <header class="page-heading"><p class="eyebrow">BSD³ handbook</p><h1>Try GNOME 51 on FreeBSD.</h1><p class="lead">Check the tested configuration, prepare a boot environment, and use the signed repository for your release.</p></header>
+  <div class="doc-layout">
+    <nav class="toc" aria-label="On this page"><a href="#compatibility">Compatibility</a><a href="#install">Install</a><a href="#upgrade">Upgrade and rollback</a><a href="#troubleshooting">Troubleshooting</a></nav>
+    <article class="prose">
+      <section id="compatibility"><h2>Compatibility</h2>
+        <dl class="specs">
+          <div><dt>Base and architecture</dt><dd>FreeBSD 15.2-STABLE, amd64</dd></div>
+          <div><dt>Desktop</dt><dd>GNOME Shell and Mutter 51.1, GDM 51.0</dd></div>
+          <div><dt>Hardware tested</dt><dd>Intel graphics on an amd64 laptop</dd></div>
+          <div><dt>Still open</dt><dd>Suspend and resume with a locked session, cameras, remote GDM login, and wider GPU coverage</dd></div>
+        </dl>
+        <p>The package ABI identifies the platform family. Use the tighter base and graphics compatibility notes on the <a href="/releases/">release page</a> when choosing a snapshot.</p>
+      </section>
+      <section id="install"><h2>Install the preview</h2>
+        <ol>
+          <li><p>Check the <a href="/releases/">release page</a> for a signed GNOME 51 snapshot that matches your system. You’ll find its repository configuration, public signing key and provenance there.</p></li>
+          <li><p>For a ZFS root, clone your working boot environment and boot the clone for the trial. Keep the original available in the boot menu.</p><pre><code>bectl create bsd3-preview
+bectl activate -t bsd3-preview
+reboot</code></pre></li>
+          <li><p>Follow the selected release’s repository instructions. Update its catalog and review the solver plan before installing. GDM is a separate package.</p><pre><code>pkg update -r BSD3
+pkg install -n bsd3-gnome51-desktop gdm</code></pre></li>
+          <li><p>Once the plan matches the release notes, install the packages. If the clone boots another display manager, disable its startup in the clone. Configure your graphics driver using the release notes, then enable D-Bus, BSD³ and GDM as root.</p><pre><code>pkg install bsd3-gnome51-desktop gdm
+sysrc dbus_enable=YES bsddd_enable=YES gdm_enable=YES
+reboot</code></pre>
+            <p>Test sign-in, lock and unlock, virtual console switching, and logout before making the trial boot environment your default.</p></li>
+        </ol>
+        <p><a href="https://docs.freebsd.org/en/books/handbook/zfs/">FreeBSD Handbook on ZFS</a> · <a href="https://github.com/denislemire/bsd-cubed/blob/main/docs/gnome51-patches.md">BSD³ GNOME 51 integration guide</a></p>
+      </section>
+      <section id="upgrade"><h2>Upgrade and rollback</h2>
+        <p>Keep the current repository snapshot and working boot environment. Test an upgrade in a new clone with the target snapshot’s configuration. Review the package plan first, especially the desktop, graphics and browser dependencies.</p>
+        <p>To roll back, select your original boot environment in the loader menu or use <code>bectl activate</code> with its name and reboot. Back up important data separately. A boot environment can share home and other datasets with the trial.</p>
+      </section>
+      <section id="troubleshooting"><h2>Troubleshooting</h2>
+        <ul>
+          <li><strong>Greeter unavailable.</strong> Switch to a text console and check the active boot environment, display service and console logs.</li>
+          <li><strong>Repository fails to update.</strong> Check the snapshot URL, trusted key and ABI against the release page.</li>
+          <li><strong>Reporting a problem.</strong> Include the base revision, GPU and driver, release snapshot and the relevant sanitized log excerpt.</li>
+        </ul>
+        <a href="https://github.com/denislemire/bsd-cubed/issues">Open the issue tracker</a>
+      </section>
+    </article>
+  </div>
+</div>
+
+</main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true">◇</span>BSD<sup>3</sup></a>
+  <p>BSD Desktop Daemon · An independent open-source project</p>
+  <a href="https://github.com/denislemire/bsd-cubed/issues">Report an issue</a>
+</div></footer>
+
+</body>
+</html>
