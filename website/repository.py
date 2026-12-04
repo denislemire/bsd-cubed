@@ -129,7 +129,7 @@ def prepare(args):
             if digest(target) != expected[path.name]:
                 raise ValueError(f'Input checksum mismatch: {path.name}')
             name, version, abi = run('pkg', 'query', '-F', str(target), '%n %v %q', capture_output=True).split()
-            if abi != ABI or name in names:
+            if abi not in {ABI, 'FreeBSD:15:*'} or name in names:
                 raise ValueError(f'Unexpected ABI or duplicate package: {path.name}')
             if name in {'bsd3-gnome51-desktop', 'gdm', 'gnome-shell', 'mutter'} and not version.startswith('51.'):
                 raise ValueError(f'Expected GNOME 51 package: {path.name}')
