@@ -82,7 +82,7 @@ dd { margin: 0; text-align: right; }
 .toc { position: sticky; top: 1.5rem; align-self: start; display: grid; gap: .3rem; border-left: 1px solid var(--border); padding-left: 1rem; }
 .toc a { color: var(--muted); padding-block: .2rem; }
 .toc a:hover { color: var(--ink); }
-.prose { max-width: 72ch; }
+.prose { min-width: 0; max-width: 72ch; }
 .prose section + section { margin-top: 3rem; scroll-margin-top: 1.5rem; }
 .prose p, .prose li, .release-card p { color: var(--muted); }
 .prose ol, .prose ul { padding-left: 1.35rem; }
@@ -95,6 +95,7 @@ pre code { overflow-wrap: normal; }
 .release-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; }
 .release-heading .eyebrow { margin-bottom: .5rem; }
 .state { border: 1px solid var(--border); padding: .2rem .65rem; border-radius: 2rem; font: .875rem/1.5 var(--mono); }
+.release-specs dd { overflow-wrap: anywhere; }
 .release-links { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; margin: 1.25rem 0; }
 .archive { margin-top: 3rem; }
 .archive h2 { font-size: 1.95rem; }
@@ -110,7 +111,7 @@ pre code { overflow-wrap: normal; }
   .header-inner .brand { margin-right: auto; }
   .header-inner .source-link { order: 1; }
   .header-inner nav { order: 2; width: 100%; padding-block: .3rem; }
-  .doc-layout { grid-template-columns: 1fr; gap: 1.6rem; }
+  .doc-layout { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
   .toc { position: static; }
   .specs div, .release-specs div { display: block; }
   .specs dd, .release-specs dd { text-align: left; }
