@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101924">
+<meta name="description" content="BSD³ brings GNOME Wayland and GDM to FreeBSD 15-STABLE with native session and device integration.">
+<title>BSD³ · GNOME Wayland on FreeBSD</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
+  <nav aria-label="Main navigation"><a href="/" aria-current="page">Home</a><a href="/handbook/">Handbook</a><a href="/releases/">Releases</a></nav>
+  <a class="source-link" href="https://github.com/denislemire/bsd-cubed">GitHub</a>
+</div></header>
+<main id="main">
+
+<section class="wrap hero">
+  <div>
+    <p class="eyebrow"><span class="status-dot"></span>Independent desktop preview · FreeBSD 15-STABLE</p>
+    <h1>GNOME Wayland.<br><span>On FreeBSD.</span></h1>
+    <p class="lead">BSD³ connects GNOME to FreeBSD’s native session and device services. On the tested laptop, GNOME 51 runs on Wayland with GDM handling login and logout.</p>
+    <div class="actions"><a class="button primary" href="/handbook/">Install GNOME 51</a><a class="button secondary" href="/releases/">View releases</a></div>
+  </div>
+  <figure class="system-figure">
+    <div class="system-art" role="img" aria-label="The BSD Desktop Daemon bridges GNOME session requests and FreeBSD native services.">
+      <div class="bridge" aria-hidden="true">
+        <div class="bridge-end"><span class="bridge-port"></span><span>GNOME</span></div>
+        <div class="bridge-center"><span class="bridge-daemon">bsddd</span><span>BSD Desktop Daemon</span></div>
+        <div class="bridge-end"><span class="bridge-port"></span><span>FreeBSD</span></div>
+      </div>
+    </div>
+    <figcaption class="telemetry"><span class="status-dot"></span>Verified on physical hardware
+      <dl><div><dt>Desktop</dt><dd>GNOME Shell 51.1</dd></div><div><dt>Session</dt><dd>Native Wayland</dd></div><div><dt>Login</dt><dd>GDM 51.0</dd></div></dl>
+    </figcaption>
+  </figure>
+</section>
+<section class="surface"><div class="wrap section split">
+  <div><p class="eyebrow">Hardware testing</p><h2>From the greeter to the desktop and back.</h2><p>On an amd64 laptop with Intel graphics, the GNOME session verified login, idle lock and password unlock, console switching, and logout to the GDM greeter.</p></div>
+  <div class="verification"><dl>
+    <div><dt>GDM and Wayland session</dt><dd class="passed">Verified</dd></div>
+    <div><dt>Idle lock and unlock</dt><dd class="passed">Verified</dd></div>
+    <div><dt>Virtual terminal switching</dt><dd class="passed">Verified</dd></div>
+    <div><dt>Locked suspend, camera, remote GDM</dt><dd>Open</dd></div>
+  </dl><a href="/handbook/#compatibility">Read the compatibility notes</a></div>
+</div></section>
+<section class="wrap section split">
+  <div><p class="eyebrow">How it works</p><h2>A native bridge for GNOME sessions.</h2></div>
+  <div><p>BSD³ implements the parts of login1 and sd-login that GNOME uses for session and seat management. It connects them to ConsoleKit, OpenPAM, devfs and FreeBSD services. Dinit supervises the GNOME user services.</p><a href="https://github.com/denislemire/bsd-cubed/blob/main/docs/gnome51-patches.md">Explore the architecture and port patches</a></div>
+</section>
+
+<section class="surface"><div class="wrap section split" id="about">
+  <div><p class="eyebrow">About BSD³</p><h2>An independent project.</h2></div>
+  <div><p>I wanted to run GNOME on my FreeBSD laptop. BSD³ is what I built to get the two working together, and I’m sharing the ports and notes so other people can try it. This is my independent project, with no affiliation, endorsement, or sponsorship from the FreeBSD or GNOME projects or their foundations.</p>
+    <p><a href="https://freebsdfoundation.org/legal/trademark-usage-terms-and-conditions/">FreeBSD®</a> and <a href="https://foundation.gnome.org/trademark-and-logo/">GNOME®</a> are registered trademarks of their respective foundations. BSD³ uses the names to identify the software it works with.</p>
+  </div>
+</div></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
+  <p>BSD Desktop Daemon · An independent open-source project</p>
+  <a href="https://github.com/denislemire/bsd-cubed/issues">Report an issue</a>
+</div></footer>
+
+</body>
+</html>

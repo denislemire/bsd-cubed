@@ -67,3 +67,5 @@ Laptop suspend is still unverified.
 ## Contributing
 
 Patches welcome. Please keep machine-identifying logs and credentials private.
+
+The [website and package repository](website/README.md) are maintained here.

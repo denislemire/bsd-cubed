@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101924">
+<meta name="description" content="Compatibility, installation, upgrades, rollback and troubleshooting for the BSD³ GNOME 51 preview.">
+<title>Handbook · BSD³</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
+  <nav aria-label="Main navigation"><a href="/">Home</a><a href="/handbook/" aria-current="page">Handbook</a><a href="/releases/">Releases</a></nav>
+  <a class="source-link" href="https://github.com/denislemire/bsd-cubed">GitHub</a>
+</div></header>
+<main id="main">
+
+<div class="wrap document">
+  <header class="page-heading"><p class="eyebrow">BSD³ handbook</p><h1>Try GNOME 51 on FreeBSD.</h1><p class="lead">Check the tested configuration, prepare a boot environment, and use the signed repository for your release.</p></header>
+  <div class="doc-layout">
+    <nav class="toc" aria-label="On this page"><a href="#compatibility">Compatibility</a><a href="#prepare">Prepare FreeBSD</a><a href="#install">Install packages</a><a href="#services">Enable services</a><a href="#first-login">First login</a><a href="#upgrade">Upgrade and rollback</a><a href="#troubleshooting">Troubleshooting</a></nav>
+    <article class="prose">
+      <section id="compatibility"><h2>Compatibility</h2>
+        <dl class="specs">
+          <div><dt>Base and architecture</dt><dd>FreeBSD 15.2-STABLE, amd64</dd></div>
+          <div><dt>Desktop</dt><dd>GNOME Shell and Mutter 51.1, GDM 51.0</dd></div>
+          <div><dt>Hardware tested</dt><dd>Intel graphics on an amd64 laptop</dd></div>
+          <div><dt>Still open</dt><dd>Suspend and resume with a locked session, cameras, remote GDM login, and wider GPU coverage</dd></div>
+        </dl>
+        <p>The package ABI identifies the platform family. Use the tighter base and graphics compatibility notes on the <a href="/releases/">release page</a> when choosing a snapshot.</p>
+      </section>
+      <section id="prepare"><h2>Prepare FreeBSD</h2>
+        <p>Start from a working FreeBSD 15-STABLE amd64 console login. Verify your base and graphics support before changing the desktop. Run system configuration commands as root.</p>
+        <pre><code>freebsd-version -kru
+uname -m
+uname -K</code></pre>
+        <p>For a ZFS root, clone your working boot environment and boot the clone for the trial. Keep the original available in the boot menu. Keep a separate backup of your data.</p>
+        <pre><code>bectl create bsd3-preview
+bectl activate -t bsd3-preview
+reboot</code></pre>
+        <p>In the clone, install the DRM driver that matches your GPU and running kernel. On the tested Intel laptop the module is <code>i915kms</code>. Once its matching package is installed, add it to <code>kld_list</code> and put your login account in <code>video</code>. Replace <code>YOUR_LOGIN</code> with the account name.</p>
+        <pre><code>sysrc kld_list+=i915kms
+pw groupmod video -m YOUR_LOGIN</code></pre>
+        <p>Add the following line to <code>/etc/fstab</code> if <code>/proc</code> has no entry. The trial reboot loads the graphics driver and mounts <code>/proc</code>.</p>
+        <pre><code>proc    /proc    procfs    rw    0    0</code></pre>
+        <p><a href="https://docs.freebsd.org/en/books/handbook/x11/#x-configuration">FreeBSD graphics drivers</a> · <a href="https://docs.freebsd.org/en/books/handbook/desktop/#gnome">FreeBSD GNOME prerequisites</a></p>
+      </section>
+      <section id="install"><h2>Configure pkg and install</h2>
+        <ol>
+          <li><p>On the <a href="/releases/#preview-title">GNOME 51 preview release</a>, copy the repository setup block. It fetches the preview’s public key, checks its SHA-256, and writes <code>/usr/local/etc/pkg/keys/bsd3.pub</code> and <code>/usr/local/etc/pkg/repos/BSD3.conf</code>. The configuration pins a signed snapshot.</p></li>
+          <li><p>Keep the official FreeBSD ports repository enabled for dependencies and inspect its URL with <code>pkg -vv</code>. The preview was checked against <code>latest</code>. If yours points to <code>quarterly</code>, override the URL under the same repository name.</p>
+            <details><summary>Example for the FreeBSD-ports repository</summary>
+              <p>Save this in <code>/usr/local/etc/pkg/repos/FreeBSD-ports.conf</code>. Use your existing repository name if it differs.</p>
+              <pre><code>FreeBSD-ports: {
+  url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest",
+  enabled: yes
+}</code></pre>
+            </details>
+            <p>Update both repositories and run the install preview. If the clone already has stock GNOME or GDM, review the replacement plan before accepting it.</p><pre><code>pkg update
+pkg install -n bsd3-gnome51-desktop gdm</code></pre></li>
+          <li><p>Verify that the plan selects the BSD³ desktop metapackage and GNOME 51 GDM from <code>BSD3</code>. Install only after reviewing any upgrades, replacements or removals the solver shows.</p><pre><code>pkg install bsd3-gnome51-desktop gdm
+pkg info bsd3-gnome51-desktop gdm gnome-shell mutter</code></pre></li>
+        </ol>
+      </section>
+      <section id="services"><h2>Enable the login services</h2>
+        <p>In the trial boot environment, disable the startup of any other display manager. For example, if you used SDDM, run <code>sysrc sddm_enable=NO</code>. The three required settings in <code>/etc/rc.conf</code> are:</p>
+        <pre><code>sysrc dbus_enable=YES bsddd_enable=YES gdm_enable=YES</code></pre>
+        <p><code>dbus</code> starts the system bus, <code>bsddd</code> supplies the session and seat integration, and <code>gdm</code> starts the Wayland greeter. ConsoleKit is a package dependency and is activated on the system bus. The BSD³ GDM package supplies its native service and PAM files.</p>
+        <dl class="specs">
+          <div><dt><code>/etc/rc.conf</code></dt><dd>Display manager, system services and GPU module</dd></div>
+          <div><dt><code>/etc/fstab</code></dt><dd>The <code>procfs</code> mount for <code>/proc</code></dd></div>
+          <div><dt><code>/usr/local/etc/pkg/repos/BSD3.conf</code></dt><dd>Signed package snapshot and key path</dd></div>
+          <div><dt><code>/usr/local/etc/gdm/custom.conf</code></dt><dd>Optional GDM settings. Start with the package defaults and leave Wayland enabled.</dd></div>
+          <div><dt><code>/usr/local/etc/pam.d/</code></dt><dd>Package-provided GDM authentication policies</dd></div>
+        </dl>
+      </section>
+      <section id="first-login"><h2>Reboot and sign in</h2>
+        <p>Because the first activation is a one-boot trial, select <code>bsd3-preview</code> for the next boot again. Reboot and choose <strong>GNOME</strong> from the GDM session menu if prompted. Sign in with your normal FreeBSD account. The preview ships the packaged GNOME-style greeter.</p>
+        <pre><code>bectl activate -t bsd3-preview
+reboot</code></pre>
+        <p>In a terminal inside GNOME, check that the session is Wayland. Then test locking and unlocking, switching to a text console and back, and logging out to GDM. After those checks, make the clone your default with <code>bectl activate bsd3-preview</code>.</p>
+        <pre><code>printenv XDG_SESSION_TYPE
+gnome-shell --version</code></pre>
+      </section>
+      <section id="upgrade"><h2>Upgrade and rollback</h2>
+        <p>Keep the current repository snapshot and working boot environment. Test an upgrade in a new clone with the target snapshot’s configuration. Review the package plan first, especially the desktop, graphics and browser dependencies.</p>
+        <p>To roll back, select your original boot environment in the loader menu or use <code>bectl activate</code> with its name and reboot. Back up important data separately. A boot environment can share home and other datasets with the trial.</p>
+      </section>
+      <section id="troubleshooting"><h2>Troubleshooting</h2>
+        <ul>
+          <li><strong>Greeter unavailable.</strong> Use a text console to check the active boot environment, driver and service status. Inspect <code>/var/log/messages</code> for errors.</li>
+          <li><strong>Repository fails to update.</strong> Check the snapshot URL, trusted key and ABI against the release page.</li>
+          <li><strong>Reporting a problem.</strong> Include the base revision, GPU and driver, release snapshot and the relevant sanitized log excerpt.</li>
+        </ul>
+        <pre><code>bectl list
+ls -l /dev/dri
+service dbus status
+service bsddd status
+service gdm status</code></pre>
+        <a href="https://github.com/denislemire/bsd-cubed/issues">Open the issue tracker</a>
+      </section>
+    </article>
+  </div>
+</div>
+
+</main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
+  <p>BSD Desktop Daemon · An independent open-source project</p>
+  <a href="https://github.com/denislemire/bsd-cubed/issues">Report an issue</a>
+</div></footer>
+
+</body>
+</html>
