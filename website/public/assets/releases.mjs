@@ -17,7 +17,7 @@ function renderRelease(release) {
     throw new Error('Unrecognized release manifest');
   }
   const baseURL = `https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/${release.snapshot}`;
-  state.textContent = 'Signed snapshot';
+  state.textContent = release.kind === 'laptop-preview' ? 'Signed laptop preview' : 'Signed snapshot';
   details.replaceChildren();
 
   const specs = addElement(details, 'dl', '', 'release-specs');
@@ -31,7 +31,10 @@ function renderRelease(release) {
     addElement(row, 'dd', value);
   }
 
-  addElement(details, 'p', 'On your trial boot environment, fetch and verify the signing key, then place the key and repository configuration at the paths shown below. Run these commands as root.');
+  if (release.kind === 'laptop-preview') {
+    addElement(details, 'p', 'This preview is based on the package versions running on the tested laptop. It uses the packaged GNOME-style greeter and leaves the laptop’s local theme and settings out.');
+  }
+  addElement(details, 'p', 'After booting the trial environment from the handbook, run this setup block as root. Keep your official FreeBSD latest repository enabled for dependencies.');
   const code = addElement(addElement(details, 'pre'), 'code');
   code.textContent = [
     'work=$(mktemp -d) &&',
@@ -41,10 +44,11 @@ function renderRelease(release) {
     '  mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys &&',
     '  install -m 0444 "$work/bsd3.pub" /usr/local/etc/pkg/keys/bsd3.pub &&',
     '  install -m 0444 "$work/BSD3.conf" /usr/local/etc/pkg/repos/BSD3.conf &&',
-    '  pkg update -r BSD3 &&',
+    '  pkg update &&',
     '  pkg install -n bsd3-gnome51-desktop gdm',
   ].join('\n');
 
+  addElement(details, 'p', 'Review the solver plan, then run pkg install bsd3-gnome51-desktop gdm. Continue with the handbook to enable the services and log in.');
   const links = addElement(details, 'div', '', 'release-links');
   for (const [label, file] of [
     ['Repository configuration', 'BSD3.conf'],

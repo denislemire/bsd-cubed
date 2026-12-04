@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare a signed BSD³ snapshot from a completed GNOME 51 CI build and publish it to R2."""
+"""Prepare a signed BSD³ snapshot from a GNOME 51 package set and publish it to R2."""
 
 import argparse
 import hashlib
@@ -94,7 +94,7 @@ def verify_catalog(url, snapshot_dir):
 
 def prepare(args):
     if not SNAPSHOT.fullmatch(args.snapshot):
-        raise ValueError('Snapshot must be the full Git revision followed by its CI build number')
+        raise ValueError('Snapshot must be the full Git revision followed by a unique numeric build identifier')
     if args.output.exists():
         raise ValueError(f'Output already exists: {args.output}')
 
@@ -106,17 +106,17 @@ def prepare(args):
         raise ValueError('The private signing key must be readable only by its owner')
     provenance = (ci / 'provenance.txt').read_text().splitlines()
     if not provenance or args.snapshot.split('-')[0] not in provenance:
-        raise ValueError('The source revision does not match the CI build provenance')
+        raise ValueError('The source revision does not match the recorded source provenance')
     if not re.fullmatch(r'15\.\d+-STABLE', provenance[0]):
         raise ValueError('Expected a FreeBSD 15-STABLE build')
 
     sources = regular_files(ci / 'sources')
     if not (ci / 'sources' / 'bsd-cubed-recipes.tar.gz').is_file() or len(sources) < 2:
-        raise ValueError('The CI source bundle is incomplete')
+        raise ValueError('The matching source bundle is incomplete')
     packages = regular_files(ci / 'packages' / 'All')
     expected = package_checksums(ci / 'SHA256SUMS')
     if len(expected) != len(packages) or set(expected) != {path.name for path in packages}:
-        raise ValueError('The package set does not match the CI checksum report')
+        raise ValueError('The package set does not match the input checksum report')
 
     with tempfile.TemporaryDirectory(prefix='bsd3-stage-', dir=args.output.parent) as temporary:
         stage = Path(temporary) / 'release'
@@ -127,7 +127,7 @@ def prepare(args):
             target = snapshot / 'All' / path.name
             shutil.copyfile(path, target)
             if digest(target) != expected[path.name]:
-                raise ValueError(f'CI checksum mismatch: {path.name}')
+                raise ValueError(f'Input checksum mismatch: {path.name}')
             name, version, abi = run('pkg', 'query', '-F', str(target), '%n %v %q', capture_output=True).split()
             if abi != ABI or name in names:
                 raise ValueError(f'Unexpected ABI or duplicate package: {path.name}')
@@ -135,7 +135,7 @@ def prepare(args):
                 raise ValueError(f'Expected GNOME 51 package: {path.name}')
             names.add(name)
         if not REQUIRED_PACKAGES <= names:
-            raise ValueError('The CI build lacks one or more GNOME 51 desktop packages')
+            raise ValueError('The input lacks one or more GNOME 51 desktop packages')
 
         run('pkg', 'repo', str(snapshot), f'rsa:{key}')
         if not all((snapshot / name).is_file() for name in CATALOG):
@@ -157,6 +157,7 @@ def prepare(args):
         (snapshot / 'sources.json').write_text(json.dumps(source_index, indent=2) + '\n')
         (stage / 'releases.json').write_text(json.dumps({'release': {
             'abi': ABI,
+            'kind': args.kind,
             'base': provenance[0],
             'snapshot': args.snapshot,
             'keySha256': digest(public_key),
@@ -253,9 +254,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(required=True)
     stage = commands.add_parser('prepare')
-    stage.add_argument('input', type=Path, help='completed dist/gnome51 directory')
+    stage.add_argument('input', type=Path, help='package and source directory in dist/gnome51 format')
     stage.add_argument('output', type=Path, help='new output directory')
-    stage.add_argument('--snapshot', required=True, help='full Git revision and CI build number')
+    stage.add_argument('--snapshot', required=True, help='full Git revision and unique numeric build identifier')
+    stage.add_argument('--kind', choices=('ci', 'laptop-preview'), default='ci')
     stage.add_argument('--signing-key', required=True, type=Path)
     stage.set_defaults(action=prepare)
 
