@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import tempfile
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 ABI = 'FreeBSD:15:amd64'
 ORIGIN = 'https://pkg.bsd3.sh'
@@ -237,7 +237,8 @@ def publish(args):
 
     url = snapshot_url(identifier)
     for name in ('bsd3.pub', 'BSD3.conf', 'sources.json', 'SHA256SUMS'):
-        with urlopen(f'{url}/{name}', timeout=30) as response:
+        request = Request(f'{url}/{name}', headers={'User-Agent': 'BSD3 release verifier/1.0'})
+        with urlopen(request, timeout=30) as response:
             if response.read() != (snapshot / name).read_bytes():
                 raise ValueError(f'Public snapshot verification failed for {name}')
     verify_catalog(url, snapshot)
