@@ -1,0 +1,8 @@
+bin/junction
+bin/re.sonny.Junction
+share/applications/re.sonny.Junction.desktop
+share/dbus-1/services/re.sonny.Junction.service
+share/icons/hicolor/scalable/apps/re.sonny.Junction.svg
+share/icons/hicolor/symbolic/apps/re.sonny.Junction-symbolic.svg
+share/metainfo/re.sonny.Junction.metainfo.xml
+share/re.sonny.Junction/re.sonny.Junction.src.gresource

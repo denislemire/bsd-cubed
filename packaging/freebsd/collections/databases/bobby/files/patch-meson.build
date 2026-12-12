@@ -1,0 +1,11 @@
+--- meson.build.orig
++++ meson.build
+@@ -35,7 +35,7 @@
+     'sh', '-c',
+     'cd ' + meson.project_source_root() + ' && ' +
+     'cargo build --release && ' +
+-    'cp target/release/' + command_name + ' ' + meson.project_build_root() + '/' + command_name
++    'cp "${CARGO_TARGET_DIR:-target}/release/' + command_name + '" ' + meson.project_build_root() + '/' + command_name
+   ],
+   output: command_name,
+   build_by_default: true,

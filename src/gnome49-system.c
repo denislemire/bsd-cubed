@@ -24,6 +24,11 @@ typedef struct {
     guint active_watch, owner_watch, removed_watch;
     gulong closed_watch;
     gboolean active, valid;
+#ifdef BSD3_GSM_SYSTEM_CLASS
+    guint shutdown_watch;
+    gboolean preparing;
+    GsmInhibitorFlag saved_flags;
+#endif
     int inhibitor;
     GsmInhibitorFlag held_flags;
 } GsmBsd3System;
@@ -125,6 +130,9 @@ static void set_property(GObject *object, guint property, const GValue *value, G
 static void finalize(GObject *object)
 {
     GsmBsd3System *s = (GsmBsd3System *)object;
+#ifdef BSD3_GSM_SYSTEM_CLASS
+    if (s->shutdown_watch) g_dbus_connection_signal_unsubscribe(s->bus, s->shutdown_watch);
+#endif
     if (s->active_watch) g_dbus_connection_signal_unsubscribe(s->bus, s->active_watch);
     if (s->removed_watch) g_dbus_connection_signal_unsubscribe(s->bus, s->removed_watch);
     if (s->owner_watch) g_dbus_connection_signal_unsubscribe(s->bus, s->owner_watch);
@@ -161,7 +169,7 @@ gboolean gsm_bsd3_system_idle_checked(GsmSystem *system, gboolean idle, GError *
     g_variant_unref(reply);
     return TRUE;
 }
-gboolean gsm_bsd3_system_inhibit_checked(GsmSystem *system, GsmInhibitorFlag flags, GError **error)
+static gboolean set_inhibitor(GsmSystem *system, GsmInhibitorFlag flags, const char *mode, GError **error)
 {
     GsmBsd3System *s = (GsmBsd3System *)system;
     GString *what;
@@ -172,7 +180,7 @@ gboolean gsm_bsd3_system_inhibit_checked(GsmSystem *system, GsmInhibitorFlag fla
     flags &= GSM_INHIBITOR_FLAG_LOGOUT | GSM_INHIBITOR_FLAG_SUSPEND | GSM_INHIBITOR_FLAG_IDLE;
     if (!connected(s, error)) return FALSE;
     if (!flags) { close_inhibitor(s); return TRUE; }
-    if (flags == s->held_flags) return TRUE;
+    if (flags == s->held_flags && strcmp(mode, "block") == 0) return TRUE;
     /* ConsoleKit documents one inhibitor per application. Replacement is a
      * release/reacquire operation, not an atomic upgrade; expose failures. */
     close_inhibitor(s);
@@ -183,7 +191,7 @@ gboolean gsm_bsd3_system_inhibit_checked(GsmSystem *system, GsmInhibitorFlag fla
     g_string_truncate(what, what->len - 1);
     reply = g_dbus_connection_call_with_unix_fd_list_sync(s->bus, s->owner,
         ROOT "/Manager", MANAGER, "Inhibit", g_variant_new("(ssss)", what->str,
-        "GNOME session", "Desktop session inhibitors", "block"),
+        "GNOME session", "Desktop session inhibitors", mode),
         G_VARIANT_TYPE("(h)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000,
         NULL, &fds, NULL, error);
     g_string_free(what, TRUE);
@@ -208,6 +216,17 @@ gboolean gsm_bsd3_system_inhibit_checked(GsmSystem *system, GsmInhibitorFlag fla
     s->inhibitor = fd; s->held_flags = flags;
     return TRUE;
 }
+gboolean gsm_bsd3_system_inhibit_checked(GsmSystem *system, GsmInhibitorFlag flags, GError **error)
+{
+#ifdef BSD3_GSM_SYSTEM_CLASS
+    GsmBsd3System *s = (GsmBsd3System *)system;
+    if (s->preparing) {
+        s->saved_flags = flags;
+        return TRUE;
+    }
+#endif
+    return set_inhibitor(system, flags, "block", error);
+}
 static gboolean unavailable(GsmSystem *s) { (void)s; return FALSE; }
 static void deny(GsmSystem *s)
 {
@@ -222,8 +241,10 @@ static void deny(GsmSystem *s)
 #endif
 }
 static void firmware(GsmSystem *s, gboolean enabled) { (void)enabled; deny(s); }
+#ifndef BSD3_GSM_SYSTEM_CLASS
 static void prepare(GsmSystem *s, gboolean restart)
 { (void)restart; g_signal_emit_by_name(s, "shutdown-prepared", FALSE); }
+#endif
 static void idle(GsmSystem *s, gboolean value)
 {
     GError *error = NULL;
@@ -245,18 +266,114 @@ static GsmActionAvailability action_unavailable(GsmSystem *s)
     return GSM_ACTION_UNAVAILABLE;
 }
 
+static GsmActionAvailability power_available(GsmSystem *system, const char *method)
+{
+    GsmBsd3System *s = (GsmBsd3System *)system;
+    if (!connected(s, NULL) || !s->active)
+        return GSM_ACTION_UNAVAILABLE;
+    g_autoptr(GVariant) reply = request(s, ROOT "/Manager", MANAGER, method,
+        NULL, G_VARIANT_TYPE("(s)"), NULL);
+    if (!reply)
+        return GSM_ACTION_UNAVAILABLE;
+    const char *answer;
+    g_variant_get(reply, "(&s)", &answer);
+    if (strcmp(answer, "yes") == 0) return GSM_ACTION_AVAILABLE;
+    if (strcmp(answer, "challenge") == 0) return GSM_ACTION_CHALLANGE;
+    return GSM_ACTION_UNAVAILABLE;
+}
+
+static GsmActionAvailability can_restart(GsmSystem *system)
+{
+    return power_available(system, "CanReboot");
+}
+
+static GsmActionAvailability can_shutdown(GsmSystem *system)
+{
+    return power_available(system, "CanPowerOff");
+}
+
+static void complete_shutdown(GsmSystem *system)
+{
+    GsmBsd3System *s = (GsmBsd3System *)system;
+    if (s->shutdown_watch) {
+        g_dbus_connection_signal_unsubscribe(s->bus, s->shutdown_watch);
+        s->shutdown_watch = 0;
+    }
+    close_inhibitor(s);
+    s->preparing = FALSE;
+}
+
+static void prepare_failed(GsmBsd3System *s)
+{
+    complete_shutdown((GsmSystem *)s);
+    inhibit((GsmSystem *)s, s->saved_flags);
+    g_signal_emit_by_name(s, "shutdown-prepared", FALSE);
+}
+
+static void shutdown_signal(GDBusConnection *bus, const char *sender,
+    const char *path, const char *iface, const char *signal, GVariant *args, gpointer data)
+{
+    GsmBsd3System *s = data;
+    gboolean starting;
+    (void)bus; (void)sender; (void)path; (void)iface; (void)signal;
+    if (!s->preparing || !g_variant_is_of_type(args, G_VARIANT_TYPE("(b)")))
+        return;
+    g_variant_get(args, "(b)", &starting);
+    if (starting) {
+        g_dbus_connection_signal_unsubscribe(s->bus, s->shutdown_watch);
+        s->shutdown_watch = 0;
+        g_signal_emit_by_name(s, "shutdown-prepared", TRUE);
+    }
+}
+
+static void power_requested(GObject *source, GAsyncResult *result, gpointer data)
+{
+    GsmBsd3System *s = data;
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GVariant) reply = g_dbus_connection_call_finish(
+        G_DBUS_CONNECTION(source), result, &error);
+    if (!reply && s->shutdown_watch) {
+        g_warning("ConsoleKit power request failed: %s", error->message);
+        prepare_failed(s);
+    }
+    g_object_unref(s);
+}
+
+static void prepare(GsmSystem *system, gboolean restart)
+{
+    GsmBsd3System *s = (GsmBsd3System *)system;
+    g_autoptr(GError) error = NULL;
+    if (!connected(s, NULL) || !s->active || s->preparing) {
+        g_signal_emit_by_name(s, "shutdown-prepared", FALSE);
+        return;
+    }
+    s->saved_flags = s->held_flags;
+    s->preparing = TRUE;
+    if (!set_inhibitor(system, GSM_INHIBITOR_FLAG_LOGOUT, "delay", &error)) {
+        g_warning("ConsoleKit shutdown inhibitor failed: %s", error->message);
+        prepare_failed(s);
+        return;
+    }
+    s->shutdown_watch = g_dbus_connection_signal_subscribe(s->bus, s->owner,
+        MANAGER, "PrepareForShutdown", ROOT "/Manager", NULL, 0, shutdown_signal, s, NULL);
+    g_dbus_connection_call(s->bus, s->owner, ROOT "/Manager", MANAGER,
+        restart ? "Reboot" : "PowerOff", g_variant_new("(b)", TRUE),
+        G_VARIANT_TYPE("()"), G_DBUS_CALL_FLAGS_NO_AUTO_START, G_MAXINT,
+        NULL, power_requested, g_object_ref(s));
+}
+
 static void gsm_bsd3_system_class_init(GsmBsd3SystemClass *class)
 {
     G_OBJECT_CLASS(class)->finalize = finalize;
     class->can_switch_user = unavailable;
-    class->can_shutdown = action_unavailable;
-    class->can_restart = action_unavailable;
+    class->can_shutdown = can_shutdown;
+    class->can_restart = can_restart;
     class->can_restart_to_firmware_setup = unavailable;
     class->can_suspend = action_unavailable;
     class->suspend = deny;
     class->set_restart_to_firmware_setup = firmware;
     class->prepare_shutdown = prepare;
-    class->complete_shutdown = deny;
+    class->complete_shutdown = complete_shutdown;
     class->set_session_idle = idle;
     class->set_inhibitors = inhibit;
 }

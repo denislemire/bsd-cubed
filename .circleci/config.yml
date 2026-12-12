@@ -8,31 +8,36 @@ parameters:
 # One disposable FreeBSD executor: bound peak RAM and preserve one coherent
 # candidate/source set. Hardware rollout and catalogue publication are separate.
 jobs:
-  check-freebsd16:
+  build-laptop:
     parameters:
+      major:
+        type: string
+      image:
+        type: string
       size:
-        type: enum
-        enum: [small, medium, large]
-      cpus:
-        type: integer
+        type: string
     machine:
-      image: freebsd-16-current
-    resource_class: freebsd.pkg-<< parameters.size >>-demand
+      image: << parameters.image >>
+    resource_class: << parameters.size >>
+    environment:
+      BSD3_MAJOR: << parameters.major >>
+      ASSUME_ALWAYS_YES: "yes"
     steps:
+      - checkout
       - run:
-          name: Verify FreeBSD CURRENT, CPU allocation and package ABI
+          name: Bootstrap FreeBSD build dependencies
           command: |
             set -eu
-            uname -a
             uname -KU
-            sysctl hw.ncpu hw.physmem
-            df -h /
-            id
-            test "$(uname -m)" = amd64
-            test "$(sysctl -n hw.ncpu)" = "<< parameters.cpus >>"
-            test "$(uname -U)" -ge 1600000
-            export ASSUME_ALWAYS_YES=yes
-            test "$(pkg config ABI)" = FreeBSD:16:amd64
+            test "$(pkg config ABI)" = "FreeBSD:${BSD3_MAJOR}:amd64"
+            pkg install -y git python312 pkgconf meson ninja gettext-tools bison
+      - run:
+          name: Build and check the GNOME 51 desktop and collections
+          no_output_timeout: 90m
+          command: python3.12 tools/ci-gnome51-laptop.py
+      - store_artifacts:
+          path: dist/FreeBSD<< parameters.major >>
+          destination: FreeBSD<< parameters.major >>
   freebsd-build-test-package:
     environment:
       BSD3_USERSESSION: "yes"
@@ -161,22 +166,20 @@ jobs:
                   sh tools/publish-gnome51.sh
 
 workflows:
-  check-package-builders:
+  laptop-packages:
     when:
       equal: [ci/gnome51-freebsd16, << pipeline.git.branch >>]
     jobs:
-      - check-freebsd16:
-          name: check-small
-          size: small
-          cpus: 2
-      - check-freebsd16:
-          name: check-medium
-          size: medium
-          cpus: 8
-      - check-freebsd16:
-          name: check-large
-          size: large
-          cpus: 32
+      - build-laptop:
+          name: gnome51-freebsd16
+          major: "16"
+          image: freebsd-16-current
+          size: freebsd.pkg-large-demand
+      - build-laptop:
+          name: gnome51-freebsd15
+          major: "15"
+          image: freebsd-15.1:current
+          size: freebsd.medium
   build:
     unless:
       or:

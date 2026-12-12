@@ -47,6 +47,29 @@ static void rejected(GsmSystem *s, GError *error, gpointer data)
     denied++;
 }
 #endif
+#ifdef BSD3_GSM_SYSTEM_CLASS
+static void prepared(GsmSystem *s, gboolean success, gpointer data)
+{
+    (void)s;
+    *(int *)data = success ? 1 : -1;
+}
+static void test_power(GsmSystem *s, gboolean restart)
+{
+    int result = 0;
+    gulong handler = g_signal_connect(s, "shutdown-prepared", G_CALLBACK(prepared), &result);
+    gsm_system_prepare_shutdown(s, restart);
+    gint64 end = g_get_monotonic_time() + 3000000;
+    while (!result && g_get_monotonic_time() < end) {
+        while (g_main_context_iteration(NULL, FALSE)) {}
+        g_usleep(1000);
+    }
+    g_assert_cmpint(result, ==, 1);
+    counters(1, TRUE, "shutdown");
+    gsm_system_complete_shutdown(s);
+    counters(1, FALSE, NULL);
+    g_signal_handler_disconnect(s, handler);
+}
+#endif
 static void test_native_system(void)
 {
     GError *error=NULL;GsmSystem *s;GVariant *r;guint32 pid;
@@ -77,8 +100,15 @@ static void test_native_system(void)
     emit_active(FALSE);state(s,FALSE);emit_active(TRUE);state(s,TRUE);
 #ifdef BSD3_GSM_SYSTEM_CLASS
     g_assert_cmpint(gsm_system_get_session_class(s), ==, GSM_SESSION_CLASS_USER);
-    g_assert_cmpint(gsm_system_can_shutdown(s), ==, GSM_ACTION_UNAVAILABLE);
+    g_assert_cmpint(gsm_system_can_shutdown(s), ==, GSM_ACTION_AVAILABLE);
+    g_assert_cmpint(gsm_system_can_restart(s), ==, GSM_ACTION_AVAILABLE);
+    mode("power-no");
     g_assert_cmpint(gsm_system_can_restart(s), ==, GSM_ACTION_UNAVAILABLE);
+    mode("power-challenge");
+    g_assert_cmpint(gsm_system_can_shutdown(s), ==, GSM_ACTION_CHALLANGE);
+    mode("system");
+    test_power(s, FALSE);
+    test_power(s, TRUE);
     g_assert_cmpint(gsm_system_can_suspend(s), ==, GSM_ACTION_UNAVAILABLE);
     g_assert_false(gsm_system_can_restart_to_firmware_setup(s));
 #else
