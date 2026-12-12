@@ -1,6 +1,8 @@
 PORTNAME=	junction
 DISTVERSION=	1.13
 CATEGORIES=	deskutils gnome
+# The stock junction package is a font from x11-fonts/junction.
+PKGNAMEPREFIX=	gnome-
 USE_GITHUB=	yes
 GH_ACCOUNT=	sonnyp
 GH_PROJECT=	Junction
