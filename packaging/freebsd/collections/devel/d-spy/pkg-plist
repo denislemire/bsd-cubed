@@ -1,8 +1,6 @@
-/you/have/to/check/what/makeplist/gives/you
 bin/d-spy
 share/applications/org.gnome.dspy.desktop
 share/dbus-1/services/org.gnome.dspy.service
-share/glib-2.0/schemas/org.gnome.dspy.gschema.xml
 share/icons/hicolor/scalable/apps/org.gnome.dspy.svg
 share/icons/hicolor/symbolic/apps/org.gnome.dspy-symbolic.svg
 share/locale/az/LC_MESSAGES/d-spy.mo
