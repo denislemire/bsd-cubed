@@ -1,5 +1,14 @@
 # What I have running
 
+## GNOME Disks on 12 December 2026
+
+On FreeBSD 16.0-CURRENT with bsdisks 0.41_2, selecting a partition
+crashed GNOME Disks 46.1. The local 46.1_1 build passed the same
+selection test for the disk and four partitions in an isolated X session
+against the running system bus. No filesystem operations were performed.
+
+## Desktop baseline
+
 Updated 24 November 2026. Dated notes in this directory are older lab
 scribbles. This page and the root README are the current story.
 
