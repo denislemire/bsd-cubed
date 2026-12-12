@@ -15,7 +15,7 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 
 BUILD_DEPENDS=	blueprint-compiler:devel/blueprint-compiler
 LIB_DEPENDS=	libsoup-3.0.so:devel/libsoup3
-RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}Babel>0:devel/py-babel@${PY_FLAVOR}
+RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}babel>0:devel/py-babel@${PY_FLAVOR}
 
 USES=		desktop-file-utils gettext gnome meson pkgconfig gstreamer python
 USE_GNOME=	glib20 gtk40 libadwaita introspection:build pygobject3
