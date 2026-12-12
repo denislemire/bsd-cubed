@@ -1,5 +1,6 @@
 PORTNAME=	gnome-disk-utility
 DISTVERSION=	46.1
+PORTREVISION=	1
 CATEGORIES=	sysutils gnome
 MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome
