@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101924">
+<meta name="description" content="Follow BSD³ package updates, signed add-ons and changes in the FreeBSD ports tree.">
+<title>Changelog · BSD³</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
+  <nav aria-label="Main navigation"><a href="/">Home</a><a href="/handbook/">Handbook</a><a href="/releases/">Releases</a><a href="/changelog/" aria-current="page">Changelog</a></nav>
+  <a class="source-link" href="https://github.com/denislemire/bsd-cubed">GitHub</a>
+</div></header>
+<main id="main" class="wrap document">
+  <header class="page-heading">
+    <p class="eyebrow">BSD³ packages</p>
+    <h1>Changelog</h1>
+    <p class="lead">What changed in the desktop preview, optional packages and ports under development.</p>
+  </header>
+  <div class="prose changes">
+    <section id="gnome-disks">
+      <p class="eyebrow"><time datetime="2026-12-12">12 December 2026</time> · Published add-on</p>
+      <h2>GNOME Disks stays open when you select a partition</h2>
+      <p><code>gnome-disk-utility-46.1_1</code> handles missing filesystem information from bsdisks. When the service cannot report support for resizing, repairing, formatting or checking a filesystem, Disks leaves those operations unavailable.</p>
+      <p>Both builds passed disk and partition selection tests on FreeBSD 16. The FreeBSD 15 build used a 15.2-STABLE build environment and still needs a runtime test on a FreeBSD 15 kernel.</p>
+      <ul>
+        <li><strong>FreeBSD 15 amd64</strong> · <a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/collections/gnome-disks/snapshots/44a3734a77caef6d3d3b2f2872eac2b1fb606bc3-20261212192434/BSD3-Disks.conf">Repository config</a> · <a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/collections/gnome-disks/snapshots/44a3734a77caef6d3d3b2f2872eac2b1fb606bc3-20261212192434/SHA256SUMS">Checksums</a> · <a href="https://github.com/denislemire/bsd-cubed/pull/39">PR #39</a></li>
+        <li><strong>FreeBSD 16 amd64</strong> · <a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/collections/gnome-disks/snapshots/9139ed4d5b0b5bf91fd7e34325d4ce48e9de72be-20261212192434/BSD3-Disks.conf">Repository config</a> · <a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/collections/gnome-disks/snapshots/9139ed4d5b0b5bf91fd7e34325d4ce48e9de72be-20261212192434/SHA256SUMS">Checksums</a> · <a href="https://github.com/denislemire/bsd-cubed/pull/38">PR #38</a></li>
+      </ul>
+      <p>These signed add-ons are separate from the desktop snapshot. On an existing BSD³ installation with the <a href="/handbook/#install">trusted signing key</a>, save the config for your system as <code>/usr/local/etc/pkg/repos/BSD3-Disks.conf</code>. Preview the change before installing.</p>
+      <pre><code>pkg update -r BSD3-Disks
+pkg install -n gnome-disk-utility</code></pre>
+      <p>If the plan selects 46.1_1 and the dependency changes look right, run <code>pkg install gnome-disk-utility</code> and reopen Disks.</p>
+    </section>
+    <section id="junction">
+      <p class="eyebrow"><time datetime="2026-12-11">11 December 2026</time> · Pending publication</p>
+      <h2>Junction gets a distinct package name</h2>
+      <p>The link chooser is now <code>gnome-junction-1.13</code> in the <a href="https://github.com/denislemire/bsd-cubed/commit/e86aafd">FreeBSD 15</a> and <a href="https://github.com/denislemire/bsd-cubed/commit/179e63d">FreeBSD 16</a> amd64 build plans. This lets it coexist with the Junction font.</p>
+    </section>
+    <section id="gnome51">
+      <p class="eyebrow"><time datetime="2026-12-04">4 December 2026</time> · Published preview</p>
+      <h2>GNOME 51 on FreeBSD 15.2-STABLE</h2>
+      <p>The signed amd64 preview includes 66 BSD³ packages, including GNOME Shell 51.1_5, Mutter 51.1_1 and GDM 51.0_4.</p>
+      <p>In <code>gnome-system-monitor-51.1_1</code>, the File Systems tab now shows ZFS dataset names without adding the current directory, even after a refresh. <a href="https://github.com/denislemire/bsd-cubed/pull/36">Review the fix</a>.</p>
+      <p><a href="/releases/">Desktop repository and checksums</a> · <a href="/handbook/">Installation and rollback</a></p>
+    </section>
+  </div>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
+  <p>BSD Desktop Daemon · An independent open-source project</p>
+  <a href="https://github.com/denislemire/bsd-cubed/issues">Report an issue</a>
+</div></footer>
+</body>
+</html>

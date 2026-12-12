@@ -117,3 +117,10 @@ pre code { overflow-wrap: normal; }
   .specs div, .release-specs div { display: block; }
   .specs dd, .release-specs dd { text-align: left; }
 }
+.changes section { border-top: 1px solid var(--border); padding-top: 1.6rem; }
+.changes .eyebrow { color: var(--accent); }
+.changes h2 { font-size: clamp(1.6rem, 3.5vw, 2.25rem); }
+@media (max-width: 380px) {
+  .site-header nav { column-gap: .65rem; }
+  .site-header nav a { font-size: .85rem; }
+}
