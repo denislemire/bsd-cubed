@@ -18,7 +18,9 @@ if major not in ('15', '16'):
     sys.exit('Expected FreeBSD 15 or 16')
 out = repo / 'dist' / ('FreeBSD'+major)
 jobs = min(24, int(os.sysconf('SC_NPROCESSORS_ONLN')))
-packages = out / 'packages'
+# Only complete builds enter CircleCI artifact storage. Keep partial packages
+# beside the artifact directory on the disposable executor.
+packages = out.with_name('.packages-' + major)
 logs = out / 'logs'
 
 
@@ -110,12 +112,13 @@ def main():
         with (out/'built.txt').open('a') as manifest:
             print(result, file=manifest)
         print('BUILT', result, flush=True)
+    if len(done) != len(rows):
+        sys.exit(f'{len(done)}/{len(rows)} packages built')
     sp.run(['pkg','repo', packages], check=True)
     with (out/'SHA256SUMS').open('w') as checksums:
         for path in sorted((packages/'All').glob('*.pkg')):
             print(capture('sha256','-q',path), ' ', path.relative_to(packages), file=checksums)
-    if len(done) != len(rows):
-        sys.exit(f'{len(done)}/{len(rows)} packages built')
+    packages.rename(out / 'packages')
 
 
 if __name__ == '__main__':
