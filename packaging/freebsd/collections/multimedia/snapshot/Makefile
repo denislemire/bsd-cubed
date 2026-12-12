@@ -12,7 +12,7 @@ LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
 LIB_DEPENDS=	libgraphene-1.0.so:graphics/graphene \
-		LIB_DEPENDS=	libglycin-2.so:graphics/glycin \
+		libglycin-2.so:graphics/glycin \
 		libglycin-gtk4-2.so:graphics/glycin
 
 USES=		cargo desktop-file-utils gettext gnome gstreamer meson pkgconfig tar:xz

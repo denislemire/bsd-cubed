@@ -12,7 +12,7 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 
 LIB_DEPENDS=	libgraphene-1.0.so:graphics/graphene \
 		libportal.so:deskutils/libportal \
-		LIB_DEPENDS=	libglycin-2.so:graphics/glycin \
+		libglycin-2.so:graphics/glycin \
 		libgudev-1.0.so:devel/libgudev \
 		libhidapi.so:comms/hidapi \
 		libjson-glib-1.0.so:devel/json-glib \
