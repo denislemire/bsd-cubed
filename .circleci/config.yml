@@ -175,11 +175,6 @@ workflows:
           major: "16"
           image: freebsd-16-current
           size: freebsd.pkg-large-demand
-      - build-laptop:
-          name: gnome51-freebsd15
-          major: "15"
-          image: freebsd-15.1:current
-          size: freebsd.medium
   build:
     unless:
       or:
