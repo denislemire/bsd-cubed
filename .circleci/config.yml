@@ -30,6 +30,11 @@ jobs:
             set -eu
             uname -KU
             test "$(pkg config ABI)" = "FreeBSD:${BSD3_MAJOR}:amd64"
+            # RELEASE defaults to quarterly. Match the current ports used by the overlay.
+            install -d /usr/local/etc/pkg/repos
+            printf '%s\n' 'FreeBSD-ports: { url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/FreeBSD.conf
+            pkg update -f -r FreeBSD-ports
+            pkg rquery -U -r FreeBSD-ports '%n-%v' automake pango fontconfig meson
             pkg install -y git python312 expat pkgconf meson ninja gettext-tools bison
             python3.12 -c 'from xml.parsers import expat; expat.ParserCreate().Parse("<probe/>", True)'
       - run:
