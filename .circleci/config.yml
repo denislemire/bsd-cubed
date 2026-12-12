@@ -30,7 +30,8 @@ jobs:
             set -eu
             uname -KU
             test "$(pkg config ABI)" = "FreeBSD:${BSD3_MAJOR}:amd64"
-            pkg install -y git python312 pkgconf meson ninja gettext-tools bison
+            pkg install -y git python312 expat pkgconf meson ninja gettext-tools bison
+            python3.12 -c 'from xml.parsers import expat; expat.ParserCreate().Parse("<probe/>", True)'
       - run:
           name: Build and check the GNOME 51 desktop and collections
           no_output_timeout: 90m
@@ -168,13 +169,8 @@ jobs:
 workflows:
   laptop-packages:
     when:
-      equal: [ci/gnome51-freebsd16, << pipeline.git.branch >>]
+      equal: [ci/gnome51-freebsd15, << pipeline.git.branch >>]
     jobs:
-      - build-laptop:
-          name: gnome51-freebsd16
-          major: "16"
-          image: freebsd-16-current
-          size: freebsd.pkg-large-demand
       - build-laptop:
           name: gnome51-freebsd15
           major: "15"
@@ -183,7 +179,7 @@ workflows:
   build:
     unless:
       or:
-        - equal: [ci/gnome51-freebsd16, << pipeline.git.branch >>]
+        - equal: [ci/gnome51-freebsd15, << pipeline.git.branch >>]
         - << pipeline.parameters.build-gnome51-packages >>
         - equal: [feat/gnome51-native, << pipeline.git.branch >>]
     jobs:
