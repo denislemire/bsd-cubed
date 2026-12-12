@@ -8,6 +8,31 @@ parameters:
 # One disposable FreeBSD executor: bound peak RAM and preserve one coherent
 # candidate/source set. Hardware rollout and catalogue publication are separate.
 jobs:
+  check-freebsd16:
+    parameters:
+      size:
+        type: enum
+        enum: [small, medium, large]
+      cpus:
+        type: integer
+    machine:
+      image: freebsd-16-current
+    resource_class: freebsd.pkg-<< parameters.size >>-demand
+    steps:
+      - run:
+          name: Verify FreeBSD CURRENT, CPU allocation and package ABI
+          command: |
+            set -eu
+            uname -a
+            uname -KU
+            sysctl hw.ncpu hw.physmem
+            df -h /
+            id
+            test "$(uname -m)" = amd64
+            test "$(sysctl -n hw.ncpu)" = "<< parameters.cpus >>"
+            test "$(uname -U)" -ge 1600000
+            export ASSUME_ALWAYS_YES=yes
+            test "$(pkg config ABI)" = FreeBSD:16:amd64
   freebsd-build-test-package:
     environment:
       BSD3_USERSESSION: "yes"
@@ -136,9 +161,26 @@ jobs:
                   sh tools/publish-gnome51.sh
 
 workflows:
+  check-package-builders:
+    when:
+      equal: [ci/gnome51-freebsd16, << pipeline.git.branch >>]
+    jobs:
+      - check-freebsd16:
+          name: check-small
+          size: small
+          cpus: 2
+      - check-freebsd16:
+          name: check-medium
+          size: medium
+          cpus: 8
+      - check-freebsd16:
+          name: check-large
+          size: large
+          cpus: 32
   build:
     unless:
       or:
+        - equal: [ci/gnome51-freebsd16, << pipeline.git.branch >>]
         - << pipeline.parameters.build-gnome51-packages >>
         - equal: [feat/gnome51-native, << pipeline.git.branch >>]
     jobs:
