@@ -1,0 +1,60 @@
+.\" SPDX-License-Identifier: BSD-2-Clause
+.Dd December 13, 2026
+.Dt BSD3CTL 1
+.Os
+.Sh NAME
+.Nm bsd3ctl
+.Nd inspect desktop sessions and seats over D-Bus
+.Sh SYNOPSIS
+.Nm
+.Cm status | sessions | seats | doctor
+.Nm
+.Fl h | Fl Fl help
+.Sh DESCRIPTION
+.Nm
+queries the login1 manager on the system bus.
+Run it as an ordinary user.
+It does not request control of devices or change sessions.
+.Bl -tag -width sessions
+.It Cm status
+Show the unique bus name and process ID of the login1 owner,
+then count sessions and seats.
+The owner may be a different implementation of login1.
+.It Cm sessions
+List session IDs, numeric user IDs, user names and seat names.
+A dash denotes an unavailable user name or seat.
+.It Cm seats
+List seat names and login1 object paths.
+.It Cm doctor
+Check the system bus, ConsoleKit and login1 ownership,
+then test session and seat enumeration.
+Checks can fail independently.
+A working service with no sessions is valid.
+Success does not establish that authentication, device revocation,
+locking or suspend works.
+.El
+.Pp
+The lists use tab-separated columns with a header.
+String fields use backslash escapes for control and non-ASCII bytes.
+The results are separate observations and may change during a query.
+A change of login1 owner is an error.
+.Sh ENVIRONMENT
+.Bl -tag -width DBUS_SYSTEM_BUS_ADDRESS
+.It Ev DBUS_SYSTEM_BUS_ADDRESS
+Overrides the system bus address for this client.
+Unset it when diagnosing the host from a test environment.
+.El
+.Sh EXIT STATUS
+.Ex -std
+Invalid arguments return 64.
+.Sh EXAMPLES
+Check the service before reporting a problem:
+.Bd -literal -offset indent
+bsd3ctl status
+bsd3ctl doctor
+.Ed
+.Pp
+Review user names and session identifiers before sharing output.
+.Sh SEE ALSO
+.Xr bsd3-session 1 ,
+.Xr bsddd 8

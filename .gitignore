@@ -1,4 +1,5 @@
 /bsddd
+/bsd3ctl
 /login.o
 /libbsd3-login.a
 /mock-ck

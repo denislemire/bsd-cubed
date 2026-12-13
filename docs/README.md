@@ -3,6 +3,7 @@
 Start with the root [README](../README.md). [STATUS.md](STATUS.md) is the
 short “what runs on my box” list.
 
+- [Session and seat diagnostics](../README.md#inspect-a-running-desktop)
 - [GNOME 51 packages and changelogs](PACKAGES.md)
 - [GNOME 51 patches and GDM integration](gnome51-patches.md)
 - [Installation, Wi-Fi and WireGuard](https://bsd3.sh/handbook/)

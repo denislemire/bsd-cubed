@@ -76,6 +76,19 @@ while [ "$i" -lt 5 ]; do
 done
 [ "$decoy_ready" -eq 1 ]
 ./test-hardening
+./bsd3ctl --help | grep -q 'status'
+for args in "" "unknown" "seats extra"; do
+    result=0
+    ./bsd3ctl $args >"$test_tmp/usage" 2>&1 || result=$?
+    [ "$result" -eq 64 ]
+done
+for cmd in status sessions seats doctor; do
+    if ./bsd3ctl "$cmd" >"$test_tmp/absent" 2>&1; then
+        echo "bsd3ctl $cmd accepted a missing login1 service" >&2
+        exit 1
+    fi
+    grep -q 'login1' "$test_tmp/absent"
+done
 dbus-monitor --system >"$test_tmp/monitor.log" 2>&1 &
 monitor_pid=$!
 ./mock-ck >"$test_tmp/mock.log" 2>&1 &
@@ -107,6 +120,33 @@ export LD_PRELOAD="$preload${LD_PRELOAD:+:$LD_PRELOAD}"
 export DYLD_INSERT_LIBRARIES="$preload${DYLD_INSERT_LIBRARIES:+:$DYLD_INSERT_LIBRARIES}"
 export BSD3_REDIRECT_SYSTEM_BUS_FROM="$default_bus_path"
 export BSD3_REDIRECT_SYSTEM_BUS_TO="$private_sock"
+./bsd3ctl status >"$test_tmp/status"
+grep -Fq "(PID $daemon_pid)" "$test_tmp/status"
+grep -Eq '^Sessions: 5$' "$test_tmp/status"
+grep -q '^Seats: 1$' "$test_tmp/status"
+./bsd3ctl sessions >"$test_tmp/sessions"
+grep -q '^Session1[[:space:]]' "$test_tmp/sessions"
+./bsd3ctl seats >"$test_tmp/seats"
+grep -q '^seat0[[:space:]]/org/freedesktop/login1/seat/' "$test_tmp/seats"
+./bsd3ctl doctor >"$test_tmp/doctor"
+grep -q '^OK  ConsoleKit owner' "$test_tmp/doctor"
+grep -q '^OK  Seats: 1$' "$test_tmp/doctor"
+set_mock_mode() {
+    gdbus call --system --dest org.freedesktop.ConsoleKit \
+        --object-path /org/freedesktop/ConsoleKit/Manager \
+        --method org.bsd3.Test.SetMode "$1" >/dev/null
+}
+set_mock_mode empty
+./bsd3ctl status >"$test_tmp/status"
+grep -q '^Sessions: 0$' "$test_tmp/status"
+set_mock_mode bad-path
+if ./bsd3ctl doctor >"$test_tmp/bad" 2>&1; then
+    echo 'bsd3ctl doctor accepted malformed session data' >&2
+    exit 1
+fi
+grep -q 'ListSessions' "$test_tmp/bad"
+set_mock_mode normal
+echo 'PASS: bsd3ctl status, sessions, seats, doctor and missing login1'
 ./test-login
 if ! grep -q 'member=GetConnectionCredentials' "$test_tmp/monitor.log"; then
     echo 'FAIL: daemon did not call GetConnectionCredentials' >&2
