@@ -15,6 +15,16 @@ and the [package catalog](PACKAGES.md).
 Airwave, WireGuard and OmniBook hotkeys are independent port directories
 under `packaging/freebsd`. Each has a test target and a package manifest.
 See the [handbook](https://bsd3.sh/handbook/#airwave) for setup.
+The [local upgrade record](STATUS.md#local-bridge-upgrade-13-december)
+distinguishes the installed package from the process currently managing
+devices. Check the installed version and live owner separately.
+
+```sh
+/usr/local/sbin/pkg query '%n-%v %q locked=%k' bsd-cubed
+bsd3ctl status
+bsd3ctl doctor
+```
+
 The older CI bootstrap below can accept an older ConsoleKit than the
 current bridge requires. Build the current overlay first.
 

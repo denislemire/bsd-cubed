@@ -6,16 +6,44 @@ scribbles. This page and the root README are the current story.
 ## GNOME 51 with GDM
 
 FreeBSD 16.0-CURRENT amd64 is running GDM 51.0_4, GNOME Shell 51.1_5,
-Mutter 51.1_1 and GNOME Session 51.0_1 with bsd-cubed 0.2.0.a3_8,
+Mutter 51.1_1 and GNOME Session 51.0_1 with the _8 daemon,
 ConsoleKit 2.0.0_6 and Dinit 0.19.4. The maintainer reports reliable
 GDM login. Console switching and screen locking mostly work.
 Airwave 0.1.0.a4_1 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
 
-The _9 bridge build passed isolated checks. It has not replaced the
-running _8 package. No new physical login, logout, VT, device revoke,
-unlock or suspend trial was performed during this review.
-The [review notes](review-2026-12-13.md) record the validation limits.
+### Local bridge upgrade, 13 December
+
+The installed package is now **bsd-cubed 0.2.0.a3_10** for FreeBSD 16
+amd64. The running daemon is still **0.2.0.a3_8** as of the post-install
+check. A normal reboot will start the new binary. Avoid restarting the
+service while GNOME holds device leases.
+
+The local release came from signed commit `5ca9886` with USERSESSION
+enabled, using Clang 21.1.8 and FreeBSD ports revision
+`fb0c87a9427309fc7b554507df9a57426379bee5`. The package and checksum manifest were
+SSH-signed and verified before installation. This was a local upgrade,
+separate from the public FreeBSD 15 preview. The previous _8 package
+and the existing ConsoleKit package were built for FreeBSD 15.
+Only bsd-cubed changed. Its lock was restored and the checksum and
+dependency checks passed.
+
+The active boot environment remained `HPBSD-wifi36-txq-20261211`.
+The inactive rollback clone is `bsd3-before-5ca9886`. A copy of the
+previous package is under `/var/backups/bsd3-before-5ca9886/`.
+
+The [four bsd3ctl commands](../README.md#inspect-a-running-desktop) ran
+as an ordinary user before and after installation. The same process owned
+login1 throughout. The client reported one session and one seat. The
+private-bus tests also covered invalid arguments, a missing service, zero
+sessions and malformed session data. An initial assertion named a mock
+session outside the returned list. Correcting it to check a listed ID and
+the exact count allowed the suite to pass.
+
+After reboot, repeat `bsd3ctl status` and `bsd3ctl doctor`, then check
+GDM login, VT switching, lock, unlock and logout. These physical checks
+are still pending for _10. See the [earlier review](review-2026-12-13.md)
+for the daemon changes carried forward from the uninstalled _9 build.
 
 ## Earlier FreeBSD 15.2-STABLE checks
 
