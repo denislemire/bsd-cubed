@@ -23,7 +23,7 @@ static gboolean system_idle;
 static int inhibitor_read = -1;
 static char *inhibitor_what;
 static guint power_queries, power_actions;
-static GDBusMethodInvocation *held_action;
+static GDBusMethodInvocation *held_action, *held_list;
 static gboolean power_interactive;
 static char *power_last;
 static guint polkit_calls, polkit_flags;
@@ -76,6 +76,7 @@ static const char xml[] =
  "</interface><interface name='org.bsd3.Test'>"
  "<method name='SetMode'><arg type='s' direction='in'/></method>"
  "<method name='GetSwitchCounters'><arg type='u' direction='out'/><arg type='u' direction='out'/></method>"
+ "<method name='ListHeld'><arg type='b' direction='out'/></method>"
  "<method name='GetLastPid'><arg type='u' direction='out'/></method>"
  "<method name='GetSystemCounters'><arg type='u' direction='out'/><arg type='u' direction='out'/><arg type='u' direction='out'/><arg type='b' direction='out'/><arg type='b' direction='out'/><arg type='s' direction='out'/></method>"
  "<method name='GetPowerCounters'><arg type='u' direction='out'/><arg type='u' direction='out'/><arg type='b' direction='out'/><arg type='s' direction='out'/></method>"
@@ -199,7 +200,14 @@ method(GDBusConnection *bus, const char *sender, const char *path,
 	int id = 0;
 	(void)bus; (void)sender; (void)data;
 	if (strcmp(iface, "org.bsd3.Test") == 0) {
-		if (strcmp(name, "SetMode") == 0) {
+		if (strcmp(name, "ListHeld") == 0)
+			reply = g_variant_new("(b)", held_list != NULL);
+		else if (strcmp(name, "SetMode") == 0) {
+			if (held_list != NULL) {
+				g_dbus_method_invocation_return_value(held_list,
+				    g_variant_new("(ao)", NULL));
+				held_list = NULL;
+			}
 			GError *own_error = NULL;
 			GVariant *owned;
 			g_free(mode);
@@ -309,6 +317,11 @@ method(GDBusConnection *bus, const char *sender, const char *path,
 		    "org.freedesktop.DBus.Error.AccessDenied", "Fixture denial");
 		return;
 	} else if (strcmp(iface, CK ".Manager") == 0) {
+		if (strcmp(name, "GetSessions") == 0 &&
+		    strcmp(mode, "hold-list") == 0) {
+			held_list = invocation;
+			return;
+		}
 		if (strcmp(name, "ListSeats") == 0) {
 			GVariantBuilder seats;
 			g_variant_builder_init(&seats, G_VARIANT_TYPE("a(so)"));

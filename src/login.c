@@ -8,6 +8,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <gio/gio.h>
+#include "discovery.h"
 #include "bsd3/sd-login.h"
 #include "seat-name.h"
 
@@ -15,6 +16,8 @@
 #define MANAGER "/org/freedesktop/ConsoleKit/Manager"
 #define SESSION_PREFIX "/org/freedesktop/ConsoleKit/Session"
 #define SESSION_IFACE CK ".Session"
+
+_Thread_local gint64 bsd3_discovery_deadline;
 
 static int
 error_code(GError *error)
@@ -52,9 +55,16 @@ call(const char *path, const char *iface, const char *method,
 			g_variant_unref(g_variant_ref_sink(args));
 		return (error_code(error));
 	}
+	int timeout = bsd3_discovery_timeout();
+	if (timeout == 0) {
+		if (args != NULL)
+			g_variant_unref(g_variant_ref_sink(args));
+		g_object_unref(bus);
+		return (-ETIMEDOUT);
+	}
 	*result = g_dbus_connection_call_sync(bus, CK, path, iface, method,
 	    args, G_VARIANT_TYPE(type), G_DBUS_CALL_FLAGS_NO_AUTO_START,
-	    3000, NULL, &error);
+	    timeout, NULL, &error);
 	g_object_unref(bus);
 	return (*result == NULL ? error_code(error) : 0);
 }

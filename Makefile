@@ -65,7 +65,7 @@ install-user-session: user-session
 	chmod 755 $(DESTDIR)$(PREFIX)/libexec/bsd3-gnome49-session
 	for source in packaging/gnome49/services/*.in; do name=$${source##*/}; name=$${name%.in}; sed 's|@PREFIX@|$(PREFIX)|g; s|@LOCALBASE@|$(LOCALBASE)|g' $$source > $(DESTDIR)$(PREFIX)/share/bsd-cubed/gnome49/services/$$name; done
 
-login.o: src/login.c src/seat-name.h include/bsd3/sd-login.h
+login.o: src/login.c src/discovery.h src/seat-name.h include/bsd3/sd-login.h
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) -fPIC -c src/login.c -o $@
 
 greeter-session.o: src/greeter-session.c include/bsd3/greeter-session.h
@@ -80,7 +80,7 @@ libbsd3-login.a: login.o greeter-session.o vt.o
 power-auth.o: src/power-auth.c src/power-auth.h
 	$(CC) $(CPPFLAGS) -Isrc $(CFLAGS) $(BSD3_CFLAGS) -c src/power-auth.c -o $@
 
-bsddd: src/bsddd.c src/ck-owner.h src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
+bsddd: src/bsddd.c src/discovery.h src/ck-owner.h src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/bsddd.c src/device-allow.c src/peer-cred.c src/control.c src/power.c src/seats.c libbsd3-login.a power-auth.o $(BSD3_LIBS)
 
 bsd3-vt-guard: src/vt-guard.c

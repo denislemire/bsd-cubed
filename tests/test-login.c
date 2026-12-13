@@ -271,6 +271,50 @@ control(GDBusConnection *client, const char *id, const char *method,
 }
 
 static void
+list_done(GObject *source, GAsyncResult *result, gpointer data)
+{
+	GError *error = NULL;
+	GVariant *reply;
+
+	reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source),
+	    result, &error);
+	g_assert_no_error(error);
+	g_assert_nonnull(reply);
+	g_variant_unref(reply);
+	g_main_loop_quit(data);
+}
+
+static void
+test_slow_discovery(void)
+{
+	GMainLoop *loop = g_main_loop_new(NULL, FALSE);
+
+	gboolean held = FALSE;
+	GVariant *reply;
+	int i;
+
+	mode("hold-list");
+	g_dbus_connection_call(bus, "org.freedesktop.login1",
+	    "/org/freedesktop/login1", "org.freedesktop.login1.Manager",
+	    "ListSessions", NULL, G_VARIANT_TYPE("(a(susso))"), 0, 5000,
+	    NULL, list_done, loop);
+	for (i = 0; i < 100 && !held; i++) {
+		g_usleep(10000);
+		reply = call(CK, MANAGER, "org.bsd3.Test", "ListHeld", NULL,
+		    "(b)");
+		g_variant_get(reply, "(b)", &held);
+		g_variant_unref(reply);
+	}
+	g_assert_true(held);
+	/* The same connection must receive a reply before we release the list. */
+	control(bus, "Session6", "TakeControl", TRUE,
+	    "org.freedesktop.DBus.Error.NotSupported");
+	mode("normal");
+	g_main_loop_run(loop);
+	g_main_loop_unref(loop);
+}
+
+static void
 wait_no_controllers(void)
 {
 	unsigned int i;
@@ -1729,6 +1773,7 @@ main(int argc, char **argv)
 	g_test_add_func("/bsd3/readiness-arguments", test_owner_arguments);
 	g_test_add_func("/bsd3/readiness-owner", test_owner_readiness);
 	g_test_add_func("/bsd3/supervision", test_supervision);
+	g_test_add_func("/bsd3/slow-discovery", test_slow_discovery);
 	g_test_add_func("/bsd3/discovery", test_discovery);
 	g_test_add_func("/bsd3/seat-names", test_seat_names);
 	g_test_add_func("/bsd3/seat-objects", test_seat_objects);

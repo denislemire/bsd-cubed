@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 #include <string.h>
 
+#include "discovery.h"
 #include "seat-name.h"
 #include "seats.h"
 #define CK   "org.freedesktop.ConsoleKit"
@@ -38,8 +39,17 @@ request(GDBusConnection *bus, const char *owner, const char *path,
     const char *iface, const char *method, GVariant *args, const char *type,
     GError **error)
 {
+	int timeout = bsd3_discovery_timeout();
+
+	if (timeout == 0) {
+		if (args != NULL)
+			g_variant_unref(g_variant_ref_sink(args));
+		g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_TIMED_OUT,
+		    "Seat discovery timed out");
+		return (NULL);
+	}
 	return (g_dbus_connection_call_sync(bus, owner, path, iface, method,
-	    args, G_VARIANT_TYPE(type), 0, 3000, NULL, error));
+	    args, G_VARIANT_TYPE(type), 0, timeout, NULL, error));
 }
 
 static GPtrArray *

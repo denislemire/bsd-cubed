@@ -9,6 +9,7 @@
 #include <string.h>
 #include <gio/gio.h>
 #include <glib-unix.h>
+#include "discovery.h"
 #include "bsd3/sd-login.h"
 #include "control.h"
 #include "power.h"
@@ -89,7 +90,7 @@ caller_pid(GDBusConnection *bus, const char *sender, guint32 *pid)
 	    "org.freedesktop.DBus", "/org/freedesktop/DBus",
 	    "org.freedesktop.DBus", "GetConnectionUnixProcessID",
 	    g_variant_new("(s)", sender), G_VARIANT_TYPE("(u)"),
-	    G_DBUS_CALL_FLAGS_NONE, 3000, NULL, &error);
+	    G_DBUS_CALL_FLAGS_NONE, bsd3_discovery_timeout(), NULL, &error);
 	if (reply == NULL) {
 		g_clear_error(&error);
 		return (-EIO);
@@ -100,17 +101,15 @@ caller_pid(GDBusConnection *bus, const char *sender, guint32 *pid)
 }
 
 static void
-manager_call(GDBusConnection *bus, const char *sender, const char *path,
-    const char *iface, const char *method, GVariant *parameters,
-    GDBusMethodInvocation *invocation, gpointer data)
+discover(GDBusMethodInvocation *invocation)
 {
+	GDBusConnection *bus = g_dbus_method_invocation_get_connection(invocation);
+	const char *sender = g_dbus_method_invocation_get_sender(invocation);
+	const char *method = g_dbus_method_invocation_get_method_name(invocation);
+	GVariant *parameters = g_dbus_method_invocation_get_parameters(invocation);
 	char *id = NULL, *object;
 	int rc;
-	(void)path;
-	(void)iface;
-	(void)data;
-	if (bsd3_power_call(invocation))
-		return;
+
 	if (strcmp(method, "ListSeats") == 0 || strcmp(method, "GetSeat") == 0) {
 		GError *error = NULL;
 		GPtrArray *seats = bsd3_seats_list(bus, &error);
@@ -168,14 +167,21 @@ manager_call(GDBusConnection *bus, const char *sender, const char *path,
 		for (i = 0; i < n; i++) {
 			uid_t uid;
 			char *seat = NULL;
-			struct passwd *pw;
+			struct passwd entry, *pw = NULL;
+			char buffer[16384];
 			rc = sd_session_get_uid(sessions[i], &uid);
 			if (rc < 0)
 				break;
 			rc = sd_session_get_seat(sessions[i], &seat);
 			if (rc < 0 && rc != -ENODATA)
 				break;
-			pw = getpwuid(uid);
+			if (getpwuid_r(uid, &entry, buffer, sizeof(buffer), &pw) != 0)
+				pw = NULL;
+			if (bsd3_discovery_timeout() == 0) {
+				free(seat);
+				rc = -ETIMEDOUT;
+				break;
+			}
 			object = g_strconcat(SESSION "/", sessions[i], NULL);
 			g_variant_builder_add(&builder, "(susso)", sessions[i],
 			    (guint32)uid, pw == NULL ? "" : pw->pw_name,
@@ -206,6 +212,54 @@ manager_call(GDBusConnection *bus, const char *sender, const char *path,
 	    g_variant_new("(o)", object));
 	g_free(object);
 	free(id);
+}
+
+static gint discovery_count;
+
+static void
+discovery_worker(GTask *task, gpointer source, gpointer data,
+    GCancellable *cancel)
+{
+	GDBusMethodInvocation *invocation = data;
+
+	(void)source;
+	(void)cancel;
+	/* The method reply consumes the invocation, including on error. */
+	bsd3_discovery_deadline = g_get_monotonic_time() + 3 * G_USEC_PER_SEC;
+	discover(invocation);
+	bsd3_discovery_deadline = 0;
+	g_atomic_int_add(&discovery_count, -1);
+	g_task_return_boolean(task, TRUE);
+}
+
+static void
+manager_call(GDBusConnection *bus, const char *sender, const char *path,
+    const char *iface, const char *method, GVariant *parameters,
+    GDBusMethodInvocation *invocation, gpointer data)
+{
+	GTask *task;
+
+	(void)bus;
+	(void)sender;
+	(void)path;
+	(void)iface;
+	(void)method;
+	(void)parameters;
+	(void)data;
+	if (bsd3_power_call(invocation))
+		return;
+	/* Keep the main loop available for revocation and client death. */
+	if (g_atomic_int_get(&discovery_count) >= 4) {
+		g_dbus_method_invocation_return_dbus_error(invocation,
+		    "org.freedesktop.DBus.Error.LimitsExceeded",
+		    "Too many discovery requests");
+		return;
+	}
+	g_atomic_int_inc(&discovery_count);
+	task = g_task_new(NULL, NULL, NULL, NULL);
+	g_task_set_task_data(task, invocation, NULL);
+	g_task_run_in_thread(task, discovery_worker);
+	g_object_unref(task);
 }
 
 static GVariant *
