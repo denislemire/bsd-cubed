@@ -1,0 +1,5 @@
+libexec/bsd3-wg
+%%EXTDIR%%/extension.js
+%%EXTDIR%%/metadata.json
+%%EXTDIR%%/policy.js
+%%EXAMPLESDIR%%/sudoers.example

@@ -1,0 +1,9 @@
+[
+{ type: install
+  message: <<EOM
+Configure a root-owned wg0 profile and review the example sudoers policy.
+No permissions, keys, automatic connections or tunnels are set up by pkg.
+See https://bsd3.sh/handbook/#wireguard before enabling the extension.
+EOM
+}
+]

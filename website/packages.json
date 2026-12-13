@@ -1658,6 +1658,20 @@
           "note": "Packages the native GTK client, GNOME Shell tile and unprivileged service from Airwave 3df70f4. Configure the supplicant group before enabling the service."
         }
       ]
+    },
+    "bsd3-wireguard": {
+      "origin": "net-mgmt/bsd3-wireguard",
+      "recipe": "bsd3-wireguard",
+      "stock": null,
+      "description": "WireGuard in Quick Settings",
+      "history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "group": "optional",
+          "note": "adds a GNOME 51 tile for the system wg0 profile. Review the example sudoers policy before enabling it. Wi-Fi automation requires Airwave and a home network name. Policy tests and an isolated Shell preview exclude live tunnel changes."
+        }
+      ]
     }
   }
 }
