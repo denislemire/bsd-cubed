@@ -81,9 +81,29 @@ def generate(data):
             entries.append(f'<section><p class="eyebrow">{date} · {GROUPS[event["group"]][0]}</p>'
                            f'<h2>{escape(event["version"])}</h2><p>{escape(event["note"])}</p>{details}</section>')
         recipe = escape(package['recipe'])
-        source = (f'<a href="{GIT}/tree/main/packaging/freebsd/{recipe}">Port recipe</a>' if group == 'optional'
-                  else ' · '.join(f'<a href="{GIT}/tree/{rev}/packaging/freebsd/{recipe}">FreeBSD {major} recipe</a>'
-                                  for major, rev in data['sources'].items()))
+        if group == 'optional':
+            if package['recipe'] != name:
+                raise ValueError(f'Unexpected optional recipe for {name}')
+            makefile = ROOT / 'packaging/freebsd' / name / 'Makefile'
+            fields = dict(re.findall(r'^(\w+)=\s*([^\s]+)', makefile.read_text(), re.M))
+            local_version = fields['DISTVERSION']
+            if 'PORTREVISION' in fields:
+                local_version += '_' + fields['PORTREVISION']
+            if fields['PORTNAME'] != name or local_version != version:
+                raise ValueError(f'Update the package history for {name}')
+            source = f'<span id="recipe">Port recipe · <code>packaging/freebsd/{name}</code></span>'
+            if 'GH_TAGNAME' in fields:
+                pin = fields['GH_TAGNAME']
+                if not re.fullmatch('[a-f0-9]{40}', pin):
+                    raise ValueError(f'Expected a source commit for {name}')
+                source += (f' · <a href="https://github.com/{escape(fields["GH_ACCOUNT"])}/{name}/tree/{pin}">'
+                           f'Upstream source {pin[:9]}</a>')
+            else:
+                source += ' · Bundled with the port. No separate download.'
+            source += f' · <a href="/handbook/#{package["guide"]}">Setup</a>'
+        else:
+            source = ' · '.join(f'<a href="{GIT}/tree/{rev}/packaging/freebsd/{recipe}">FreeBSD {major} recipe</a>'
+                                for major, rev in data['sources'].items())
         compare = (f'<a href="https://github.com/freebsd/freebsd-ports/tree/{ports}/{origin}">{stock}</a>'
                    if package['stock'] else 'No matching origin')
         body = f'''<header class="page-heading"><a href="/packages/">← All packages</a>
