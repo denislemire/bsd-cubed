@@ -25,6 +25,7 @@ Compared on 2026-12-13 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [bobby](../website/public/packages/bobby/index.html) | 51.0.2 | — | Collection | Browse SQLite databases |
 | [bsd-cubed](../website/public/packages/bsd-cubed/index.html) | 0.2.0.a3_8 | — | Desktop | Native session and device bridge for GNOME on FreeBSD |
 | [bsd3-gnome51-desktop](../website/public/packages/bsd3-gnome51-desktop/index.html) | 51.1_2 | — | Desktop | Native BSD³ GNOME 51 desktop session and applications |
+| [bsd3-wireguard](../website/public/packages/bsd3-wireguard/index.html) | 0.1.0 | — | Optional | WireGuard in Quick Settings |
 | [bsdisks](../website/public/packages/bsdisks/index.html) | 0.41_2 | 0.41 | Collection | UDisks2 service implementation for FreeBSD |
 | [chess-clock](../website/public/packages/chess-clock/index.html) | 0.6.3 | — | Collection | Time games of over-the-board chess |
 | [clairvoyant](../website/public/packages/clairvoyant/index.html) | 3.1.14 | — | Collection | Get answers to yes-or-no questions |

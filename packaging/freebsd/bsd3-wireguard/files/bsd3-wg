@@ -1,0 +1,32 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-2-Clause
+set -eu
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin:@LOCALBASE@/bin
+cd /
+[ "$#" -eq 1 ] || exit 64
+[ "$(id -u)" -eq 0 ] || exit 77
+profile=@LOCALBASE@/etc/wireguard/wg0.conf
+case "$1" in
+up|down)
+    # wg-quick allows hooks. Only the administrator may supply this file.
+    for path in "${profile%/*}" "$profile"; do
+        [ ! -L "$path" ] && [ "$(stat -f %u "$path")" = 0 ] || exit 77
+        mode=$(stat -f %Lp "$path")
+        [ $((0$mode & 022)) -eq 0 ] || exit 77
+    done
+    [ -f "$profile" ] && [ $((0$mode & 077)) -eq 0 ] || exit 77
+    exec /usr/bin/lockf -t 0 /var/run/bsd3-wg.lock /usr/bin/env -i PATH="$PATH" \
+        @LOCALBASE@/bin/wg-quick "$1" "$profile" >/dev/null 2>&1
+    ;;
+status)
+    if ! /sbin/ifconfig wg0 >/dev/null 2>&1; then
+        echo off
+        exit
+    fi
+    handshakes=$(@LOCALBASE@/bin/wg show wg0 latest-handshakes)
+    printf '%s\n' "$handshakes" | awk -v now="$(date +%s)" '
+        $2 > 0 && $2 <= now && now - $2 < 180 { recent = 1 }
+        END { print recent ? "connected" : "waiting" }'
+    ;;
+*) exit 64 ;;
+esac

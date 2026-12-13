@@ -1,0 +1,2 @@
+# Only trusted operators of the machine-wide wg0 tunnel. Review before use.
+%bsd3vpn ALL=(root) NOPASSWD: @PREFIX@/libexec/bsd3-wg up, @PREFIX@/libexec/bsd3-wg down, @PREFIX@/libexec/bsd3-wg status
