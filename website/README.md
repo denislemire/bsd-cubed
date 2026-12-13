@@ -1,0 +1,65 @@
+# bsd3.sh
+
+`public/` contains the homepage, handbook, and releases page. Edit those
+files in this repository. The Worker in `src/worker.mjs` serves the
+release manifest from R2 at `/api/releases`. An empty bucket leaves the
+public release page in its pending state.
+
+## Deploy the site
+
+Use Node.js 24.22.3 and the lockfile. The Cloudflare Worker build needs a
+platform supported by workerd. The Cloudflare account CLI and deployment
+of a prebuilt artifact also work on the FreeBSD host.
+
+1. Enable R2 in the Cloudflare account that owns `bsd3.sh`. Create the
+   Standard bucket `bsd3-packages` and attach `pkg.bsd3.sh` as its R2
+   custom domain. Keep the managed R2 development URL disabled.
+2. Sign in with `npx cf auth login --no-browser` after `npm ci`. Run
+   `npm run build` and `npx cf deploy --prebuilt --dry-run` on the
+   supported build machine. Deploy with `npx cf deploy --prebuilt`.
+   The Worker configuration attaches the apex domain.
+3. To deploy site changes from GitHub, connect `denislemire/bsd-cubed`
+   in Workers Builds for the `bsd3-sh` Worker. Set the root directory
+   to `website`, production branch to `main`, watch path to
+   `website/**`, build command to `npm run build`, and deploy command
+   to `npx cf deploy --prebuilt`. Set the build Node version to 24.22.3
+   if the runner doesn't pick up `.node-version`.
+
+## Publish a package snapshot
+
+Use the completed `dist/gnome51` output from the FreeBSD build job,
+including `packages/All/`, `SHA256SUMS`, `provenance.txt`,
+and `sources/`. Use the actual CI build number and full source revision
+from that build. Preserve its original package and source files.
+
+Run the publisher on FreeBSD with Python 3.12+, OpenSSL, pkg, and
+AWS CLI v2. Keep a dedicated RSA package-signing key in the release
+signer's secret store. Materialize a restricted copy outside the source
+checkout and staging directories for the signing step. Reuse this signing
+identity across snapshots so installed clients can keep trusting it.
+
+```sh
+python3.12 website/repository.py prepare /path/to/dist/gnome51 /path/to/staged-release \
+  --snapshot FULL_GIT_REVISION-CI_BUILD_NUMBER --signing-key /secure/path/repository.pem
+```
+
+Rehearse package selection in a clean matching FreeBSD environment
+with the stock dependency repository enabled. Qualify the package set
+and test install, login, upgrade and boot-environment rollback before
+promoting it as a public preview.
+
+Use an R2 Object Read & Write credential scoped to `bsd3-packages`,
+provided through the release runner's AWS credential profile or secret
+manager. Use a dedicated profile so the upload cannot pick up unrelated
+AWS credentials.
+
+```sh
+AWS_PROFILE=bsd3-r2 python3.12 website/repository.py publish /path/to/staged-release \
+  --account CLOUDFLARE_ACCOUNT_ID
+```
+
+The uploader writes immutable objects, verifies the public HTTPS catalog
+with a clean pkg client, and publishes the site manifest last. A retry can
+reuse objects with matching digests. Old clients retain their pinned
+snapshot URLs, so retain any snapshot still in use. Use a new build
+number for changed bytes.
