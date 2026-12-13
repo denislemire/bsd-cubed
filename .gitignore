@@ -36,3 +36,5 @@
 /power-auth.o
 /src/login1.inc
 /src/login1.inc.tmp
+
+/packaging/freebsd/*/work/
