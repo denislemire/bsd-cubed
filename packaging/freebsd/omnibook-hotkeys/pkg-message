@@ -1,0 +1,10 @@
+[
+{ type: install
+  message: <<EOM
+For HP OmniBook SKU B8MX7UA#ABL only. See share/omnibook-hotkeys/README.md.
+Build kernel and GNOME changes separately against matching sources.
+Use omnibook-leds as your desktop user only after configuring both LED devices.
+Do not run two audio LED providers. Autostart is an opt-in example.
+EOM
+}
+]
