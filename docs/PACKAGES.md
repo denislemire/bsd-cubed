@@ -6,7 +6,7 @@ Compared on 2026-12-13 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 
 - **Desktop** — In the signed FreeBSD 15.2-STABLE amd64 preview.
 - **Add-on** — Separate signed add-on for FreeBSD 15 and 16 amd64.
-- **Collection** — Installed on the FreeBSD 16 laptop. Outside the signed desktop snapshot.
+- **Collection** — Installed and checked for version on FreeBSD 16. Outside the signed desktop snapshot.
 - **Pending** — Build target only. No public package verified.
 - **Optional** — Optional package under development. Outside the desktop metapackage.
 

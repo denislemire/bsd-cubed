@@ -20,16 +20,27 @@
 <div class="wrap document">
   <header class="page-heading"><p class="eyebrow">BSD³ handbook</p><h1>Try GNOME 51 on FreeBSD.</h1><p class="lead">Check the tested configuration, prepare a boot environment, and use the signed repository for your release.</p></header>
   <div class="doc-layout">
-    <nav class="toc" aria-label="On this page"><a href="#compatibility">Compatibility</a><a href="#prepare">Prepare FreeBSD</a><a href="#install">Install packages</a><a href="#services">Enable services</a><a href="#first-login">First login</a><a href="#upgrade">Upgrade and rollback</a><a href="#troubleshooting">Troubleshooting</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#compatibility">Compatibility</a><a href="#integration">What BSD³ adds</a><a href="#prepare">Prepare FreeBSD</a><a href="#install">Install packages</a><a href="#services">Enable services</a><a href="#first-login">First login</a><a href="#airwave">Wi-Fi</a><a href="#wireguard">WireGuard</a><a href="#omnibook">OmniBook</a><a href="#upgrade">Upgrade and rollback</a><a href="#troubleshooting">Troubleshooting</a></nav>
     <article class="prose">
       <section id="compatibility"><h2>Compatibility</h2>
         <dl class="specs">
-          <div><dt>Base and architecture</dt><dd>FreeBSD 15.2-STABLE, amd64</dd></div>
+          <div><dt>Signed desktop preview</dt><dd>FreeBSD 15.2-STABLE, amd64</dd></div>
           <div><dt>Desktop</dt><dd>GNOME Shell and Mutter 51.1, GDM 51.0</dd></div>
-          <div><dt>Hardware tested</dt><dd>Intel graphics on an amd64 laptop</dd></div>
-          <div><dt>Still open</dt><dd>Suspend and resume with a locked session, cameras, remote GDM login, and wider GPU coverage</dd></div>
+          <div><dt>Also running</dt><dd>FreeBSD 16-CURRENT amd64, separate build plan</dd></div>
+          <div><dt>Still open</dt><dd>Suspend and resume with a locked session, cameras and remote GDM login</dd></div>
         </dl>
-        <p>The package ABI identifies the platform family. Use the tighter base and graphics compatibility notes on the <a href="/releases/">release page</a> when choosing a snapshot.</p>
+        <p>The package ABI identifies the platform family. Use the tighter base compatibility notes on the <a href="/releases/">release page</a> when choosing a snapshot.</p>
+      </section>
+      <section id="integration"><h2>What BSD³ adds to FreeBSD</h2>
+        <p>FreeBSD keeps its kernel, rc startup, OpenPAM, devfs and network configuration. BSD³ adds a session bridge and a set of updated ports. The <a href="/packages/">package table</a> compares versions against the FreeBSD ports tree. Select a row for its source and changes. Only the Desktop set ships in the signed preview.</p>
+        <ul>
+          <li><a href="/packages/bsd-cubed/">bsddd</a> runs as <code>_bsddd</code> and implements a subset of login1 on the system bus. Its companion library provides the session and seat queries GNOME needs. <a href="/packages/consolekit2/">ConsoleKit</a> tracks sessions and handles device access and virtual terminals.</li>
+          <li><a href="/packages/gdm/">GDM</a> uses FreeBSD PAM for sign-in. <a href="/packages/gnome-session/">GNOME Session</a> uses a per-user Dinit service graph to start <a href="/packages/gnome-shell/">Shell</a> and the settings services. <a href="/packages/mutter/">Mutter</a> uses the native session integration for Wayland.</li>
+          <li>Power and inhibit requests require an active local session, group membership (<code>bsddd_power_group</code>, default <code>operator</code>) and PolicyKit approval for the original caller. Installing packages grants no new group memberships.</li>
+        </ul>
+        <p>Login and logout work. Console switching and password unlock after idle mostly work. Keep a recovery path while checking these on a new system.</p>
+        <a href="/assets/gdm-access.png"><img loading="lazy" src="/assets/gdm-access.png" width="1280" height="720" alt="GDM greeter with accessibility controls open"></a>
+        <p>GNOME Shell in GDM test mode with optional branding. The signed preview uses the standard greeter.</p>
       </section>
       <section id="prepare"><h2>Prepare FreeBSD</h2>
         <p>Start from a working FreeBSD 15-STABLE amd64 console login. Verify your base and graphics support before changing the desktop. Run system configuration commands as root.</p>
@@ -40,10 +51,9 @@ uname -K</code></pre>
         <pre><code>bectl create bsd3-preview
 bectl activate -t bsd3-preview
 reboot</code></pre>
-        <p>In the clone, install the DRM driver that matches your GPU and running kernel. On the tested Intel laptop the module is <code>i915kms</code>. Once its matching package is installed, add it to <code>kld_list</code> and put your login account in <code>video</code>. Replace <code>YOUR_LOGIN</code> with the account name.</p>
-        <pre><code>sysrc kld_list+=i915kms
-pw groupmod video -m YOUR_LOGIN</code></pre>
-        <p>Add the following line to <code>/etc/fstab</code> if <code>/proc</code> has no entry. The trial reboot loads the graphics driver and mounts <code>/proc</code>.</p>
+        <p>Follow the FreeBSD graphics setup for your system in the clone. Grant your desktop user access to the video devices. Replace <code>YOUR_LOGIN</code> with the account name.</p>
+        <pre><code>pw groupmod video -m YOUR_LOGIN</code></pre>
+        <p>Add the following line to <code>/etc/fstab</code> if <code>/proc</code> has no entry. The trial reboot mounts <code>/proc</code>.</p>
         <pre><code>proc    /proc    procfs    rw    0    0</code></pre>
         <p><a href="https://docs.freebsd.org/en/books/handbook/x11/#x-configuration">FreeBSD graphics drivers</a> · <a href="https://docs.freebsd.org/en/books/handbook/desktop/#gnome">FreeBSD GNOME prerequisites</a></p>
       </section>
@@ -69,7 +79,7 @@ pkg info bsd3-gnome51-desktop gdm gnome-shell mutter</code></pre></li>
         <pre><code>sysrc dbus_enable=YES bsddd_enable=YES gdm_enable=YES</code></pre>
         <p><code>dbus</code> starts the system bus, <code>bsddd</code> supplies the session and seat integration, and <code>gdm</code> starts the Wayland greeter. ConsoleKit is a package dependency and is activated on the system bus. The BSD³ GDM package supplies its native service and PAM files.</p>
         <dl class="specs">
-          <div><dt><code>/etc/rc.conf</code></dt><dd>Display manager, system services and GPU module</dd></div>
+          <div><dt><code>/etc/rc.conf</code></dt><dd>Display manager, system services and kernel modules</dd></div>
           <div><dt><code>/etc/fstab</code></dt><dd>The <code>procfs</code> mount for <code>/proc</code></dd></div>
           <div><dt><code>/usr/local/etc/pkg/repos/BSD3.conf</code></dt><dd>Signed package snapshot and key path</dd></div>
           <div><dt><code>/usr/local/etc/gdm/custom.conf</code></dt><dd>Optional GDM settings. Start with the package defaults and leave Wayland enabled.</dd></div>
@@ -84,6 +94,32 @@ reboot</code></pre>
         <pre><code>printenv XDG_SESSION_TYPE
 gnome-shell --version</code></pre>
       </section>
+      <section id="airwave"><h2>Wi-Fi with Airwave</h2>
+        <p><a href="/packages/freebsd-airwave/">freebsd-airwave</a> and <a href="/packages/bsd3-wireguard/">bsd3-wireguard</a> are optional ports awaiting publication. These steps assume the native packages are already installed. The desktop works without either one.</p>
+        <p>Airwave uses the existing <code>wpa_supplicant</code> through an unprivileged service. The daemon checks D-Bus requests with PolicyKit. FreeBSD still handles addressing and DNS. Keep a console available and back up the supplicant configuration before changing it.</p>
+        <p>As root, review any existing airwave account, then configure the service. Substitute the actual wireless interface.</p>
+        <pre><code>/usr/local/libexec/airwave-setup-account
+sysrc airwaved_enable=YES airwaved_interface=wlan0</code></pre>
+        <p>For a directory-based control socket, set <code>ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=airwave</code> in the active supplicant configuration. Keep the directory root-owned. Apply the change during maintenance and reload the system bus policy or reboot. Verify that the service account can access the interface socket, then run <code>service airwaved status</code> and start it if needed.</p>
+        <p>Sign back in as your normal user and enable the extension.</p>
+        <pre><code>gnome-extensions enable airwave@denislemire.github.io</code></pre>
+        <img loading="lazy" src="/assets/airwave.png" width="420" height="490" alt="Wi-Fi panel showing sample networks and their signal strength">
+        <p>Select a network or choose <strong>All networks…</strong> for the GTK app. Join WPA2 Personal or explicitly confirm an open network. Hidden, enterprise, WEP, OWE and WPA3-only networks are unsupported. Remembered profiles live in <code>/var/db/airwave-service/networks.json</code>. Protect this file as a secret. Reconnection after failure is best effort. See the <a href="https://github.com/denislemire/freebsd-airwave/tree/3df70f49e3090563183624b4bf352ec045cb4449">native setup and migration notes</a>.</p>
+      </section>
+      <section id="wireguard"><h2>WireGuard in Quick Settings</h2>
+        <p>Use one system-wide <code>wg0</code> profile. As root, configure and verify <code>/usr/local/etc/wireguard/wg0.conf</code> with wg-quick. Keep it root-owned, mode 0600, in a root-owned directory writable only by root. Review every hook. Only one service should manage the tunnel.</p>
+        <p>Review <code>/usr/local/share/examples/bsd3-wireguard/sudoers.example</code> with <code>visudo</code>. The example authorizes members of <code>bsd3vpn</code> to run only the helper’s up, down and status commands as root without prompting. Restrict membership to trusted operators who may change networking for everyone. No rule is installed automatically.</p>
+        <p>For optional automation, save the exact home Wi-Fi name as one line before enabling the extension. Replace Workshop with your network name. Skip this step for manual control.</p>
+        <pre><code>printf '%s\n' 'Workshop' &gt; "${XDG_CONFIG_HOME:-$HOME/.config}/bsd3-wireguard-home"</code></pre>
+        <p>As your desktop user, sign back in and run</p>
+        <pre><code>gnome-extensions enable bsd3-wireguard@denislemire.github.io</code></pre>
+        <img loading="lazy" src="/assets/wireguard.png" width="420" height="360" alt="WireGuard tile and optional away-from-home switch">
+        <p>Click the tile for manual control. With <strong>Auto-connect away from home</strong> on, the extension checks Airwave every ten seconds. A new completed association requests disconnect at home and connect elsewhere. Missing Wi-Fi information triggers no action. A manual choice lasts until the next association. Turn the switch off to stop automation, then set the desired tunnel state manually.</p>
+        <p>A recent handshake means a peer exchanged keys in the last three minutes. It does not verify routing. Wi-Fi names can be imitated. This convenience feature provides no kill switch.</p>
+      </section>
+      <section id="omnibook"><h2>Optional OmniBook hotkeys</h2>
+        <p><a href="/packages/omnibook-hotkeys/">omnibook-hotkeys</a> is a separate port for HP OmniBook 5 SKU <code>B8MX7UA#ABL</code>. No metapackage pulls it in. Check <code>kenv smbios.system.sku</code> first. The package includes a PulseAudio LED listener and source for the kernel, keyboard light and GNOME changes. Follow the <a href="https://github.com/denislemire/omnibook-hotkeys">matched build instructions</a> in a test environment. Installation leaves the kernel and autostart untouched.</p>
+      </section>
       <section id="upgrade"><h2>Upgrade and rollback</h2>
         <p>Keep the current repository snapshot and working boot environment. Test an upgrade in a new clone with the target snapshot’s configuration. Review the package plan first, especially the desktop, graphics and browser dependencies.</p>
         <p>To roll back, select your original boot environment in the loader menu or use <code>bectl activate</code> with its name and reboot. Back up important data separately. A boot environment can share home and other datasets with the trial.</p>
@@ -92,7 +128,7 @@ gnome-shell --version</code></pre>
         <ul>
           <li><strong>Greeter unavailable.</strong> Use a text console to check the active boot environment, driver and service status. Inspect <code>/var/log/messages</code> for errors.</li>
           <li><strong>Repository fails to update.</strong> Check the snapshot URL, trusted key and ABI against the release page.</li>
-          <li><strong>Reporting a problem.</strong> Include the base revision, GPU and driver, release snapshot and the relevant sanitized log excerpt.</li>
+          <li><strong>Reporting a problem.</strong> Include the base revision, release snapshot and the relevant sanitized log excerpt.</li>
         </ul>
         <pre><code>bectl list
 ls -l /dev/dri

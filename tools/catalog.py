@@ -15,7 +15,7 @@ GIT = 'https://github.com/denislemire/bsd-cubed'
 GROUPS = {
     'preview': ('Desktop', 'In the signed FreeBSD 15.2-STABLE amd64 preview.'),
     'addon': ('Add-on', 'Separate signed add-on for FreeBSD 15 and 16 amd64.'),
-    'collection': ('Collection', 'Installed on the FreeBSD 16 laptop. Outside the signed desktop snapshot.'),
+    'collection': ('Collection', 'Installed and checked for version on FreeBSD 16. Outside the signed desktop snapshot.'),
     'pending': ('Pending', 'Build target only. No public package verified.'),
     'optional': ('Optional', 'Optional package under development. Outside the desktop metapackage.'),
 }

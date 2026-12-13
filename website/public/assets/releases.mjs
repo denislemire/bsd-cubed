@@ -17,7 +17,7 @@ function renderRelease(release) {
     throw new Error('Unrecognized release manifest');
   }
   const baseURL = `https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/${release.snapshot}`;
-  state.textContent = release.kind === 'laptop-preview' ? 'Signed laptop preview' : 'Signed snapshot';
+  state.textContent = release.kind === 'laptop-preview' ? 'Signed desktop preview' : 'Signed snapshot';
   details.replaceChildren();
 
   const specs = addElement(details, 'dl', '', 'release-specs');
@@ -32,7 +32,7 @@ function renderRelease(release) {
   }
 
   if (release.kind === 'laptop-preview') {
-    addElement(details, 'p', 'This preview is based on the package versions running on the tested laptop. It uses the packaged GNOME-style greeter and leaves the laptop’s local theme and settings out.');
+    addElement(details, 'p', 'The preview ships the standard GNOME-style greeter.');
   }
   addElement(details, 'p', 'After booting the trial environment from the handbook, run this setup block as root. Keep your official FreeBSD latest repository enabled for dependencies.');
   const code = addElement(addElement(details, 'pre'), 'code');
