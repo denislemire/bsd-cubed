@@ -10,7 +10,9 @@
 GsmSystem *gsm_bsd3_system_new(GError **);
 GType gsm_bsd3_system_get_type(void);
 /* Explicit dependency injection for isolated protocol tests. */
-GsmSystem *gsm_bsd3_system_new_for_connection(GDBusConnection *, uid_t, GError **);
+GsmSystem *gsm_bsd3_system_new_for_connection(
+    GDBusConnection *, uid_t, GError **);
 gboolean gsm_bsd3_system_idle_checked(GsmSystem *, gboolean, GError **);
-gboolean gsm_bsd3_system_inhibit_checked(GsmSystem *, GsmInhibitorFlag, GError **);
+gboolean gsm_bsd3_system_inhibit_checked(
+    GsmSystem *, GsmInhibitorFlag, GError **);
 #endif

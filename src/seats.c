@@ -4,7 +4,7 @@
 #include "discovery.h"
 #include "seat-name.h"
 #include "seats.h"
-#define CK   "org.freedesktop.ConsoleKit"
+#define CK "org.freedesktop.ConsoleKit"
 #define ROOT "/org/freedesktop/ConsoleKit"
 
 /* Escape underscores and leading digits in D-Bus path components. */
@@ -222,8 +222,8 @@ bsd3_session_seat(GDBusConnection *bus, const char *id, GError **error)
 	}
 	if (seat == NULL)
 		return (g_variant_new("(so)", "", "/"));
-	path = g_strconcat("/org/freedesktop/login1/seat/", seat->component,
-	    NULL);
+	path =
+	    g_strconcat("/org/freedesktop/login1/seat/", seat->component, NULL);
 	result = g_variant_new("(so)", seat->name, path);
 	destroy(seat);
 	return (result);
@@ -244,9 +244,9 @@ bsd3_seat_property(GDBusConnection *bus, const char *component,
 		if (strcmp(name, "Id") == 0)
 			result = g_variant_new_string(seat->name);
 		else if (strcmp(name, "CanTTY") == 0) {
-			GVariant *reply = request(bus, seat->owner, seat->path,
-			    CK ".Seat", "CanActivateSessions", NULL, "(b)",
-			    error);
+			GVariant *reply =
+			    request(bus, seat->owner, seat->path, CK ".Seat",
+			        "CanActivateSessions", NULL, "(b)", error);
 			if (reply != NULL) {
 				result = g_variant_get_child_value(reply, 0);
 				g_variant_unref(reply);
@@ -260,8 +260,8 @@ bsd3_seat_property(GDBusConnection *bus, const char *component,
 				GVariant *value;
 				g_variant_get(reply, "(v)", &value);
 				g_variant_unref(reply);
-				if (g_variant_is_of_type(value,
-					G_VARIANT_TYPE_BOOLEAN))
+				if (g_variant_is_of_type(
+				        value, G_VARIANT_TYPE_BOOLEAN))
 					result = value;
 				else {
 					g_variant_unref(value);
@@ -278,7 +278,7 @@ bsd3_seat_property(GDBusConnection *bus, const char *component,
 		return (result);
 	}
 	g_ptr_array_unref(seats);
-	g_set_error(error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_OBJECT,
-	    "Unknown seat");
+	g_set_error(
+	    error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_OBJECT, "Unknown seat");
 	return (NULL);
 }

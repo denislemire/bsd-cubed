@@ -14,8 +14,8 @@ bsd3_ck_owner_matches(GDBusConnection *bus, const char *expected)
 	reply = g_dbus_connection_call_sync(bus, "org.freedesktop.DBus",
 	    "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetNameOwner",
 	    g_variant_new("(s)", "org.freedesktop.ConsoleKit"),
-	    G_VARIANT_TYPE("(s)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000,
-	    NULL, NULL);
+	    G_VARIANT_TYPE("(s)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, NULL,
+	    NULL);
 	if (reply == NULL)
 		return (FALSE);
 	g_variant_get(reply, "(&s)", &owner);

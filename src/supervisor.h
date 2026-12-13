@@ -27,7 +27,7 @@ bsd3_drain_children(unsigned seconds)
 			return (-1);
 		if (now.tv_sec > deadline.tv_sec ||
 		    (now.tv_sec == deadline.tv_sec &&
-		    now.tv_nsec >= deadline.tv_nsec)) {
+		        now.tv_nsec >= deadline.tv_nsec)) {
 			errno = ETIMEDOUT;
 			return (-1);
 		}

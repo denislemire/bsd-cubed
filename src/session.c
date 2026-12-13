@@ -26,8 +26,15 @@ static volatile sig_atomic_t stopping;
 static const char *backend;
 static GDBusConnection *bus;
 
-static void interrupted(int sig) { stopping = sig; }
-static double monotonic(void) {
+static void
+interrupted(int sig)
+{
+	stopping = sig;
+}
+
+static double
+monotonic(void)
+{
 	struct timespec value;
 	clock_gettime(CLOCK_MONOTONIC, &value);
 	return (value.tv_sec + value.tv_nsec / 1000000000.0);
@@ -45,14 +52,15 @@ static GVariant *
 request(const char *path, const char *method, GVariant *args, const char *type)
 {
 	GError *error = NULL;
-	GVariant *reply = call(backend, path, strcmp(path, MANAGER) == 0 ?
-	    CK ".Manager" : CK ".Session", method, args, type, &error);
+	GVariant *reply = call(backend, path,
+	    strcmp(path, MANAGER) == 0 ? CK ".Manager" : CK ".Session", method,
+	    args, type, &error);
 	if (reply == NULL) {
 		/* Error text can contain a cookie. A remote error name identifies
 		 * the protocol failure without exposing the message or arguments. */
 		char *remote = g_dbus_error_get_remote_error(error);
-		fprintf(stderr, "bsd3-session: ConsoleKit %s failed (%s)\n", method,
-		    remote != NULL ? remote : "transport error");
+		fprintf(stderr, "bsd3-session: ConsoleKit %s failed (%s)\n",
+		    method, remote != NULL ? remote : "transport error");
 		g_free(remote);
 		g_clear_error(&error);
 	}
@@ -121,7 +129,8 @@ valid_session(const char *path, int vt, char **runtime)
 	g_variant_get(reply, "(s)", runtime);
 	g_variant_unref(reply);
 	return ((*runtime)[0] == '/' && lstat(*runtime, &st) == 0 &&
-	    S_ISDIR(st.st_mode) && st.st_uid == getuid() && (st.st_mode & 0777) == 0700);
+	    S_ISDIR(st.st_mode) && st.st_uid == getuid() &&
+	    (st.st_mode & 0777) == 0700);
 }
 
 static int
@@ -147,18 +156,21 @@ run_session(int argc, char **argv)
 	struct sigaction action = { .sa_handler = interrupted };
 	GPid child;
 	int vt, status = 0, result = 1;
-	gboolean owned = FALSE, reaper = FALSE, started = FALSE, forced_stop = FALSE;
+	gboolean owned = FALSE, reaper = FALSE, started = FALSE,
+	         forced_stop = FALSE;
 	double deadline = 0, next_owner_check;
 
 	if (argc < 3 || strcmp(argv[1], "--") != 0 || getuid() == 0 ||
 	    geteuid() != getuid()) {
-		fprintf(stderr, "usage: bsd3-session -- command [argument ...] (ordinary user)\n");
+		fprintf(stderr,
+		    "usage: bsd3-session -- command [argument ...] (ordinary user)\n");
 		return (64);
 	}
 	if (!isatty(0) || fstat(0, &tty) != 0 || !S_ISCHR(tty.st_mode) ||
 	    tcgetsid(0) != getsid(0) || tcgetpgrp(0) != getpgrp() ||
 	    ioctl(0, VT_GETINDEX, &vt) != 0 || vt <= 0) {
-		fprintf(stderr, "bsd3-session: a foreground controlling FreeBSD VT is required\n");
+		fprintf(stderr,
+		    "bsd3-session: a foreground controlling FreeBSD VT is required\n");
 		return (1);
 	}
 	/* Always use the real machine bus; no caller-supplied alternate backend. */
@@ -171,13 +183,15 @@ run_session(int argc, char **argv)
 	bus = g_bus_get_sync(G_BUS_TYPE_SYSTEM, NULL, &error);
 	if (bus == NULL)
 		goto done;
-	reply = call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-	    "StartServiceByName", g_variant_new("(su)", CK, 0U), "(u)", &error);
+	reply = call("org.freedesktop.DBus", "/org/freedesktop/DBus",
+	    "org.freedesktop.DBus", "StartServiceByName",
+	    g_variant_new("(su)", CK, 0U), "(u)", &error);
 	if (reply == NULL)
 		goto done;
 	g_variant_unref(reply);
-	reply = call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-	    "GetNameOwner", g_variant_new("(s)", CK), "(s)", &error);
+	reply = call("org.freedesktop.DBus", "/org/freedesktop/DBus",
+	    "org.freedesktop.DBus", "GetNameOwner", g_variant_new("(s)", CK),
+	    "(s)", &error);
 	if (reply == NULL)
 		goto done;
 	g_variant_get(reply, "(s)", &owner);
@@ -188,10 +202,14 @@ run_session(int argc, char **argv)
 		cookie = g_strdup(inherited);
 	} else {
 		g_variant_builder_init(&params, G_VARIANT_TYPE("a(sv)"));
-		g_variant_builder_add(&params, "(sv)", "session-type", g_variant_new_string("wayland"));
-		g_variant_builder_add(&params, "(sv)", "session-class", g_variant_new_string("user"));
-		g_variant_builder_add(&params, "(sv)", "session-service", g_variant_new_string("bsd3-sddm"));
-		g_variant_builder_add(&params, "(sv)", "is-local", g_variant_new_boolean(TRUE));
+		g_variant_builder_add(&params, "(sv)", "session-type",
+		    g_variant_new_string("wayland"));
+		g_variant_builder_add(&params, "(sv)", "session-class",
+		    g_variant_new_string("user"));
+		g_variant_builder_add(&params, "(sv)", "session-service",
+		    g_variant_new_string("bsd3-sddm"));
+		g_variant_builder_add(
+		    &params, "(sv)", "is-local", g_variant_new_boolean(TRUE));
 		reply = request(MANAGER, "OpenSessionWithParameters",
 		    g_variant_new("(a(sv))", &params), "(s)");
 		if (reply == NULL)
@@ -200,7 +218,8 @@ run_session(int argc, char **argv)
 		g_variant_unref(reply);
 		owned = TRUE;
 	}
-	reply = request(MANAGER, "GetSessionForCookie", g_variant_new("(s)", cookie), "(o)");
+	reply = request(MANAGER, "GetSessionForCookie",
+	    g_variant_new("(s)", cookie), "(o)");
 	if (reply == NULL)
 		goto done;
 	g_variant_get(reply, "(o)", &path);
@@ -218,7 +237,8 @@ run_session(int argc, char **argv)
 			goto done;
 	}
 	if (!valid_session(path, vt, &runtime)) {
-		fprintf(stderr, "bsd3-session: real session identity/locality/VT/runtime validation failed\n");
+		fprintf(stderr,
+		    "bsd3-session: real session identity/locality/VT/runtime validation failed\n");
 		goto done;
 	}
 	if (procctl(P_PID, 0, PROC_REAP_ACQUIRE, NULL) != 0) {
@@ -226,16 +246,23 @@ run_session(int argc, char **argv)
 		goto done;
 	}
 	reaper = TRUE;
-	environment = g_environ_setenv(environment, "XDG_SESSION_COOKIE", cookie, TRUE);
-	environment = g_environ_setenv(environment, "XDG_RUNTIME_DIR", runtime, TRUE);
-	environment = g_environ_setenv(environment, "XDG_SESSION_TYPE", "wayland", TRUE);
-	environment = g_environ_setenv(environment, "XDG_SESSION_CLASS", "user", TRUE);
-	if (stopping || !g_spawn_async(NULL, argv + 2, environment,
-	    G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_CHILD_INHERITS_STDIN,
-	    NULL, NULL, &child, &error))
+	environment =
+	    g_environ_setenv(environment, "XDG_SESSION_COOKIE", cookie, TRUE);
+	environment =
+	    g_environ_setenv(environment, "XDG_RUNTIME_DIR", runtime, TRUE);
+	environment =
+	    g_environ_setenv(environment, "XDG_SESSION_TYPE", "wayland", TRUE);
+	environment =
+	    g_environ_setenv(environment, "XDG_SESSION_CLASS", "user", TRUE);
+	if (stopping ||
+	    !g_spawn_async(NULL, argv + 2, environment,
+	        G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD |
+	            G_SPAWN_CHILD_INHERITS_STDIN,
+	        NULL, NULL, &child, &error))
 		goto done;
 	started = TRUE;
-	fprintf(stderr, "bsd3-session: verified local Wayland/user session on VT%d\n", vt);
+	fprintf(stderr,
+	    "bsd3-session: verified local Wayland/user session on VT%d\n", vt);
 	next_owner_check = monotonic() + 1;
 	for (;;) {
 		pid_t waited = waitpid(child, &status, WNOHANG);
@@ -245,7 +272,8 @@ run_session(int argc, char **argv)
 			goto done;
 		if (!stopping && monotonic() >= next_owner_check) {
 			if (!bsd3_ck_owner_matches(bus, backend)) {
-				fprintf(stderr, "bsd3-session: ConsoleKit owner lost; terminating session\n");
+				fprintf(stderr,
+				    "bsd3-session: ConsoleKit owner lost; terminating session\n");
 				stopping = SIGTERM;
 			}
 			next_owner_check = monotonic() + 1;
@@ -265,8 +293,10 @@ run_session(int argc, char **argv)
 	}
 	started = FALSE;
 	g_spawn_close_pid(child);
-	result = stopping ? 128 + stopping : WIFEXITED(status) ? WEXITSTATUS(status) :
-	    WIFSIGNALED(status) ? 128 + WTERMSIG(status) : 1;
+	result = stopping       ? 128 + stopping :
+	    WIFEXITED(status)   ? WEXITSTATUS(status) :
+	    WIFSIGNALED(status) ? 128 + WTERMSIG(status) :
+	                          1;
 done:
 	if (error != NULL) {
 		fprintf(stderr, "bsd3-session: setup or child launch failed\n");
@@ -278,7 +308,8 @@ done:
 		if (signal_descendants(SIGTERM) != 0)
 			result = 1;
 		if (bsd3_drain_children(2) != 0) {
-			fprintf(stderr, "bsd3-session: forcing descendant cleanup\n");
+			fprintf(stderr,
+			    "bsd3-session: forcing descendant cleanup\n");
 			(void)signal_descendants(SIGKILL);
 			if (bsd3_drain_children(2) != 0)
 				perror("bsd3-session: reap descendants");
@@ -288,19 +319,27 @@ done:
 			result = 1;
 	}
 	if (owned) {
-		reply = request(MANAGER, "CloseSession", g_variant_new("(s)", cookie), "(b)");
+		reply = request(MANAGER, "CloseSession",
+		    g_variant_new("(s)", cookie), "(b)");
 		gboolean closed = FALSE;
-		if (reply != NULL) { g_variant_get(reply, "(b)", &closed); g_variant_unref(reply); }
+		if (reply != NULL) {
+			g_variant_get(reply, "(b)", &closed);
+			g_variant_unref(reply);
+		}
 		if (!closed)
 			result = 1;
 	}
 	if (bus != NULL)
 		g_object_unref(bus);
 	g_strfreev(environment);
-	g_free(owner); g_free(cookie); g_free(path); g_free(runtime);
+	g_free(owner);
+	g_free(cookie);
+	g_free(path);
+	g_free(runtime);
 	fprintf(stderr, "bsd3-session: exit status=%d\n", result);
 	return (result);
 }
+
 int
 main(int argc, char **argv)
 {
@@ -314,7 +353,9 @@ main(int argc, char **argv)
 	return (run_session(argc, argv));
 }
 #else
-int main(void) {
+int
+main(void)
+{
 	fputs("bsd3-session requires FreeBSD\n", stderr);
 	return (69);
 }
