@@ -31,7 +31,7 @@ test-bus-ready-client: tests/bus-ready-client.c
 test-bus-ready: user-session test-bus-ready-client
 	dbus-run-session --config-file=tests/dbus.conf -- $(PYTHON) tests/test-bus-ready.py
 
-bsd3-user-session: src/user-session.c
+bsd3-user-session: src/user-session.c src/supervisor.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) -DBSD3_DINIT='"$(DINIT)"' -DBSD3_DINITCTL='"$(DINITCTL)"' $(LDFLAGS) -o $@ src/user-session.c
 
 user-session-api.o: src/user-session-api.c include/bsd3/user-session.h
@@ -80,13 +80,13 @@ libbsd3-login.a: login.o greeter-session.o vt.o
 power-auth.o: src/power-auth.c src/power-auth.h
 	$(CC) $(CPPFLAGS) -Isrc $(CFLAGS) $(BSD3_CFLAGS) -c src/power-auth.c -o $@
 
-bsddd: src/bsddd.c src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
+bsddd: src/bsddd.c src/ck-owner.h src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/bsddd.c src/device-allow.c src/peer-cred.c src/control.c src/power.c src/seats.c libbsd3-login.a power-auth.o $(BSD3_LIBS)
 
 bsd3-vt-guard: src/vt-guard.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/vt-guard.c
 
-bsd3-session: src/session.c
+bsd3-session: src/session.c src/supervisor.h src/ck-owner.h
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/session.c $(BSD3_LIBS)
 
 bsd3-sddm-session: packaging/bsd3-sddm-session.in Makefile FORCE
@@ -95,7 +95,7 @@ bsd3-sddm-session: packaging/bsd3-sddm-session.in Makefile FORCE
 mock-ck: tests/mock-ck.c
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ tests/mock-ck.c $(BSD3_LIBS)
 
-test-login: tests/test-login.c libbsd3-login.a power-auth.o
+test-login: tests/test-login.c src/ck-owner.h src/supervisor.h libbsd3-login.a power-auth.o
 	$(CC) $(CPPFLAGS) -Isrc $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ tests/test-login.c libbsd3-login.a power-auth.o $(BSD3_LIBS)
 
 test-hardening: tests/test-hardening.c src/device-allow.c src/peer-cred.c src/hardening.h

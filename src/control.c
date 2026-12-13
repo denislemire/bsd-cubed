@@ -12,6 +12,7 @@
 #include <gio/gunixfdlist.h>
 #include "bsd3/sd-login.h"
 #include "control.h"
+#include "ck-owner.h"
 #include "hardening.h"
 #include "seats.h"
 
@@ -303,12 +304,8 @@ authorized(const char *id, const char *sender)
 static gboolean
 controller_authorized(struct controller *c)
 {
-	g_autofree char *owner = NULL;
-
-	if (!authorized(c->id, c->sender))
-		return (FALSE);
-	owner = backend_owner();
-	return (g_strcmp0(owner, c->backend_owner) == 0);
+	return (authorized(c->id, c->sender) &&
+	    bsd3_ck_owner_matches(front_bus, c->backend_owner));
 }
 
 static GVariant *

@@ -10,6 +10,8 @@
 #include <gio/gio.h>
 #include <gio/gunixfdlist.h>
 #include "bsd3/sd-login.h"
+#include "ck-owner.h"
+#include "supervisor.h"
 #include "bsd3/greeter-session.h"
 #include "power-auth.h"
 #define CK "org.freedesktop.ConsoleKit"
@@ -35,6 +37,34 @@ mode(const char *value)
 	GVariant *r = call(CK, MANAGER, "org.bsd3.Test", "SetMode",
 	    g_variant_new("(s)", value), "()");
 	g_variant_unref(r);
+}
+
+static void
+test_supervision(void)
+{
+	GVariant *reply;
+	const char *owner;
+	pid_t child;
+
+	reply = call("org.freedesktop.DBus", "/org/freedesktop/DBus",
+	    "org.freedesktop.DBus", "GetNameOwner", g_variant_new("(s)", CK),
+	    "(s)");
+	g_variant_get(reply, "(&s)", &owner);
+	g_assert_true(bsd3_ck_owner_matches(bus, owner));
+	g_assert_false(bsd3_ck_owner_matches(bus,
+	    g_dbus_connection_get_unique_name(bus)));
+	g_variant_unref(reply);
+
+	child = fork();
+	g_assert_cmpint(child, >=, 0);
+	if (child == 0) {
+		sleep(3);
+		_exit(0);
+	}
+	g_assert_cmpint(bsd3_drain_children(0), ==, -1);
+	g_assert_cmpint(errno, ==, ETIMEDOUT);
+	g_assert_cmpint(kill(child, SIGTERM), ==, 0);
+	g_assert_cmpint(bsd3_drain_children(2), ==, 0);
 }
 
 static void
@@ -1698,6 +1728,7 @@ main(int argc, char **argv)
 #endif
 	g_test_add_func("/bsd3/readiness-arguments", test_owner_arguments);
 	g_test_add_func("/bsd3/readiness-owner", test_owner_readiness);
+	g_test_add_func("/bsd3/supervision", test_supervision);
 	g_test_add_func("/bsd3/discovery", test_discovery);
 	g_test_add_func("/bsd3/seat-names", test_seat_names);
 	g_test_add_func("/bsd3/seat-objects", test_seat_objects);

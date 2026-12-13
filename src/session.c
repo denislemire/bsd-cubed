@@ -17,6 +17,9 @@
 #include <unistd.h>
 #include <gio/gio.h>
 
+#include "ck-owner.h"
+#include "supervisor.h"
+
 #define CK "org.freedesktop.ConsoleKit"
 #define MANAGER "/org/freedesktop/ConsoleKit/Manager"
 static volatile sig_atomic_t stopping;
@@ -131,21 +134,6 @@ signal_descendants(int sig)
 	return (-1);
 }
 
-static gboolean
-backend_alive(void)
-{
-	GError *error = NULL;
-	GVariant *reply = call("org.freedesktop.DBus", "/org/freedesktop/DBus",
-	    "org.freedesktop.DBus", "NameHasOwner", g_variant_new("(s)", backend), "(b)", &error);
-	gboolean alive = FALSE;
-	if (reply != NULL) {
-		g_variant_get(reply, "(b)", &alive);
-		g_variant_unref(reply);
-	}
-	g_clear_error(&error);
-	return (alive);
-}
-
 static int
 run_session(int argc, char **argv)
 {
@@ -256,7 +244,7 @@ run_session(int argc, char **argv)
 		if (waited < 0 && errno != EINTR)
 			goto done;
 		if (!stopping && monotonic() >= next_owner_check) {
-			if (!backend_alive()) {
+			if (!bsd3_ck_owner_matches(bus, backend)) {
 				fprintf(stderr, "bsd3-session: ConsoleKit owner lost; terminating session\n");
 				stopping = SIGTERM;
 			}
@@ -289,22 +277,12 @@ done:
 			result = 1;
 		if (signal_descendants(SIGTERM) != 0)
 			result = 1;
-		double end = monotonic() + 2;
-		gboolean forced = FALSE;
-		for (;;) {
-			pid_t waited = waitpid(-1, NULL, WNOHANG);
-			if (waited < 0 && errno == ECHILD)
-				break;
-			if (monotonic() >= end) {
-				if (forced) { result = 1; break; }
-				signal_descendants(SIGKILL);
-				fprintf(stderr, "bsd3-session: descendant cleanup required SIGKILL\n");
-				result = 1;
-				forced = TRUE;
-				end = monotonic() + 2;
-			}
-			if (waited <= 0)
-				g_usleep(10000);
+		if (bsd3_drain_children(2) != 0) {
+			fprintf(stderr, "bsd3-session: forcing descendant cleanup\n");
+			(void)signal_descendants(SIGKILL);
+			if (bsd3_drain_children(2) != 0)
+				perror("bsd3-session: reap descendants");
+			result = 1;
 		}
 		if (procctl(P_PID, 0, PROC_REAP_RELEASE, NULL) != 0)
 			result = 1;

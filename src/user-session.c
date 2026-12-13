@@ -9,6 +9,7 @@
 #include <sys/wait.h>
 #ifdef __FreeBSD__
 #include <sys/procctl.h>
+#include "supervisor.h"
 #endif
 #include <errno.h>
 #include <signal.h>
@@ -201,8 +202,10 @@ main(int argc, char **argv)
             perror("bsd3-user-session: descendant cleanup");
             result = 1;
         }
-        while (waitpid(-1, NULL, 0) > 0 || errno == EINTR)
-            ;
+        if (bsd3_drain_children(2) != 0) {
+            perror("bsd3-user-session: reap descendants");
+            result = 1;
+        }
     }
 #endif
 cleanup:
