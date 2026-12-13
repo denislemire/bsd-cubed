@@ -1,5 +1,5 @@
 .\" SPDX-License-Identifier: BSD-2-Clause
-.Dd November 11, 2026
+.Dd December 13, 2026
 .Dt BSDDD 8
 .Os
 .Sh NAME
@@ -35,7 +35,9 @@ is ignored.
 The rc.d script also clears that variable; the daemon does not depend on it.
 It does not replace or queue behind an existing owner.
 Bus policy must explicitly permit the caller to own that name.
-The FreeBSD port installs a disabled-by-default rc.d service and a policy
+The
+.Fx
+port installs a disabled-by-default rc.d service and a policy
 permitting the dedicated
 .Sy _bsddd
 account to own the name.
@@ -50,6 +52,9 @@ Service readiness does not assert that a session or desktop is usable.
 .Pp
 The service implements GetSession, GetSessionByPID, ListSessions,
 and the read-only session properties Id, Active, Type, Class and State.
+Up to four Manager discovery requests run concurrently, each with a
+three-second budget for backend calls.
+Additional requests return LimitsExceeded.
 TakeControl requires the original D-Bus peer to own and belong to the session.
 The peer is identified with
 .Li GetConnectionCredentials .
@@ -65,11 +70,14 @@ the session.
 Missing credentials fail closed.
 ReleaseControl is restricted to that controlling connection.
 Each controller uses a separate backend connection, which is closed on client
-disconnect, backend restart, release failure or daemon shutdown.
+disconnect, session removal, backend restart, release failure or daemon
+shutdown.
 Forced takeover is unsupported.
 .Pp
 Experimental TakeDevice, ReleaseDevice, PauseDeviceComplete and unicast
 pause/resume notifications preserve backend device descriptors.
+The daemon verifies membership before and after acquisition and before
+forwarding a replacement descriptor on resume.
 TakeDevice forwards a lease only for a character device whose devfs name,
 from
 .Xr devname 3 ,
@@ -77,7 +85,8 @@ is a DRM node
 .Pq Li drm/N , Li dri/cardN , Li dri/renderDN , Li dri/controlDN , or Li dri/controlN
 or an evdev node
 .Pq Li input/eventN .
-FreeBSD major numbers are assigned when the device attaches, so they are not
+.Fx
+major numbers are assigned when the device attaches, so they are not
 a device class and are not consulted.
 Unresolved names, the synthetic
 .Li #C
@@ -86,7 +95,8 @@ The daemon does not open the device itself.
 These tests do not prove real DRM or input revocation, or VT switching.
 .Pp
 The partial Seat interface forwards SwitchTo only for the active controlling
-connection belonging to that seat. ConsoleKit and the kernel validate the target
+connection belonging to that seat.
+ConsoleKit and the kernel validate the target
 VT; physical console switching and recovery remain unverified.
 .Pp
 Selected Manager power methods and
@@ -119,11 +129,14 @@ PolicyKit
 must return authorized for subject kind
 .Dq system-bus-name ,
 using that peer's unique name and with user interaction disabled.
-A challenge, a missing authority, a bad subject, or any lookup error is a denial.
+A challenge, a missing authority, a bad subject, or any lookup error is a
+denial.
 .Pp
 The default power group is
 .Sy operator ,
-the FreeBSD group historically permitted to shut the system down.
+the
+.Fx
+group historically permitted to shut the system down.
 Set
 .Va bsddd_power_group
 in
@@ -158,7 +171,8 @@ from ConsoleKit's capability reply.
 .Dq challenge
 and any other capability reply become
 .Dq no .
-If the authority or the capability lookup fails, the call returns an access error
+If the authority or the capability lookup fails, the call returns an access
+error
 rather than
 .Dq yes .
 .Ic SuspendThenHibernate
@@ -179,7 +193,8 @@ the caller's authorization.
 .Ic PrepareForSleep
 and
 .Ic PrepareForShutdown
-relay the corresponding ConsoleKit signals, including transitions initiated outside BSD³.
+relay the corresponding ConsoleKit signals, including transitions initiated
+outside BSD³.
 .Ic Inhibit
 accepts modes
 .Dq block
@@ -214,19 +229,20 @@ ignores
 and does not use any other variable to choose its bus.
 Private protocol tests isolate the default system bus socket.
 They do not teach the daemon an alternate address.
-.Sh EXIT STATUS
-.Ex -std
-A usage error returns 64.
 .Sh FILES
 .Bl -tag -width "/usr/local/share/polkit-1/rules.d/org.bsd3.login1.rules"
 .It Pa /usr/local/share/polkit-1/actions/org.bsd3.login1.policy
 Action definitions for the login1 power and inhibit ids.
 Defaults deny every subject.
 .It Pa /usr/local/share/polkit-1/rules.d/org.bsd3.login1.rules
-Shipped authority rule: local, active operator only. Root and every other subject are no.
+Only local, active operators qualify.
+The rule denies root and all other subjects.
 .El
+.Sh EXIT STATUS
+.Ex -std
+A usage error returns 64.
 .Sh SEE ALSO
-.Xr daemon 8 ,
-.Xr rc.conf 5
+.Xr rc.conf 5 ,
+.Xr daemon 8
 .Sh AUTHORS
 .An Denis Lemire Aq Mt denis@lemire.name

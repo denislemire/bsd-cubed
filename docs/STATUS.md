@@ -1,9 +1,23 @@
 # What I have running
 
-Updated 24 November 2026. Dated notes in this directory are older lab
+Updated 13 December 2026. Dated notes in this directory are older lab
 scribbles. This page and the root README are the current story.
 
 ## GNOME 51 with GDM
+
+FreeBSD 16.0-CURRENT amd64 is running GDM 51.0_4, GNOME Shell 51.1_5,
+Mutter 51.1_1 and GNOME Session 51.0_1 with bsd-cubed 0.2.0.a3_8,
+ConsoleKit 2.0.0_6 and Dinit 0.19.4. The maintainer reports reliable
+GDM login. Console switching and screen locking mostly work.
+Airwave 0.1.0.a4_1 is installed. The [catalog](PACKAGES.md) separates
+the signed preview, collection builds and optional ports.
+
+The _9 bridge build passed isolated checks. It has not replaced the
+running _8 package. No new physical login, logout, VT, device revoke,
+unlock or suspend trial was performed during this review.
+The [review notes](review-2026-12-13.md) record the validation limits.
+
+## Earlier FreeBSD 15.2-STABLE checks
 
 FreeBSD 15.2-STABLE booted the GDM environment as its persistent default.
 The physical laptop passed GDM password login, GNOME Wayland startup,
@@ -20,7 +34,7 @@ as the mount point. It also verified the EFI device label.
 
 ## Earlier GNOME 51 package trials
 
-The laptop is running FreeBSD 15.2-STABLE in the GNOME 51 trial boot environment. Files 51.1, Papers 51.1 and Sushi 51.2 are installed. Evolution and Evolution Data Server 3.62.1 are installed alongside GNOME Shell 51.1_1, Calendar 51.0_1 and Folks 0.15.12_1, rebuilt for the new shared libraries. Installed-file checks passed, and Files and Papers reported version 51.1. Interactive file previews, mail and the logout/login cycle still need desktop validation with this batch. Epiphany 51.1 and WebKitGTK 2.54.3 are now installed. With the FreeBSD IPC fix supplied to an isolated browser process, GTK 4.24.1_1 reported 495 DMA-BUF format/modifier combinations and WebKit painted the expected pixels on Intel ADL-N. WebKitGTK 2.54.3_1 is installed. Accelerated painting and WebGL readback passed without the IPC workaround. The GNOME 51 environment is selected for both the current and next boot. [Laptop deployment and verification](https://github.com/denislemire/hpbsd-lab/blob/d0c618f/docs/gnome51-laptop-2026-11-24.md).
+The laptop was running FreeBSD 15.2-STABLE in the GNOME 51 trial boot environment. Files 51.1, Papers 51.1 and Sushi 51.2 are installed. Evolution and Evolution Data Server 3.62.1 are installed alongside GNOME Shell 51.1_1, Calendar 51.0_1 and Folks 0.15.12_1, rebuilt for the new shared libraries. Installed-file checks passed, and Files and Papers reported version 51.1. Interactive file previews, mail and the logout/login cycle still need desktop validation with this batch. Epiphany 51.1 and WebKitGTK 2.54.3 are now installed. With the FreeBSD IPC fix supplied to an isolated browser process, GTK 4.24.1_1 reported 495 DMA-BUF format/modifier combinations and WebKit painted the expected pixels on Intel ADL-N. WebKitGTK 2.54.3_1 is installed. Accelerated painting and WebGL readback passed without the IPC workaround. The GNOME 51 environment is selected for both the current and next boot. [Laptop deployment and verification](https://github.com/denislemire/hpbsd-lab/blob/d0c618f/docs/gnome51-laptop-2026-11-24.md).
 
 The running BE has `bsd3-gnome51-desktop-51.1_2` installed from the
 laptop candidate repository. Its 40 direct dependencies include Loupe,
@@ -52,12 +66,11 @@ ordinary apps and logout work. Package set:
 Overlays under `packaging/freebsd/`. `make test` is a private-bus protocol
 check, not a desktop.
 
-## Still broken or unloved here
+## Remaining checks
 
 - Console does not redraw after some VT switches ([issue 27](https://github.com/denislemire/bsd-cubed/issues/27))
 - Ctrl+Alt+Fn VT shortcuts
 - Sleep/unlock and camera
-- GDM as a Wayland greeter
 - Pretending this is full logind (it is not; no fake `libsystemd.pc`)
 
 Your hardware will invent new problems. That is fine.
