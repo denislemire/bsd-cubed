@@ -12,6 +12,16 @@ GDM login. Console switching and screen locking mostly work.
 Airwave 0.1.0.a4_1 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
 
+### GMarkdown, 13 December
+
+The signed local FreeBSD 16 amd64 package `gmarkdown-0.1.0_2` replaced
+`0.1.0_1`. Its source is [GMarkdown 99ed3b4](https://github.com/denislemire/gmarkdown/commit/99ed3b43a2acefbd913f92ef95a4d9b41f597aa7).
+The installed file checks passed. In a private Xvfb session the installed
+app matched the [dark welcome page](../website/public/assets/gmarkdown.png).
+The source build also rendered the light theme and a README. The isolated
+test used GTK's simple input method after IBus recursed during startup.
+Existing desktop windows were left open. Public packages remain pending.
+
 ### Local bridge upgrade, 13 December
 
 The installed package is now **bsd-cubed 0.2.0.a3_10** for FreeBSD 16

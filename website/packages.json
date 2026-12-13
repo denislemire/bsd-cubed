@@ -1703,6 +1703,22 @@
         }
       ],
       "guide": "omnibook"
+    },
+    "gmarkdown": {
+      "origin": "deskutils/gmarkdown",
+      "recipe": "gmarkdown",
+      "stock": null,
+      "description": "GitHub-style Markdown viewer for GNOME",
+      "history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0_2",
+          "group": "optional",
+          "section": "gmarkdown",
+          "note": "GMarkdown 99ed3b4 adds a theme-aware introduction with shortcuts and live preview tips. Reopen the app after upgrading. Tested locally on FreeBSD 16 amd64. Public packages for 15 and 16 are pending."
+        }
+      ],
+      "guide": "gmarkdown"
     }
   }
 }

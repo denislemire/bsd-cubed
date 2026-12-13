@@ -55,6 +55,7 @@ Compared on 2026-12-13 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [glib](https://bsd3.sh/packages/glib/) | 2.90.1,2 | 2.88.3_1,2 | Desktop | Some useful routines of C programming (current stable version) |
 | [glibmm26](https://bsd3.sh/packages/glibmm26/) | 2.90.0 | 2.86.0 | Desktop | C++ bindings for GLib |
 | [glycin](https://bsd3.sh/packages/glycin/) | 2.2.3 | — | Desktop | Image loading and metadata libraries for GNOME |
+| [gmarkdown](https://bsd3.sh/packages/gmarkdown/) | 0.1.0_2 | — | Optional | GitHub-style Markdown viewer for GNOME |
 | [gnome-autoar](https://bsd3.sh/packages/gnome-autoar/) | 0.5.2 | 0.4.5_1 | Desktop | Glib wrapper around libarchives |
 | [gnome-backgrounds](https://bsd3.sh/packages/gnome-backgrounds/) | 51.0.1 | 47.0 | Desktop | Collection of backgrounds for GNOME |
 | [gnome-builder](https://bsd3.sh/packages/gnome-builder/) | 50.0 | 47.2_3 | Collection | IDE for writing software for GNOME |

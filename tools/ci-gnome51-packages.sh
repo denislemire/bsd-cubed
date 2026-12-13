@@ -59,11 +59,14 @@ for origin in devel/glib20 devel/dconf x11-toolkits/gtk40 textproc/ibus x11-tool
     x11-themes/adwaita-icon-theme deskutils/gnome-weather deskutils/gnome-clocks deskutils/gnome-calendar \
     archivers/gnome-autoar mail/evolution devel/tinysparql sysutils/localsearch graphics/glycin graphics/loupe deskutils/gnome-contacts x11-fm/nautilus graphics/papers x11-fm/sushi accessibility/at-spi2-core accessibility/orca x11/yelp x11-toolkits/libshumate deskutils/gnome-maps \
     sysutils/gnome-system-monitor x11/gnome-console deskutils/gnome-characters \
-    editors/gnome-text-editor misc/gnome-user-docs x11/xdg-desktop-portal-gnome x11-wm/mutter x11/gnome-shell x11/gnome-shell-extensions x11/gnome-session www/webkit2-gtk www/epiphany x11/gdm; do
+    editors/gnome-text-editor misc/gnome-user-docs x11/xdg-desktop-portal-gnome x11-wm/mutter x11/gnome-shell x11/gnome-shell-extensions x11/gnome-session www/webkit2-gtk www/epiphany deskutils/gmarkdown x11/gdm; do
     name=${origin##*/}
     port="$work/overlay/$origin"
     mkdir -p "${port%/*}"
-    recipe="$repo/packaging/freebsd/${name}51"
+    case "$origin" in
+        deskutils/gmarkdown) recipe="$repo/packaging/freebsd/gmarkdown" ;;
+        *) recipe="$repo/packaging/freebsd/${name}51" ;;
+    esac
     if [ -f "$recipe/port.patch" ]; then
         cp -R "$ports_root/$origin" "$port"
         patch -s -d "$port" -p1 <"$recipe/port.patch"
@@ -104,6 +107,10 @@ for origin in devel/glib20 devel/dconf x11-toolkits/gtk40 textproc/ibus x11-tool
     kill "$progress" 2>/dev/null || :
     wait "$progress" 2>/dev/null || :
     if grep '^Error:' "$out/$name-build.log"; then exit 1; fi
+    if [ "$name" = gmarkdown ]; then
+        make -C "$port" PORTSDIR="$ports_root" BATCH=yes DEVELOPER=yes \
+            DISTDIR="$work/distfiles" WRKDIRPREFIX="$work/build" test
+    fi
     pkgname=$(make -C "$port" PORTSDIR="$ports_root" -V PKGNAME)
     pkg repo "$out/packages"
     pkg -R "$work/repos" update -f -r gnome51
