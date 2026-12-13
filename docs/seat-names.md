@@ -1,9 +1,9 @@
 # Canonical ConsoleKit seat names
 
-ConsoleKit2 source40ccb602b8bcf0b118d1cda218561904b05d9f99 separates object IDs
+ConsoleKit2 source 40ccb602b8bcf0b118d1cda218561904b05d9f99 separates object IDs
 from seat names. ck-manager.c generates lowercase seatN IDs; ck-seat.c sets the
 static seat's name to seat0. Earlier layouts used uppercase SeatN object labels.
-The typed Seat.GetName API, available since1.1.1, supplies the canonical name.
+The typed Seat.GetName API, available since 1.1.1, supplies the canonical name.
 
 The initial mock used a legacy path and treated its basename as the seat name.
 Review against current implementation revealed this mismatch before native
@@ -16,6 +16,7 @@ empty name returns no-data. Unrelated/nested paths and unsafe names return a
 protocol error; a backend denial remains an access error. No fallback fabricates
 a seat from path spelling.
 
-This is necessary for libinput assignment, but does not implement seat object
-export, VT switching or multi-seat device policy. ConsoleKit's own dynamic-seat
-mapping limitations still need separate validation.
+The login1 seat objects and SwitchTo use a shared resolver. Switching
+requires a unique match in the pinned backend inventory for the active
+controller’s seat. Missing or ambiguous targets are denied. Multi-seat
+device policy and dynamic-seat behavior need separate validation.

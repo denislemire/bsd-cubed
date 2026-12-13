@@ -3,7 +3,13 @@
 Start with the root [README](../README.md). [STATUS.md](STATUS.md) is the
 short “what runs on my box” list.
 
-Stable design notes:
+- [GNOME 51 packages and changelogs](PACKAGES.md)
+- [GNOME 51 patches and GDM integration](gnome51-patches.md)
+- [Installation, Wi-Fi and WireGuard](https://bsd3.sh/handbook/)
+- [December review and test scope](review-2026-12-13.md)
+- [Airwave review](airwave-review.md)
+
+Stable design notes
 
 - [architecture.md](architecture.md) — C11 bridge, milestones, protocol limits
 - [controller-lifecycle.md](controller-lifecycle.md)

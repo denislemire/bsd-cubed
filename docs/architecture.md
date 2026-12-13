@@ -7,7 +7,7 @@ could help a larger state machine, but it adds toolchain and FFI work before thi
 prototype has a confirmed need for it. Keep that decision open if the device and
 session ownership model grows substantially.
 
-The long-term boundary is:
+The current components fit together as follows.
 
 ```
 GNOME/Mutter clients
@@ -16,13 +16,13 @@ GNOME/Mutter clients
 BSD³ compatibility layer
     | session discovery          | device ownership       | session startup
     v                            v                        v
-ConsoleKit/PAM              native broker or libseat   per-user supervisor
+ConsoleKit/PAM              ConsoleKit device leases   Dinit user graph
     |                            |                        |
 FreeBSD sessions            DRM/input/devfs/VT         ordinary processes
 ```
 
 Session discovery, controller lifetime, Seat objects, descriptor
-transport/pause-resume and a GNOME 49 user-service graph exist. KVM can revoke
+transport/pause-resume and the shared GNOME 49/51 user-service graph exist. KVM can revoke
 input and switch VTs; my laptop drew real frames. ConsoleKit2 is the session
 source of truth. Do not run ConsoleKit, seatd and BSD³ as competing DRM/VT
 owners.
@@ -68,9 +68,10 @@ TakeControl/ReleaseControl authenticate the original peer and isolate backend
 lifetimes; see [controller design](controller-lifecycle.md).
 ListSessions resolves local usernames where available. Session IDs are ConsoleKit
 object-path components, not Linux session numbers. Missing backend is an error;
-no sessions is a valid empty result. There is a three-second timeout per backend
-call, not an aggregate request deadline. Calls are synchronous and not suitable
-for production high-volume service. Session-list/property races return an error
+no sessions is a valid empty result. Up to four Manager discovery requests run on workers. Each has a shared
+three-second budget for backend calls. Excess requests receive LimitsExceeded.
+Name service lookups can still take longer. Some subtree, property and
+controller operations still call the backend synchronously. Session-list/property races return an error
 rather than fabricating a consistent snapshot.
 
 `sd_uid_get_sessions` implements the three active/online/closing filter modes.
@@ -86,8 +87,8 @@ its own identity cannot claim that ConsoleKit authenticated the original caller.
 PowerOff, Reboot, Suspend, Hibernate, HybridSleep, the matching Can* methods
 and Inhibit therefore ask PolicyKit CheckAuthorization about the original
 unique name (subject kind system-bus-name, no user interaction). ConsoleKit
-Can* on this daemon's connection answers for root and is not the caller's
-permission. There is no FreeBSD base call that presents another uid on an
+Can* on this daemon's connection answers for the service account and cannot
+authorize the caller. There is no FreeBSD base call that presents another uid on an
 existing system-bus socket. The caller must also be a non-root member of
 `bsddd_power_group` (default `operator`, set in rc.conf) and own an active
 local ConsoleKit session. uid 0 never passes, including when PolicyKit would

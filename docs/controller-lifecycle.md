@@ -1,12 +1,10 @@
-# Controller lifecycle — PR milestone
+# Controller lifetime
 
-This extends the read-only discovery prototype with TakeControl and ReleaseControl.
-It deliberately does not open, transport or revoke device descriptors.
-
-Authorization uses D-Bus GetConnectionUnixUser/GetConnectionUnixProcessID for the
+Authorization uses D-Bus GetConnectionCredentials for the
 original frontend unique sender, then ConsoleKit's session UID and PID-to-session
 mapping. The peer must both own and belong to the requested session. Missing
-credentials fail closed. Forced takeover is unsupported, even for root.
+credentials fail closed. When available, ProcessFD guards against PID reuse.
+Without it a PID can be recycled during identity lookup. Forced takeover is unsupported, even for root.
 
 Every controller has a dedicated authenticated backend bus connection. That
 connection's unique sender is what ConsoleKit owns and releases. Sharing the
@@ -19,10 +17,10 @@ vanishes, calls cannot silently reach a replacement service. ConsoleKit name los
 invalidates tracked controllers. Frontend name loss closes only that controller's
 backend connection; a failed explicit release also drops stale local ownership.
 
-The boundary still needs real FreeBSD backend validation before production use.
-Device handoff requires separate tests for ancillary descriptors, device limits,
-pause/resume acknowledgement, revocation, VT switching, and backend/client death.
-No bus policy or rc service is installed by this milestone.
+A SessionRemoved signal from the tracked ConsoleKit owner also closes the
+matching controller connection. See [device handoff](device-handoff.md) for
+membership checks during acquisition and resume. The port installs its
+system bus policy and a disabled rc service running as `_bsddd`.
 
 The test bus uses an explicit private Unix-socket configuration so it does not
 inherit a host's launchd configuration. macOS dbus-daemon cannot report peer PIDs;
