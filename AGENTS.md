@@ -50,3 +50,12 @@ Mark unpublished work as pending. Before marking a build published,
 verify the signed catalogue and fetch the exact package through the
 public URL. Link its repository configuration and checksums, deploy
 the updated page, and verify https://bsd3.sh/changelog/ and its links.
+
+Each port must maintain its own newest-first history in `website/packages.json`.
+For every new port, version, revision or change in availability, record the
+date, exact package version, set, user-visible change, source and upgrade or
+testing notes. Preserve older entries. Refresh the stock comparison from
+the same pinned FreeBSD ports tree for all rows, including flavor and epoch.
+Run `python3.12 tools/catalog.py`, commit the generated package pages and
+`docs/PACKAGES.md`, then run `python3.12 tools/catalog.py --check`.
+Keep hardware-specific add-ons outside every desktop metapackage.

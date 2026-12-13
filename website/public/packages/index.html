@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101924">
+
+<title>Packages · BSD³</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
+  <nav aria-label="Main navigation"><a href="/">Home</a><a href="/handbook/">Handbook</a><a href="/packages/" aria-current="page">Packages</a><a href="/releases/">Releases</a><a href="/changelog/">Changelog</a></nav>
+  <a class="source-link" href="https://github.com/denislemire/bsd-cubed">GitHub</a>
+</div></header>
+<main id="main" class="wrap document">
+<header class="page-heading"><p class="eyebrow">GNOME 51 · amd64</p>
+<h1>Packages</h1><p class="lead">Compare BSD³ with FreeBSD ports. Select a package for its changelog and source.</p></header>
+<div class="prose"><p>Build plans for <a href="https://github.com/denislemire/bsd-cubed/blob/ed0496f398b895ff11fa42fbc6ddbf4f0a45d465/packaging/freebsd/gnome51/laptop.ports">FreeBSD 15</a> · <a href="https://github.com/denislemire/bsd-cubed/blob/4fde17e89d6d7230409e3a34084f9d99e25eb930/packaging/freebsd/gnome51/laptop.ports">FreeBSD 16</a>. The <a href="/releases/">desktop preview</a> is one subset.</p>
+<details><summary>Package sets and version sources</summary><ul><li><strong>Desktop</strong> — In the signed FreeBSD 15.2-STABLE amd64 preview.</li><li><strong>Add-on</strong> — Separate signed add-on for FreeBSD 15 and 16 amd64.</li><li><strong>Collection</strong> — Installed on the FreeBSD 16 laptop. Outside the signed desktop snapshot.</li><li><strong>Pending</strong> — Build target only. No public package verified.</li><li><strong>Optional</strong> — Optional package under development. Outside the desktop metapackage.</li></ul>
+<p>Compared with <a href="https://github.com/freebsd/freebsd-ports/tree/215e95e77a5d4bb4ce775bb510b02854b002c394">ports on 2026-12-13</a>.
+A dash means no port at that origin. Matching versions can carry different patches.
+<a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/8a6f04c5eca8146361d6c1e592bc69a90a5704d9-20261204172011/SHA256SUMS">Desktop checksums</a></p></details></div>
+<div class="filters" hidden><label>Find <input type="search" placeholder="Name or purpose"></label>
+<label>Set <select id="set"><option value="">All packages</option><option value="preview">Desktop</option><option value="addon">Add-on</option><option value="collection">Collection</option><option value="pending">Pending</option><option value="optional">Optional</option></select></label>
+<label>Compare <select id="change"><option value="">All versions</option><option value="different">All differences</option>
+<option value="changed">Different version</option><option value="new">No stock origin</option><option value="same">Same version</option></select></label>
+<output aria-live="polite"></output></div>
+<div class="catalog" tabindex="0" role="region" aria-label="Package comparison">
+<table><thead><tr><th>Package &amp; changelog</th><th>BSD³</th><th>FreeBSD ports</th><th>Set</th></tr></thead>
+<tbody>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/accountsservice/">accountsservice</a><small>D-Bus interface for user account query and manipulation</small></th><td>26.27.3_1</td><td>26.13.3_2</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/adwaita-icon-theme/">adwaita-icon-theme</a><small>GNOME Symbolic Icons</small></th><td>51.0</td><td>47.0</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/apostrophe/">apostrophe</a><small>Edit Markdown</small></th><td>3.5</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/at-spi2-core/">at-spi2-core</a><small>Assistive Technology Service Provider Interface</small></th><td>2.62.1</td><td>2.60.4</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/audio-sharing/">audio-sharing</a><small>Share computer audio over a network</small></th><td>0.2.4</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/baobab/">baobab</a><small>GNOME graphical directory tree analyzer</small></th><td>50.0</td><td>47.0</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/biblioteca/">biblioteca</a><small>Browse installed GNOME API documentation</small></th><td>1.8_1</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/binary/">binary</a><small>Convert numbers between bases</small></th><td>5.4</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/blanket/">blanket</a><small>Listen to ambient sounds</small></th><td>0.8.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/boatswain/">boatswain</a><small>Configure Elgato Stream Decks</small></th><td>6.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/bobby/">bobby</a><small>Browse SQLite databases</small></th><td>51.0.2</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="new"><th scope="row"><a href="/packages/bsd-cubed/">bsd-cubed</a><small>Native session and device bridge for GNOME on FreeBSD</small></th><td>0.2.0.a3_8</td><td>—</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="new"><th scope="row"><a href="/packages/bsd3-gnome51-desktop/">bsd3-gnome51-desktop</a><small>Native BSD³ GNOME 51 desktop session and applications</small></th><td>51.1_2</td><td>—</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="changed"><th scope="row"><a href="/packages/bsdisks/">bsdisks</a><small>UDisks2 service implementation for FreeBSD</small></th><td>0.41_2</td><td>0.41</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/chess-clock/">chess-clock</a><small>Time games of over-the-board chess</small></th><td>0.6.3</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/clairvoyant/">clairvoyant</a><small>Get answers to yes-or-no questions</small></th><td>3.1.14</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/concessio/">concessio</a><small>Understand file permissions</small></th><td>1.0.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/consolekit2/">consolekit2</a><small>Framework for defining and tracking users</small></th><td>2.0.0_6</td><td>2.0.0_2</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/constrict/">constrict</a><small>Compress videos to a target size</small></th><td>26.10</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="changed"><th scope="row"><a href="/packages/d-spy/">d-spy</a><small>GNOME D-Bus explorer</small></th><td>50.0</td><td>47.0_1</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/dconf/">dconf</a><small>Configuration database system for GNOME</small></th><td>51.0</td><td>0.49.0</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="changed"><th scope="row"><a href="/packages/dconf-editor/">dconf-editor</a><small>GNOME editor for dconf settings</small></th><td>49.0</td><td>45.0.1</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/decibels/">decibels</a><small>Play audio files</small></th><td>49.6.1</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/deja-dup/">deja-dup</a><small>Back up personal files with GNOME</small></th><td>50.2</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="new"><th scope="row"><a href="/packages/dinit/">dinit</a><small>Service supervisor for explicit ordinary-user desktop sessions</small></th><td>0.19.4</td><td>—</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/drum-machine/">drum-machine</a><small>Create and play drum beats</small></th><td>1.0.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/eartag/">eartag</a><small>Edit audio file metadata</small></th><td>1.0.3</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/elastic/">elastic</a><small>Design spring animations</small></th><td>1.0.4</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/emblem/">emblem</a><small>Generate project avatars</small></th><td>1.7.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/epiphany/">epiphany</a><small>Extremely lightweight and simple web browser for GNOME</small></th><td>51.1</td><td>47.7_4</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/evolution/">evolution</a><small>Integrated mail, calendar and address book distributed suite</small></th><td>3.62.1</td><td>3.56.2_4</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/evolution-data-server/">evolution-data-server</a><small>Centralized access to appointments and contacts</small></th><td>3.62.1</td><td>3.56.2_5</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/folks/">folks</a><small>Library to aggregates people from multiple sources</small></th><td>0.15.12_1</td><td>0.15.12</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/forge-sparks/">forge-sparks</a><small>Read Git forge notifications</small></th><td>1.0.1</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gcr/">gcr</a><small>Library for bits of crypto UI and parsing</small></th><td>4.4.1</td><td>4.4.0.1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gdm/">gdm</a><small>GNOME display manager with native FreeBSD seat and session support</small></th><td>51.0_4</td><td>47.0_2</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/git-commit/">git-commit</a><small>Write Git commit messages</small></th><td>4.6</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gjs/">gjs</a><small>GNOME Javascript binding</small></th><td>1.90.1</td><td>1.82.3</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/glib/">glib</a><small>Some useful routines of C programming (current stable version)</small></th><td>2.90.1,2</td><td>2.88.3_1,2</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/glibmm26/">glibmm26</a><small>C++ bindings for GLib</small></th><td>2.90.0</td><td>2.86.0</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="new"><th scope="row"><a href="/packages/glycin/">glycin</a><small>Image loading and metadata libraries for GNOME</small></th><td>2.2.3</td><td>—</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-autoar/">gnome-autoar</a><small>Glib wrapper around libarchives</small></th><td>0.5.2</td><td>0.4.5_1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-backgrounds/">gnome-backgrounds</a><small>Collection of backgrounds for GNOME</small></th><td>51.0.1</td><td>47.0</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="changed"><th scope="row"><a href="/packages/gnome-builder/">gnome-builder</a><small>IDE for writing software for GNOME</small></th><td>50.0</td><td>47.2_3</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-calculator/">gnome-calculator</a><small>GNOME calculator tool</small></th><td>51.1</td><td>47.3_1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-calendar/">gnome-calendar</a><small>Simple and beautiful calendar application for GNOME</small></th><td>51.0_1</td><td>47.0_1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-characters/">gnome-characters</a><small>Find and insert unusual characters for GNOME</small></th><td>51.0</td><td>47.0_1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-clocks/">gnome-clocks</a><small>Clocks for GNOME</small></th><td>51.0,1</td><td>47.0,1</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="changed"><th scope="row"><a href="/packages/gnome-connections/">gnome-connections</a><small>Remote desktop client for GNOME</small></th><td>51.0_1</td><td>50.0</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-console/">gnome-console</a><small>Minimal terminal for GNOME</small></th><td>51.0</td><td>48.1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-contacts/">gnome-contacts</a><small>Contacts manager for gnome</small></th><td>51.0</td><td>47.1.1_2</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-control-center/">gnome-control-center</a><small>Control center for the GNOME desktop</small></th><td>51.1</td><td>47.7_1</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/gnome-decoder/">gnome-decoder</a><small>Scan and generate QR codes</small></th><td>0.10.0_1</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-desktop/">gnome-desktop</a><small>Additional UI API for GNOME</small></th><td>51.0</td><td>44.5_1</td><td>Desktop</td></tr>
+<tr data-set="addon" data-change="new"><th scope="row"><a href="/packages/gnome-disk-utility/">gnome-disk-utility</a><small>Inspect and manage disks with GNOME</small></th><td>46.1_1</td><td>—</td><td>Add-on</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-font-viewer/">gnome-font-viewer</a><small>GNOME font viewer utility</small></th><td>50.0</td><td>47.0_1</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/gnome-graphs/">gnome-graphs</a><small>Plot and manipulate data</small></th><td>2.0.10</td><td>—</td><td>Collection</td></tr>
+<tr data-set="pending" data-change="new"><th scope="row"><a href="/packages/gnome-junction/">gnome-junction</a><small>Choose an application to open a link</small></th><td>1.13</td><td>—</td><td>Pending</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-keyring/">gnome-keyring</a><small>Program that keeps passwords and other secrets</small></th><td>51.1</td><td>48.0_2</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-maps/">gnome-maps</a><small>Map application for GNOME</small></th><td>51.2</td><td>47.9_1</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="changed"><th scope="row"><a href="/packages/gnome-music/">gnome-music</a><small>GNOME music playing application</small></th><td>51.0</td><td>47.1</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-online-accounts/">gnome-online-accounts</a><small>Interface provider to access the user&#x27;s online accounts</small></th><td>3.58.1</td><td>3.54.11</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="new"><th scope="row"><a href="/packages/gnome-qr/">gnome-qr</a><small>GNOME QR code library and introspection data for GNOME Shell</small></th><td>51.0</td><td>—</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-session/">gnome-session</a><small>GNOME 51 session with native BSD3/ConsoleKit service lifecycle</small></th><td>51.0_1</td><td>47.0.1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-settings-daemon/">gnome-settings-daemon</a><small>GNOME settings daemon</small></th><td>51.1_1</td><td>47.2_1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-shell/">gnome-shell</a><small>Next generation GNOME desktop shell</small></th><td>51.1_5</td><td>47.10_1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-shell-extensions/">gnome-shell-extensions</a><small>GNOME desktop shell extensions</small></th><td>51.0</td><td>47.6_1</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/gnome-software/">gnome-software</a><small>Browse and install applications with GNOME</small></th><td>51.1</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-system-monitor/">gnome-system-monitor</a><small>GNOME system monitor program</small></th><td>51.1_1</td><td>47.1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-text-editor/">gnome-text-editor</a><small>Small but powerful text editor for the GNOME Desktop Environment</small></th><td>51.0</td><td>47.4</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/gnome-tour/">gnome-tour</a><small>Tour the GNOME desktop</small></th><td>50.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-user-docs/">gnome-user-docs</a><small>GNOME user documentation</small></th><td>51.0</td><td>47.6</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gnome-weather/">gnome-weather</a><small>Weather application for GNOME</small></th><td>50.0</td><td>47.0_1</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/gradia/">gradia</a><small>Annotate screenshots</small></th><td>1.13.0_1</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gsettings-desktop-schemas/">gsettings-desktop-schemas</a><small>Collection of globally shared GSetting schemas</small></th><td>51.0_1</td><td>47.1_2</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gtk4/">gtk4</a><small>Gimp Toolkit for X11 GUI (current stable version)</small></th><td>4.24.1_1</td><td>4.22.5_1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gtkmm40/">gtkmm40</a><small>C++ bindings for GTK 4</small></th><td>4.24.0</td><td>4.20.0</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/gvfs/">gvfs</a><small>GNOME virtual file system</small></th><td>1.62.0</td><td>1.58.4_3</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/hiit/">hiit</a><small>Time exercise and rest intervals</small></th><td>1.11.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="same"><th scope="row"><a href="/packages/ibus/">ibus</a><small>Intelligent Input Bus for Unix-like systems</small></th><td>1.5.34_2</td><td>1.5.34_2</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/iotas/">iotas</a><small>Write and sync notes</small></th><td>2026.10</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/libadwaita/">libadwaita</a><small>Building blocks for modern adaptive GNOME applications</small></th><td>1.10.0</td><td>1.8.5.1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/libcloudproviders/">libcloudproviders</a><small>cloudproviders integration API</small></th><td>0.4.1</td><td>0.4.0</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="changed"><th scope="row"><a href="/packages/libpeas/">libpeas</a><small>Gobject-based plugins engine (Peas 2 API)</small></th><td>2.2.1</td><td>2.0.7_1</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/libsecret/">libsecret</a><small>Library to access the secret service API</small></th><td>0.21.8.2</td><td>0.21.7_2</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/libshumate/">libshumate</a><small>GTK4 widget to display maps</small></th><td>1.7.0</td><td>1.4.1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/libsoup3/">libsoup3</a><small>HTTP client/server library for GNOME</small></th><td>3.8.0</td><td>3.7.3_1</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/localsearch/">localsearch</a><small>collection of data extractors for Tracker/Nepomuk</small></th><td>3.12.0</td><td>3.8.2_5</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="new"><th scope="row"><a href="/packages/loupe/">loupe</a><small>GNOME image viewer</small></th><td>51.0</td><td>—</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/mutter/">mutter</a><small>Window and compositing manager based on Clutter</small></th><td>51.1_1</td><td>47.10_2</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/nautilus/">nautilus</a><small>File manager for the GNOME desktop</small></th><td>51.1</td><td>47.6_2</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/obfuscate/">obfuscate</a><small>Censor private information in images</small></th><td>0.0.10</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/orca/">orca</a><small>Scriptable screen reader</small></th><td>51.1</td><td>47.5_2</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/pangomm24/">pangomm24</a><small>C++ bindings for Pango</small></th><td>2.58.0</td><td>2.56.1</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/paper-clip/">paper-clip</a><small>Edit PDF metadata</small></th><td>5.5</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/papers/">papers</a><small>View multipage documents</small></th><td>51.1</td><td>48.9_7</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="changed"><th scope="row"><a href="/packages/polari/">polari</a><small>Internet Relay Chat (IRC) client designed for GNOME</small></th><td>50.0</td><td>46.0</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/py312-gio-pyio/">py312-gio-pyio</a><small>Use GIO files through Python file interfaces</small></th><td>0.0.6</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/py312-pykcs11/">py312-pykcs11</a><small>Python bindings for PKCS11 modules</small></th><td>1.5.21</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/py312-python-yubico/">py312-python-yubico</a><small>Python library for Yubico USB keys</small></th><td>1.3.3</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/py312-sudoku-engine/">py312-sudoku-engine</a><small>Generate and solve Sudoku puzzles in Python</small></th><td>2.0.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/raider/">raider</a><small>Overwrite and delete files</small></th><td>3.1.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/snapshot/">snapshot</a><small>Take pictures and videos</small></th><td>51.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/sudokugame/">sudokugame</a><small>Solve Sudoku puzzles</small></th><td>1.8.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/sushi/">sushi</a><small>Quick previewer for different kinds of files</small></th><td>51.2</td><td>50.0_2</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/tangram/">tangram</a><small>Browser for pinned web apps</small></th><td>3.6</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/tecla/">tecla</a><small>Keyboard layout viewer for the GNOME desktop</small></th><td>51.0</td><td>47.0</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/tinysparql/">tinysparql</a><small>RDF triple store library with SPARQL 1.1 interface</small></th><td>3.12.0</td><td>3.10.1</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/valuta/">valuta</a><small>Convert between currencies</small></th><td>1.4.2</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/webfont-kit-generator/">webfont-kit-generator</a><small>Generate Webfont kits</small></th><td>1.3.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/webkit2-gtk_60/">webkit2-gtk_60</a><small>Opensource browser engine using the GTK 3 toolkit</small></th><td>2.54.3_1</td><td>2.46.6_10</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/wike/">wike</a><small>Read Wikipedia articles</small></th><td>3.2.1</td><td>—</td><td>Collection</td></tr>
+<tr data-set="collection" data-change="new"><th scope="row"><a href="/packages/wordbook/">wordbook</a><small>Look up words using WordNet</small></th><td>1.0.0</td><td>—</td><td>Collection</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/xdg-desktop-portal-gnome/">xdg-desktop-portal-gnome</a><small>Backend implementation for xdg-desktop-portal for GNOME</small></th><td>51.0</td><td>47.3</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/yelp/">yelp</a><small>Help browser for the GNOME desktop</small></th><td>49.2</td><td>42.3_2</td><td>Desktop</td></tr>
+<tr data-set="preview" data-change="changed"><th scope="row"><a href="/packages/yelp-xsl/">yelp-xsl</a><small>DocBook XSLT stylesheets for yelp</small></th><td>49.0</td><td>42.4</td><td>Desktop</td></tr>
+<tr data-set="collection" data-change="changed"><th scope="row"><a href="/packages/zenity/">zenity</a><small>Display GTK4 dialogs from the command line</small></th><td>4.2.2</td><td>3.44.5</td><td>Collection</td></tr>
+</tbody></table></div>
+</main>
+<script type="module" src="/assets/packages.mjs"></script>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
+  <p>Maintained by <a href="https://github.com/denislemire">Denis Lemire</a></p>
+  <a href="https://github.com/denislemire/bsd-cubed/issues">Report an issue</a>
+</div></footer>
+</body>
+</html>

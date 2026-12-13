@@ -63,3 +63,25 @@ with a clean pkg client, and publishes the site manifest last. A retry can
 reuse objects with matching digests. Old clients retain their pinned
 snapshot URLs, so retain any snapshot still in use. Use a new build
 number for changed bytes.
+
+## Package catalog
+
+Edit `website/packages.json` and the dated release notes together. The first
+history entry supplies the displayed version and package set. Give each new
+entry the date, version including revision and epoch, distribution set, and
+a specific note about what changed and how to upgrade. Keep older entries.
+Reference the exact source revisions for each ABI. The initial inventory
+uses both GNOME 51 laptop manifests, the public desktop catalog and the
+installed FreeBSD 16 package list. A local installation alone says nothing
+about public availability.
+
+For stock versions run `make -C "$PORTSDIR/$origin" PORTSDIR="$PORTSDIR" -V PKGNAME`
+with any applicable flavor (for example `FLAVOR=60` for WebKitGTK). Check
+the package name before removing its prefix. Record null only for an absent
+origin. Record the tree revision and comparison date.
+
+From the repository root, run `python3.12 tools/catalog.py` and
+`python3.12 tools/catalog.py --check`. To compare the complete set with a
+build checkout add `--plan path/to/packaging/freebsd/gnome51/laptop.ports`
+for each ABI. Optional ports are tracked outside that manifest. Check in
+the generated HTML and Markdown so the catalog also works without JavaScript.

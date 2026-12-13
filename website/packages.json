@@ -1,0 +1,1649 @@
+{
+  "ports": "215e95e77a5d4bb4ce775bb510b02854b002c394",
+  "as_of": "2026-12-13",
+  "sources": {
+    "15": "ed0496f398b895ff11fa42fbc6ddbf4f0a45d465",
+    "16": "4fde17e89d6d7230409e3a34084f9d99e25eb930"
+  },
+  "snapshot": "8a6f04c5eca8146361d6c1e592bc69a90a5704d9-20261204172011",
+  "packages": {
+    "accountsservice": {
+      "origin": "sysutils/accountsservice",
+      "recipe": "accountsservice51",
+      "stock": "26.13.3_2",
+      "description": "D-Bus interface for user account query and manipulation",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "26.27.3_1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "adwaita-icon-theme": {
+      "origin": "x11-themes/adwaita-icon-theme",
+      "recipe": "adwaita-icon-theme51",
+      "stock": "47.0",
+      "description": "GNOME Symbolic Icons",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "apostrophe": {
+      "origin": "editors/apostrophe",
+      "recipe": "collections/editors/apostrophe",
+      "stock": null,
+      "description": "Edit Markdown",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "3.5",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "at-spi2-core": {
+      "origin": "accessibility/at-spi2-core",
+      "recipe": "at-spi2-core51",
+      "stock": "2.60.4",
+      "description": "Assistive Technology Service Provider Interface",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "2.62.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "audio-sharing": {
+      "origin": "deskutils/audio-sharing",
+      "recipe": "collections/deskutils/audio-sharing",
+      "stock": null,
+      "description": "Share computer audio over a network",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "0.2.4",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "baobab": {
+      "origin": "deskutils/baobab",
+      "recipe": "baobab51",
+      "stock": "47.0",
+      "description": "GNOME graphical directory tree analyzer",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "50.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "biblioteca": {
+      "origin": "devel/biblioteca",
+      "recipe": "collections/devel/biblioteca",
+      "stock": null,
+      "description": "Browse installed GNOME API documentation",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.8_1",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "binary": {
+      "origin": "deskutils/binary",
+      "recipe": "collections/deskutils/binary",
+      "stock": null,
+      "description": "Convert numbers between bases",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "5.4",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "blanket": {
+      "origin": "audio/blanket",
+      "recipe": "collections/audio/blanket",
+      "stock": null,
+      "description": "Listen to ambient sounds",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "0.8.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "boatswain": {
+      "origin": "deskutils/boatswain",
+      "recipe": "collections/deskutils/boatswain",
+      "stock": null,
+      "description": "Configure Elgato Stream Decks",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "6.0",
+          "group": "collection",
+          "note": "Corrects the Glycin dependency list for the Stream Deck controller."
+        }
+      ]
+    },
+    "bobby": {
+      "origin": "databases/bobby",
+      "recipe": "collections/databases/bobby",
+      "stock": null,
+      "description": "Browse SQLite databases",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "51.0.2",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "bsd-cubed": {
+      "origin": "sysutils/bsd-cubed",
+      "recipe": "bsd-cubed",
+      "stock": null,
+      "description": "Native session and device bridge for GNOME on FreeBSD",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "0.2.0.a3_8",
+          "group": "preview",
+          "note": "Runs the login1 bridge under the dedicated _bsddd service account."
+        }
+      ]
+    },
+    "bsd3-gnome51-desktop": {
+      "origin": "x11/bsd3-gnome51-desktop",
+      "recipe": "bsd3-gnome51-desktop",
+      "stock": null,
+      "description": "Native BSD³ GNOME 51 desktop session and applications",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1_2",
+          "group": "preview",
+          "note": "Pulls the desktop and core applications into one pkg install transaction. Install GDM alongside it."
+        }
+      ]
+    },
+    "bsdisks": {
+      "origin": "sysutils/bsdisks",
+      "recipe": "collections/sysutils/bsdisks",
+      "stock": "0.41",
+      "description": "UDisks2 service implementation for FreeBSD",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "0.41_2",
+          "group": "collection",
+          "note": "Updates the FreeBSD storage service and package manifest used by GNOME Disks."
+        }
+      ]
+    },
+    "chess-clock": {
+      "origin": "games/chess-clock",
+      "recipe": "collections/games/chess-clock",
+      "stock": null,
+      "description": "Time games of over-the-board chess",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "0.6.3",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "clairvoyant": {
+      "origin": "games/clairvoyant",
+      "recipe": "collections/games/clairvoyant",
+      "stock": null,
+      "description": "Get answers to yes-or-no questions",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "3.1.14",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "concessio": {
+      "origin": "deskutils/concessio",
+      "recipe": "collections/deskutils/concessio",
+      "stock": null,
+      "description": "Understand file permissions",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.0.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "consolekit2": {
+      "origin": "sysutils/consolekit2",
+      "recipe": "consolekit2",
+      "stock": "2.0.0_2",
+      "description": "Framework for defining and tracking users",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "2.0.0_6",
+          "group": "preview",
+          "note": "Keeps a console descriptor available for VT monitoring and reports whether leased devices are paused."
+        }
+      ]
+    },
+    "constrict": {
+      "origin": "multimedia/constrict",
+      "recipe": "collections/multimedia/constrict",
+      "stock": null,
+      "description": "Compress videos to a target size",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "26.10",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "d-spy": {
+      "origin": "devel/d-spy",
+      "recipe": "collections/devel/d-spy",
+      "stock": "47.0_1",
+      "description": "GNOME D-Bus explorer",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "50.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "dconf-editor": {
+      "origin": "devel/dconf-editor",
+      "recipe": "collections/devel/dconf-editor",
+      "stock": "45.0.1",
+      "description": "GNOME editor for dconf settings",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "49.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "dconf": {
+      "origin": "devel/dconf",
+      "recipe": "dconf51",
+      "stock": "0.49.0",
+      "description": "Configuration database system for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "decibels": {
+      "origin": "audio/decibels",
+      "recipe": "collections/audio/decibels",
+      "stock": null,
+      "description": "Play audio files",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "49.6.1",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "deja-dup": {
+      "origin": "sysutils/deja-dup",
+      "recipe": "collections/sysutils/deja-dup",
+      "stock": null,
+      "description": "Back up personal files with GNOME",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "50.2",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "dinit": {
+      "origin": "sysutils/dinit",
+      "recipe": "dinit",
+      "stock": null,
+      "description": "Service supervisor for explicit ordinary-user desktop sessions",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "0.19.4",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "drum-machine": {
+      "origin": "audio/drum-machine",
+      "recipe": "collections/audio/drum-machine",
+      "stock": null,
+      "description": "Create and play drum beats",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.0.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "eartag": {
+      "origin": "audio/eartag",
+      "recipe": "collections/audio/eartag",
+      "stock": null,
+      "description": "Edit audio file metadata",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.0.3",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "elastic": {
+      "origin": "devel/elastic",
+      "recipe": "collections/devel/elastic",
+      "stock": null,
+      "description": "Design spring animations",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.0.4",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "emblem": {
+      "origin": "graphics/emblem",
+      "recipe": "collections/graphics/emblem",
+      "stock": null,
+      "description": "Generate project avatars",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.7.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "epiphany": {
+      "origin": "www/epiphany",
+      "recipe": "epiphany51",
+      "stock": "47.7_4",
+      "description": "Extremely lightweight and simple web browser for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "evolution-data-server": {
+      "origin": "databases/evolution-data-server",
+      "recipe": "evolution-data-server51",
+      "stock": "3.56.2_5",
+      "description": "Centralized access to appointments and contacts",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "3.62.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "evolution": {
+      "origin": "mail/evolution",
+      "recipe": "evolution51",
+      "stock": "3.56.2_4",
+      "description": "Integrated mail, calendar and address book distributed suite",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "3.62.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "folks": {
+      "origin": "net-im/folks",
+      "recipe": "folks51",
+      "stock": "0.15.12",
+      "description": "Library to aggregates people from multiple sources",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "0.15.12_1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "forge-sparks": {
+      "origin": "net-im/forge-sparks",
+      "recipe": "collections/net-im/forge-sparks",
+      "stock": null,
+      "description": "Read Git forge notifications",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.0.1",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "gcr": {
+      "origin": "security/gcr",
+      "recipe": "gcr51",
+      "stock": "4.4.0.1",
+      "description": "Library for bits of crypto UI and parsing",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "4.4.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gdm": {
+      "origin": "x11/gdm",
+      "recipe": "gdm51",
+      "stock": "47.0_2",
+      "description": "GNOME display manager with native FreeBSD seat and session support",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0_4",
+          "group": "preview",
+          "note": "Starts the Wayland greeter and authenticates local users with FreeBSD PAM."
+        }
+      ]
+    },
+    "git-commit": {
+      "origin": "devel/git-commit",
+      "recipe": "collections/devel/git-commit",
+      "stock": null,
+      "description": "Write Git commit messages",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "4.6",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "gjs": {
+      "origin": "lang/gjs",
+      "recipe": "gjs51",
+      "stock": "1.82.3",
+      "description": "GNOME Javascript binding",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "1.90.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "glibmm26": {
+      "origin": "devel/glibmm26",
+      "recipe": "glibmm2651",
+      "stock": "2.86.0",
+      "description": "C++ bindings for GLib",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "2.90.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "glib": {
+      "origin": "devel/glib20",
+      "recipe": "glib2051",
+      "stock": "2.88.3_1,2",
+      "description": "Some useful routines of C programming (current stable version)",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "2.90.1,2",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "glycin": {
+      "origin": "graphics/glycin",
+      "recipe": "glycin51",
+      "stock": null,
+      "description": "Image loading and metadata libraries for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "2.2.3",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-autoar": {
+      "origin": "archivers/gnome-autoar",
+      "recipe": "gnome-autoar51",
+      "stock": "0.4.5_1",
+      "description": "Glib wrapper around libarchives",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "0.5.2",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-backgrounds": {
+      "origin": "x11-themes/gnome-backgrounds",
+      "recipe": "gnome-backgrounds51",
+      "stock": "47.0",
+      "description": "Collection of backgrounds for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-builder": {
+      "origin": "devel/gnome-builder",
+      "recipe": "collections/devel/gnome-builder",
+      "stock": "47.2_3",
+      "description": "IDE for writing software for GNOME",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "50.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "gnome-calculator": {
+      "origin": "math/gnome-calculator",
+      "recipe": "gnome-calculator51",
+      "stock": "47.3_1",
+      "description": "GNOME calculator tool",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-calendar": {
+      "origin": "deskutils/gnome-calendar",
+      "recipe": "gnome-calendar51",
+      "stock": "47.0_1",
+      "description": "Simple and beautiful calendar application for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0_1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-characters": {
+      "origin": "deskutils/gnome-characters",
+      "recipe": "gnome-characters51",
+      "stock": "47.0_1",
+      "description": "Find and insert unusual characters for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-clocks": {
+      "origin": "deskutils/gnome-clocks",
+      "recipe": "gnome-clocks51",
+      "stock": "47.0,1",
+      "description": "Clocks for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0,1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-connections": {
+      "origin": "net/gnome-connections",
+      "recipe": "collections/net/gnome-connections",
+      "stock": "50.0",
+      "description": "Remote desktop client for GNOME",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "51.0_1",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "gnome-console": {
+      "origin": "x11/gnome-console",
+      "recipe": "gnome-console51",
+      "stock": "48.1",
+      "description": "Minimal terminal for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-contacts": {
+      "origin": "deskutils/gnome-contacts",
+      "recipe": "gnome-contacts51",
+      "stock": "47.1.1_2",
+      "description": "Contacts manager for gnome",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-control-center": {
+      "origin": "sysutils/gnome-control-center",
+      "recipe": "gnome-control-center51",
+      "stock": "47.7_1",
+      "description": "Control center for the GNOME desktop",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-decoder": {
+      "origin": "graphics/gnome-decoder",
+      "recipe": "collections/graphics/gnome-decoder",
+      "stock": null,
+      "description": "Scan and generate QR codes",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "0.10.0_1",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "gnome-desktop": {
+      "origin": "x11/gnome-desktop",
+      "recipe": "gnome-desktop51",
+      "stock": "44.5_1",
+      "description": "Additional UI API for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-disk-utility": {
+      "origin": "sysutils/gnome-disk-utility",
+      "recipe": "collections/sysutils/gnome-disk-utility",
+      "stock": null,
+      "description": "Inspect and manage disks with GNOME",
+      "history": [
+        {
+          "date": "2026-12-12",
+          "version": "46.1_1",
+          "group": "addon",
+          "note": "Keeps the partition view open when bsdisks omits capability data. Unsupported actions stay disabled. Reopen Disks after upgrading."
+        }
+      ]
+    },
+    "gnome-font-viewer": {
+      "origin": "deskutils/gnome-font-viewer",
+      "recipe": "gnome-font-viewer51",
+      "stock": "47.0_1",
+      "description": "GNOME font viewer utility",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "50.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-graphs": {
+      "origin": "math/gnome-graphs",
+      "recipe": "collections/math/gnome-graphs",
+      "stock": null,
+      "description": "Plot and manipulate data",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "2.0.10",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "gnome-junction": {
+      "origin": "deskutils/junction",
+      "recipe": "collections/deskutils/junction",
+      "stock": null,
+      "description": "Choose an application to open a link",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.13",
+          "group": "pending",
+          "note": "Renames the link chooser to avoid a conflict with the Junction font."
+        }
+      ]
+    },
+    "gnome-keyring": {
+      "origin": "security/gnome-keyring",
+      "recipe": "gnome-keyring51",
+      "stock": "48.0_2",
+      "description": "Program that keeps passwords and other secrets",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-maps": {
+      "origin": "deskutils/gnome-maps",
+      "recipe": "gnome-maps51",
+      "stock": "47.9_1",
+      "description": "Map application for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.2",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-music": {
+      "origin": "audio/gnome-music",
+      "recipe": "collections/audio/gnome-music",
+      "stock": "47.1",
+      "description": "GNOME music playing application",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "51.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "gnome-online-accounts": {
+      "origin": "net/gnome-online-accounts",
+      "recipe": "gnome-online-accounts51",
+      "stock": "3.54.11",
+      "description": "Interface provider to access the user's online accounts",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "3.58.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-qr": {
+      "origin": "graphics/gnome-qr",
+      "recipe": "gnome-qr51",
+      "stock": null,
+      "description": "GNOME QR code library and introspection data for GNOME Shell",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-session": {
+      "origin": "x11/gnome-session",
+      "recipe": "gnome-session51",
+      "stock": "47.0.1",
+      "description": "GNOME 51 session with native BSD3/ConsoleKit service lifecycle",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0_1",
+          "group": "preview",
+          "note": "Starts desktop services through the BSD³ launcher and Dinit. Shell handles idle locking under GDM."
+        }
+      ]
+    },
+    "gnome-settings-daemon": {
+      "origin": "sysutils/gnome-settings-daemon",
+      "recipe": "gnome-settings-daemon51",
+      "stock": "47.2_1",
+      "description": "GNOME settings daemon",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1_1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-shell-extensions": {
+      "origin": "x11/gnome-shell-extensions",
+      "recipe": "gnome-shell-extensions51",
+      "stock": "47.6_1",
+      "description": "GNOME desktop shell extensions",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-shell": {
+      "origin": "x11/gnome-shell",
+      "recipe": "gnome-shell51",
+      "stock": "47.10_1",
+      "description": "Next generation GNOME desktop shell",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1_5",
+          "group": "preview",
+          "note": "Adds the native GNOME 51 Wayland session, Shell lock screen and GDM greeter integration."
+        }
+      ]
+    },
+    "gnome-software": {
+      "origin": "sysutils/gnome-software",
+      "recipe": "collections/sysutils/gnome-software",
+      "stock": null,
+      "description": "Browse and install applications with GNOME",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "51.1",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "gnome-system-monitor": {
+      "origin": "sysutils/gnome-system-monitor",
+      "recipe": "gnome-system-monitor51",
+      "stock": "47.1",
+      "description": "GNOME system monitor program",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1_1",
+          "group": "preview",
+          "note": "Displays ZFS dataset names correctly after refreshing the File Systems tab."
+        }
+      ]
+    },
+    "gnome-text-editor": {
+      "origin": "editors/gnome-text-editor",
+      "recipe": "gnome-text-editor51",
+      "stock": "47.4",
+      "description": "Small but powerful text editor for the GNOME Desktop Environment",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-tour": {
+      "origin": "deskutils/gnome-tour",
+      "recipe": "collections/deskutils/gnome-tour",
+      "stock": null,
+      "description": "Tour the GNOME desktop",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "50.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "gnome-user-docs": {
+      "origin": "misc/gnome-user-docs",
+      "recipe": "gnome-user-docs51",
+      "stock": "47.6",
+      "description": "GNOME user documentation",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gnome-weather": {
+      "origin": "deskutils/gnome-weather",
+      "recipe": "gnome-weather51",
+      "stock": "47.0_1",
+      "description": "Weather application for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "50.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gradia": {
+      "origin": "graphics/gradia",
+      "recipe": "collections/graphics/gradia",
+      "stock": null,
+      "description": "Annotate screenshots",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.13.0_1",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "gsettings-desktop-schemas": {
+      "origin": "devel/gsettings-desktop-schemas",
+      "recipe": "gsettings-desktop-schemas51",
+      "stock": "47.1_2",
+      "description": "Collection of globally shared GSetting schemas",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0_1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gtk4": {
+      "origin": "x11-toolkits/gtk40",
+      "recipe": "gtk4051",
+      "stock": "4.22.5_1",
+      "description": "Gimp Toolkit for X11 GUI (current stable version)",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "4.24.1_1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gtkmm40": {
+      "origin": "x11-toolkits/gtkmm40",
+      "recipe": "gtkmm4051",
+      "stock": "4.20.0",
+      "description": "C++ bindings for GTK 4",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "4.24.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "gvfs": {
+      "origin": "filesystems/gvfs",
+      "recipe": "gvfs51",
+      "stock": "1.58.4_3",
+      "description": "GNOME virtual file system",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "1.62.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "hiit": {
+      "origin": "deskutils/hiit",
+      "recipe": "collections/deskutils/hiit",
+      "stock": null,
+      "description": "Time exercise and rest intervals",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.11.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "ibus": {
+      "origin": "textproc/ibus",
+      "recipe": "ibus51",
+      "stock": "1.5.34_2",
+      "description": "Intelligent Input Bus for Unix-like systems",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "1.5.34_2",
+          "group": "preview",
+          "note": "Includes the GTK 4 input fix for recursive text view creation. The package version matches FreeBSD ports."
+        }
+      ]
+    },
+    "iotas": {
+      "origin": "deskutils/iotas",
+      "recipe": "collections/deskutils/iotas",
+      "stock": null,
+      "description": "Write and sync notes",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "2026.10",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "libadwaita": {
+      "origin": "x11-toolkits/libadwaita",
+      "recipe": "libadwaita51",
+      "stock": "1.8.5.1",
+      "description": "Building blocks for modern adaptive GNOME applications",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "1.10.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "libcloudproviders": {
+      "origin": "net/libcloudproviders",
+      "recipe": "libcloudproviders51",
+      "stock": "0.4.0",
+      "description": "cloudproviders integration API",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "0.4.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "libpeas": {
+      "origin": "devel/libpeas",
+      "recipe": "libpeas51",
+      "stock": "2.0.7_1",
+      "description": "Gobject-based plugins engine (Peas 2 API)",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "2.2.1",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "libsecret": {
+      "origin": "security/libsecret",
+      "recipe": "libsecret51",
+      "stock": "0.21.7_2",
+      "description": "Library to access the secret service API",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "0.21.8.2",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "libshumate": {
+      "origin": "x11-toolkits/libshumate",
+      "recipe": "libshumate51",
+      "stock": "1.4.1",
+      "description": "GTK4 widget to display maps",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "1.7.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "libsoup3": {
+      "origin": "devel/libsoup3",
+      "recipe": "libsoup351",
+      "stock": "3.7.3_1",
+      "description": "HTTP client/server library for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "3.8.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "localsearch": {
+      "origin": "sysutils/localsearch",
+      "recipe": "localsearch51",
+      "stock": "3.8.2_5",
+      "description": "collection of data extractors for Tracker/Nepomuk",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "3.12.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "loupe": {
+      "origin": "graphics/loupe",
+      "recipe": "loupe51",
+      "stock": null,
+      "description": "GNOME image viewer",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "mutter": {
+      "origin": "x11-wm/mutter",
+      "recipe": "mutter51",
+      "stock": "47.10_2",
+      "description": "Window and compositing manager based on Clutter",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1_1",
+          "group": "preview",
+          "note": "Uses the BSD³ session and device interfaces for the native Wayland compositor."
+        }
+      ]
+    },
+    "nautilus": {
+      "origin": "x11-fm/nautilus",
+      "recipe": "nautilus51",
+      "stock": "47.6_2",
+      "description": "File manager for the GNOME desktop",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "obfuscate": {
+      "origin": "graphics/obfuscate",
+      "recipe": "collections/graphics/obfuscate",
+      "stock": null,
+      "description": "Censor private information in images",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "0.0.10",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "orca": {
+      "origin": "accessibility/orca",
+      "recipe": "orca51",
+      "stock": "47.5_2",
+      "description": "Scriptable screen reader",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "pangomm24": {
+      "origin": "x11-toolkits/pangomm24",
+      "recipe": "pangomm2451",
+      "stock": "2.56.1",
+      "description": "C++ bindings for Pango",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "2.58.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "paper-clip": {
+      "origin": "print/paper-clip",
+      "recipe": "collections/print/paper-clip",
+      "stock": null,
+      "description": "Edit PDF metadata",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "5.5",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "papers": {
+      "origin": "graphics/papers",
+      "recipe": "papers51",
+      "stock": "48.9_7",
+      "description": "View multipage documents",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "polari": {
+      "origin": "irc/polari",
+      "recipe": "collections/irc/polari",
+      "stock": "46.0",
+      "description": "Internet Relay Chat (IRC) client designed for GNOME",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "50.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "py312-gio-pyio": {
+      "origin": "devel/py-gio-pyio",
+      "recipe": "collections/devel/py-gio-pyio",
+      "stock": null,
+      "description": "Use GIO files through Python file interfaces",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "0.0.6",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "py312-pykcs11": {
+      "origin": "security/py-pykcs11",
+      "recipe": "collections/security/py-pykcs11",
+      "stock": null,
+      "description": "Python bindings for PKCS11 modules",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.5.21",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "py312-python-yubico": {
+      "origin": "security/py-python-yubico",
+      "recipe": "collections/security/py-python-yubico",
+      "stock": null,
+      "description": "Python library for Yubico USB keys",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.3.3",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "py312-sudoku-engine": {
+      "origin": "games/py-sudoku-engine",
+      "recipe": "collections/games/py-sudoku-engine",
+      "stock": null,
+      "description": "Generate and solve Sudoku puzzles in Python",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "2.0.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "raider": {
+      "origin": "sysutils/raider",
+      "recipe": "collections/sysutils/raider",
+      "stock": null,
+      "description": "Overwrite and delete files",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "3.1.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "snapshot": {
+      "origin": "multimedia/snapshot",
+      "recipe": "collections/multimedia/snapshot",
+      "stock": null,
+      "description": "Take pictures and videos",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "51.0",
+          "group": "collection",
+          "note": "Corrects the Glycin dependency list. Camera operation still needs hardware testing."
+        }
+      ]
+    },
+    "sudokugame": {
+      "origin": "games/sudokugame",
+      "recipe": "collections/games/sudokugame",
+      "stock": null,
+      "description": "Solve Sudoku puzzles",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.8.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "sushi": {
+      "origin": "x11-fm/sushi",
+      "recipe": "sushi51",
+      "stock": "50.0_2",
+      "description": "Quick previewer for different kinds of files",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.2",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "tangram": {
+      "origin": "net/tangram",
+      "recipe": "collections/net/tangram",
+      "stock": null,
+      "description": "Browser for pinned web apps",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "3.6",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "tecla": {
+      "origin": "x11/tecla",
+      "recipe": "tecla51",
+      "stock": "47.0",
+      "description": "Keyboard layout viewer for the GNOME desktop",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "tinysparql": {
+      "origin": "devel/tinysparql",
+      "recipe": "tinysparql51",
+      "stock": "3.10.1",
+      "description": "RDF triple store library with SPARQL 1.1 interface",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "3.12.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "valuta": {
+      "origin": "finance/valuta",
+      "recipe": "collections/finance/valuta",
+      "stock": null,
+      "description": "Convert between currencies",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.4.2",
+          "group": "collection",
+          "note": "Uses the lowercase FreeBSD py-babel package dependency for currency conversion."
+        }
+      ]
+    },
+    "webfont-kit-generator": {
+      "origin": "x11-fonts/webfont-kit-generator",
+      "recipe": "collections/x11-fonts/webfont-kit-generator",
+      "stock": null,
+      "description": "Generate Webfont kits",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.3.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "webkit2-gtk_60": {
+      "origin": "www/webkit2-gtk",
+      "recipe": "webkit2-gtk51",
+      "stock": "2.46.6_10",
+      "description": "Opensource browser engine using the GTK 3 toolkit",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "2.54.3_1",
+          "group": "preview",
+          "note": "Brings WebKitGTK 6.0 to the desktop build for Epiphany and other GNOME apps."
+        }
+      ]
+    },
+    "wike": {
+      "origin": "deskutils/wike",
+      "recipe": "collections/deskutils/wike",
+      "stock": null,
+      "description": "Read Wikipedia articles",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "3.2.1",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "wordbook": {
+      "origin": "deskutils/wordbook",
+      "recipe": "collections/deskutils/wordbook",
+      "stock": null,
+      "description": "Look up words using WordNet",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "1.0.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    },
+    "xdg-desktop-portal-gnome": {
+      "origin": "x11/xdg-desktop-portal-gnome",
+      "recipe": "xdg-desktop-portal-gnome51",
+      "stock": "47.3",
+      "description": "Backend implementation for xdg-desktop-portal for GNOME",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "yelp-xsl": {
+      "origin": "textproc/yelp-xsl",
+      "recipe": "yelp-xsl51",
+      "stock": "42.4",
+      "description": "DocBook XSLT stylesheets for yelp",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "49.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "yelp": {
+      "origin": "x11/yelp",
+      "recipe": "yelp51",
+      "stock": "42.3_2",
+      "description": "Help browser for the GNOME desktop",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "version": "49.2",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "zenity": {
+      "origin": "x11/zenity",
+      "recipe": "zenity51",
+      "stock": "3.44.5",
+      "description": "Display GTK4 dialogs from the command line",
+      "history": [
+        {
+          "date": "2026-12-11",
+          "version": "4.2.2",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
+        }
+      ]
+    }
+  }
+}
