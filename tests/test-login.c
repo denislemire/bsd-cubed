@@ -1046,6 +1046,10 @@ test_seat_switch(void)
 	switch_vt(first, "seat0", 2, denied);
 	mode("bad-seat-path");
 	switch_vt(first, "seat0", 2, denied);
+	mode("seat-missing-inventory");
+	switch_vt(first, "seat0", 2, denied);
+	mode("ambiguous-seat");
+	switch_vt(first, "seat0", 2, denied);
 	mode("control");
 	reply = call(CK, MANAGER, "org.bsd3.Test", "GetSwitchCounters", NULL, "(uu)");
 	g_variant_get(reply, "(uu)", &after, &vt);

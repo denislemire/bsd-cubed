@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include <gio/gio.h>
 #include "bsd3/sd-login.h"
+#include "seat-name.h"
 
 #define CK "org.freedesktop.ConsoleKit"
 #define MANAGER "/org/freedesktop/ConsoleKit/Manager"
@@ -268,7 +269,6 @@ sd_session_get_seat(const char *session, char **ret)
 {
 	GVariant *reply, *name_reply;
 	const char *path, *name, *component;
-	const unsigned char *p;
 	int rc;
 	if (ret == NULL)
 		return (-EINVAL);
@@ -298,15 +298,8 @@ sd_session_get_seat(const char *session, char **ret)
 	g_variant_get(name_reply, "(&s)", &name);
 	if (name[0] == '\0')
 		rc = -ENODATA;
-	else if (strlen(name) > 255)
-		rc = -EPROTO;
-	else {
-		for (p = (const unsigned char *)name; *p != '\0'; p++) {
-			if (!g_ascii_isalnum(*p) && *p != '_' && *p != '-')
-				break;
-		}
-		rc = *p == '\0' ? copy_string(name, ret) : -EPROTO;
-	}
+	else
+		rc = bsd3_valid_seat_name(name) ? copy_string(name, ret) : -EPROTO;
 	g_variant_unref(name_reply);
 	return (rc);
 }

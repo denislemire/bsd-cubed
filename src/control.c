@@ -13,6 +13,7 @@
 #include "bsd3/sd-login.h"
 #include "control.h"
 #include "hardening.h"
+#include "seats.h"
 
 #define CK "org.freedesktop.ConsoleKit"
 #define CK_SESSION CK ".Session"
@@ -300,7 +301,7 @@ authorized(const char *id, const char *sender)
 
 /* A controller can outlive its caller's membership. Check every new fd. */
 static gboolean
-can_receive_device(struct controller *c)
+controller_authorized(struct controller *c)
 {
 	g_autofree char *owner = NULL;
 
@@ -405,7 +406,7 @@ relay_signal(gpointer data)
 		device = g_hash_table_lookup(c->devices, &key);
 		if (device == NULL)
 			goto done;
-		if (device->state != DEVICE_PAUSED || !can_receive_device(c))
+		if (device->state != DEVICE_PAUSED || !controller_authorized(c))
 			goto invalid;
 		device->state = DEVICE_ACTIVE;
 	}
@@ -497,7 +498,7 @@ device_call(struct controller *c, const char *method, GVariant *args,
 			failure(invocation, "org.freedesktop.DBus.Error.LimitsExceeded", "Device limit reached");
 			return;
 		}
-		if (!can_receive_device(c)) {
+		if (!controller_authorized(c)) {
 			failure(invocation, "org.freedesktop.DBus.Error.AccessDenied",
 			    "Controller membership could not be verified");
 			return;
@@ -541,7 +542,7 @@ device_call(struct controller *c, const char *method, GVariant *args,
 			return;
 		}
 		/* Membership may have changed while the backend opened the fd. */
-		if (!can_receive_device(c)) {
+		if (!controller_authorized(c)) {
 			g_object_unref(fds);
 			g_variant_unref(reply);
 			g_hash_table_remove(controllers, c->id);
@@ -712,22 +713,6 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 	g_dbus_method_invocation_return_value(invocation, NULL);
 }
 
-/* Canonical bus component encoding: underscores and leading digits are escaped. */
-char *
-bsd3_seat_component(const char *name)
-{
-	GString *encoded = g_string_new(NULL);
-	const unsigned char *p;
-	for (p = (const unsigned char *)name; *p != '\0'; p++) {
-		if (g_ascii_isalpha(*p) ||
-		    (p != (const unsigned char *)name && g_ascii_isdigit(*p)))
-			g_string_append_c(encoded, *p);
-		else
-			g_string_append_printf(encoded, "_%02x", *p);
-	}
-	return (g_string_free(encoded, FALSE));
-}
-
 void
 bsd3_seat_call(const char *component, GVariant *args,
     GDBusMethodInvocation *invocation)
@@ -736,7 +721,8 @@ bsd3_seat_call(const char *component, GVariant *args,
 	struct controller *c;
 	guint32 vt;
 	gboolean active;
-	char *id = NULL, *seat_path = NULL, *seat_name = NULL, *encoded = NULL;
+	char *id = NULL;
+	g_autofree char *seat_path = NULL;
 	GVariant *reply = NULL;
 	GError *error = NULL;
 	g_autofree char *owner = NULL;
@@ -750,43 +736,21 @@ bsd3_seat_call(const char *component, GVariant *args,
 	if (!peer_session(sender, &id))
 		goto denied;
 	c = g_hash_table_lookup(controllers, id);
-	if (c == NULL || c->closing || strcmp(c->sender, sender) != 0 ||
-	    !authorized(id, sender))
+	if (c == NULL || c->closing || strcmp(c->sender, sender) != 0)
 		goto denied;
 	owner = backend_owner();
 	if (g_strcmp0(owner, c->backend_owner) != 0)
 		goto denied;
-	/* Query through this controller's pinned backend, never a replacement owner. */
+	seat_path = bsd3_switch_path(c->backend, c->backend_owner, c->path,
+	    component, &error);
+	if (seat_path == NULL)
+		goto denied;
 	reply = backend_call(c, "IsActive", NULL, "(b)", &error);
 	if (reply == NULL)
 		goto failed;
 	g_variant_get(reply, "(b)", &active);
 	g_clear_pointer(&reply, g_variant_unref);
-	if (!active)
-		goto denied;
-	reply = backend_call(c, "GetSeatId", NULL, "(o)", &error);
-	if (reply == NULL)
-		goto failed;
-	g_variant_get(reply, "(o)", &seat_path);
-	g_clear_pointer(&reply, g_variant_unref);
-	if (!g_str_has_prefix(seat_path, "/org/freedesktop/ConsoleKit/") ||
-	    seat_path[strlen("/org/freedesktop/ConsoleKit/")] == '\0' ||
-	    strchr(seat_path + strlen("/org/freedesktop/ConsoleKit/"), '/') != NULL)
-		goto denied;
-	reply = g_dbus_connection_call_sync(c->backend, c->backend_owner,
-	    seat_path, CK ".Seat", "GetName", NULL, G_VARIANT_TYPE("(s)"),
-	    G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, NULL, &error);
-	if (reply == NULL)
-		goto failed;
-	g_variant_get(reply, "(s)", &seat_name);
-	g_clear_pointer(&reply, g_variant_unref);
-	if (seat_name[0] == '\0' || strlen(seat_name) > 255)
-		goto denied;
-	for (const unsigned char *p = (const unsigned char *)seat_name; *p != '\0'; p++)
-		if (!g_ascii_isalnum(*p) && *p != '_' && *p != '-')
-			goto denied;
-	encoded = bsd3_seat_component(seat_name);
-	if (strcmp(encoded, component) != 0)
+	if (!active || !controller_authorized(c))
 		goto denied;
 	/* Backend/kernel supplies the platform's VT range. No Linux VT limit. */
 	reply = g_dbus_connection_call_sync(c->backend, c->backend_owner,
@@ -806,7 +770,4 @@ done:
 	g_clear_pointer(&reply, g_variant_unref);
 	g_clear_error(&error);
 	free(id);
-	g_free(seat_path);
-	g_free(seat_name);
-	g_free(encoded);
 }

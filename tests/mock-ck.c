@@ -351,7 +351,9 @@ method(GDBusConnection *bus, const char *sender, const char *path,
 				const char *seat_path = strcmp(mode, "bad-seat-list") == 0 ? "/unrelated/seat" :
 				    strcmp(mode, "legacy-seat") == 0 ? ROOT "/Seat1" : ROOT "/seat0";
 				g_variant_builder_add(&seats, "o", seat_path);
-				g_variant_builder_add(&seats, "o", seat_path);
+				g_variant_builder_add(&seats, "o",
+				    strcmp(mode, "ambiguous-seat") == 0 ?
+				    ROOT "/Seat1" : seat_path);
 			}
 			reply = g_variant_new("(ao)", &seats);
 		} else if (strcmp(name, "CanSuspend") == 0 || strcmp(name, "CanHibernate") == 0 ||
