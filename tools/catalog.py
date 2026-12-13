@@ -21,6 +21,11 @@ GROUPS = {
 }
 
 
+def plan_entry(package):
+    history = package['history']
+    return next((e for e in history if e['group'] != 'pending'), history[0])
+
+
 def generate(data):
     packages = data['packages']
     ports = data['ports']
@@ -52,14 +57,15 @@ def generate(data):
         origin = escape(package['origin'])
         description = escape(package['description'])
         history = package['history']
-        latest = history[0]
+        # Compare the pinned build with ports while a successor awaits release.
+        latest = plan_entry(package)
         version = escape(latest['version'])
         stock = escape(package['stock'] or '—')
         group = latest['group']
         label, availability = GROUPS[group]
         link = f'/packages/{name}/'
         change = 'new' if stock == '—' else 'same' if stock == version else 'changed'
-        md.append(f'| [{name}](../website/public{link}index.html) | {version} | {stock} | {label} | {description} |')
+        md.append(f'| [{name}](https://bsd3.sh{link}) | {version} | {stock} | {label} | {description} |')
         rows.append(f'<tr data-set="{group}" data-change="{change}"><th scope="row"><a href="{link}">{name}</a>'
                     f'<small>{description}</small></th><td>{version}</td><td>{stock}</td><td>{label}</td></tr>')
         entries = []
@@ -70,6 +76,7 @@ def generate(data):
                 raise ValueError(f'Invalid changelog for {name}')
             previous = date
             section = {'preview': 'gnome51', 'addon': 'gnome-disks', 'pending': 'junction'}.get(event['group'])
+            section = event.get('section', section)
             details = f'<a href="/changelog/#{section}">Release notes</a>' if section else ''
             entries.append(f'<section><p class="eyebrow">{date} · {GROUPS[event["group"]][0]}</p>'
                            f'<h2>{escape(event["version"])}</h2><p>{escape(event["note"])}</p>{details}</section>')
@@ -117,8 +124,8 @@ def main():
     data = json.loads((WEB.parent / 'packages.json').read_text())
     for manifest in args.plan:
         actual = [line.split('|')[:4] for line in manifest.read_text().splitlines()]
-        expected = [[name, p['history'][0]['version'], p['origin'], p['recipe']]
-                    for name, p in data['packages'].items() if p['history'][0]['group'] != 'optional']
+        expected = [[name, plan_entry(p)['version'], p['origin'], p['recipe']]
+                    for name, p in data['packages'].items() if plan_entry(p)['group'] != 'optional']
         if sorted(actual) != sorted(expected):
             sys.exit(f'Catalog differs from {manifest}')
     outputs = dict(generate(data))
