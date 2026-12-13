@@ -478,8 +478,8 @@ def root_main(repo):
         require(identity, 'preceding qualified provider missing: '+name)
         run(['pkg','lock','-y',name],timeout=30)
         protected[name] = identity
-    require(protected['consolekit2'] == 'consolekit2-2.0.0_5 sysutils/consolekit2',
-            'native consolekit2-2.0.0_5 required')
+    require(protected['consolekit2'] == 'consolekit2-2.0.0_6 sysutils/consolekit2',
+            'native consolekit2-2.0.0_6 required')
     (output/'initial-providers.json').write_text(json.dumps(protected,indent=2)+'\n')
     (output/'framework-overlay.diff').write_text(run(['git','-C',ports,'diff','HEAD','--'],timeout=60))
     # Compile only trusted, snapshotted BSD fixtures under root provisioning.
