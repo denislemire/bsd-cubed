@@ -1,0 +1,5 @@
+Airwave is disabled on installation. Set up the dedicated airwave account
+with the supplied libexec/airwave-setup-account helper, then grant its
+group access to the supplicant control socket during a maintenance window.
+Keep a working console and a copy of your network configuration.
+See https://bsd3.sh/handbook/#airwave for setup and supported networks.

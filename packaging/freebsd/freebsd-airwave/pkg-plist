@@ -1,0 +1,10 @@
+bin/airwave
+etc/dbus-1/system.d/org.freebsd.Airwave1.conf
+etc/rc.d/airwaved
+libexec/airwave-setup-account
+sbin/airwaved
+share/applications/org.freebsd.Airwave.desktop
+share/gnome-shell/extensions/airwave@denislemire.github.io/extension.js
+share/gnome-shell/extensions/airwave@denislemire.github.io/metadata.json
+share/licenses/freebsd-airwave/LICENSE
+share/polkit-1/actions/org.freebsd.airwave.policy

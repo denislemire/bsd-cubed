@@ -46,6 +46,7 @@ Compared on 2026-12-13 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [evolution-data-server](../website/public/packages/evolution-data-server/index.html) | 3.62.1 | 3.56.2_5 | Desktop | Centralized access to appointments and contacts |
 | [folks](../website/public/packages/folks/index.html) | 0.15.12_1 | 0.15.12 | Desktop | Library to aggregates people from multiple sources |
 | [forge-sparks](../website/public/packages/forge-sparks/index.html) | 1.0.1 | — | Collection | Read Git forge notifications |
+| [freebsd-airwave](../website/public/packages/freebsd-airwave/index.html) | 0.1.0.a4_2 | — | Optional | Airwave Wi-Fi controls for GNOME |
 | [gcr](../website/public/packages/gcr/index.html) | 4.4.1 | 4.4.0.1 | Desktop | Library for bits of crypto UI and parsing |
 | [gdm](../website/public/packages/gdm/index.html) | 51.0_4 | 47.0_2 | Desktop | GNOME display manager with native FreeBSD seat and session support |
 | [git-commit](../website/public/packages/git-commit/index.html) | 4.6 | — | Collection | Write Git commit messages |
