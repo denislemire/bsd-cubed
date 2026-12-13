@@ -26,7 +26,8 @@ jobs:
           command: |
             set -eu
             export PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
-            sudo pkg install -y git pkgconf glib dbus consolekit2 python312 gmake gnome-desktop bind-tools curl
+            sudo /usr/local/sbin/pkg install -y git pkgconf glib dbus consolekit2 python312 expat gmake gnome-desktop bind-tools curl
+            python3.12 -c 'from xml.parsers import expat; expat.ParserCreate().Parse("<probe/>", True)'
       - run:
           name: Record native process-environment kernel capability
           command: sh tools/test-native-process-environment.sh
