@@ -18,8 +18,9 @@ Console switching and password unlock after idle mostly work.
 
 Captured in an isolated session with sample Wi-Fi names. See the
 [GDM greeter](website/public/assets/gdm.png) in test mode and setup for the
-optional [Airwave](https://bsd3.sh/handbook/#airwave) and
-[WireGuard](https://bsd3.sh/handbook/#wireguard) ports.
+optional [Airwave](https://bsd3.sh/handbook/#airwave),
+[WireGuard](https://bsd3.sh/handbook/#wireguard) and
+[GMarkdown](https://bsd3.sh/handbook/#gmarkdown) ports.
 The [OmniBook package](packaging/freebsd/omnibook-hotkeys) is hardware
 specific and excluded from every desktop metapackage.
 
