@@ -4,11 +4,12 @@
 BSD-2-Clause, native make, GLib/pkgconf, ConsoleKit, `test` target, no systemd.
 Install leaves the rc service off.
 
-The bridge port builds `0.2.0.a3_9` from this checkout using
+The bridge port builds `0.2.0.a3_10` from this checkout using
 `BSD3_USERSESSION=yes sh tools/ci-port.sh`. Its checksums describe the
 local snapshot. It requires ConsoleKit 2.0.0_6 or newer. The service uses
 the dedicated `_bsddd` user and group (private overlay ID 829).
-Review account conflicts before upgrading. See [STATUS.md](STATUS.md)
+The base port includes `bin/bsd3ctl` and `bsd3ctl(1)` with or without
+USERSESSION. Review account conflicts before upgrading. See [STATUS.md](STATUS.md)
 and the [package catalog](PACKAGES.md).
 
 Airwave, WireGuard and OmniBook hotkeys are independent port directories
