@@ -106,6 +106,7 @@ Compared on 2026-12-13 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [mutter](../website/public/packages/mutter/index.html) | 51.1_1 | 47.10_2 | Desktop | Window and compositing manager based on Clutter |
 | [nautilus](../website/public/packages/nautilus/index.html) | 51.1 | 47.6_2 | Desktop | File manager for the GNOME desktop |
 | [obfuscate](../website/public/packages/obfuscate/index.html) | 0.0.10 | — | Collection | Censor private information in images |
+| [omnibook-hotkeys](../website/public/packages/omnibook-hotkeys/index.html) | 0.2.0 | — | Optional | Optional HP OmniBook 5 hotkeys |
 | [orca](../website/public/packages/orca/index.html) | 51.1 | 47.5_2 | Desktop | Scriptable screen reader |
 | [pangomm24](../website/public/packages/pangomm24/index.html) | 2.58.0 | 2.56.1 | Desktop | C++ bindings for Pango |
 | [paper-clip](../website/public/packages/paper-clip/index.html) | 5.5 | — | Collection | Edit PDF metadata |

@@ -1672,6 +1672,20 @@
           "note": "adds a GNOME 51 tile for the system wg0 profile. Review the example sudoers policy before enabling it. Wi-Fi automation requires Airwave and a home network name. Policy tests and an isolated Shell preview exclude live tunnel changes."
         }
       ]
+    },
+    "omnibook-hotkeys": {
+      "origin": "sysutils/omnibook-hotkeys",
+      "recipe": "omnibook-hotkeys",
+      "stock": null,
+      "description": "Optional HP OmniBook 5 hotkeys",
+      "history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.2.0",
+          "group": "optional",
+          "note": "packages the PulseAudio LED listener and matching patch and module sources for SKU B8MX7UA#ABL. Nothing starts automatically. Rebuild against matching sources before use. No desktop metapackage depends on it. Upstream license metadata remains unresolved."
+        }
+      ]
     }
   }
 }
