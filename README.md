@@ -40,6 +40,25 @@ A slightly more itemized list is in [docs/STATUS.md](docs/STATUS.md). How the
 pieces fit is in [docs/architecture.md](docs/architecture.md). Dated files
 under `docs/` are lab notes from along the way.
 
+## Inspect a running desktop
+
+With `bsd-cubed-0.2.0.a3_10` or newer, run these as your ordinary user.
+The first two commands are useful when reporting a problem.
+
+```sh
+bsd3ctl status
+bsd3ctl doctor
+bsd3ctl sessions
+bsd3ctl seats
+```
+
+`status` reports the login1 owner, PID and counts. `doctor` checks the
+system bus, ConsoleKit and login1, then tests both lists. A desktop with
+no sessions can pass. These checks do not exercise login, locking or
+device handoff. The tab-separated lists include user and session details.
+Review them before sharing. See [bsd3ctl(1)](man/bsd3ctl.1) for output,
+environment and exit status.
+
 ## Build
 
 On FreeBSD, install deps as root, then build as yourself:
