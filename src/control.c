@@ -18,9 +18,14 @@
 #define CK_SESSION CK ".Session"
 #define LOGIN "org.freedesktop.login1"
 
+enum device_state {
+	DEVICE_ACTIVE,
+	DEVICE_PAUSE_PENDING,
+	DEVICE_PAUSED
+};
+
 struct device {
-	gboolean paused;
-	gboolean awaiting_ack;
+	enum device_state state;
 };
 
 struct controller {
@@ -38,7 +43,7 @@ struct controller {
 };
 static GHashTable *controllers;
 static GDBusConnection *front_bus;
-static guint backend_watch;
+static guint backend_watch, removed_watch;
 
 static void
 failure(GDBusMethodInvocation *call, const char *name, const char *message)
@@ -109,6 +114,28 @@ backend_changed(GDBusConnection *bus, const char *sender, const char *path,
 		g_hash_table_remove_all(controllers);
 }
 
+static void
+session_removed(GDBusConnection *bus, const char *sender, const char *path,
+    const char *iface, const char *signal, GVariant *parameters, gpointer data)
+{
+	struct controller *c;
+	const char *id, *removed;
+
+	(void)bus;
+	(void)path;
+	(void)iface;
+	(void)signal;
+	(void)data;
+	if (!g_variant_is_of_type(parameters, G_VARIANT_TYPE("(so)")))
+		return;
+	g_variant_get_child(parameters, 1, "&o", &removed);
+	id = strrchr(removed, '/') + 1;
+	c = g_hash_table_lookup(controllers, id);
+	if (c != NULL && strcmp(c->backend_owner, sender) == 0 &&
+	    strcmp(c->path, removed) == 0)
+		g_hash_table_remove(controllers, id);
+}
+
 void
 bsd3_controls_start(GDBusConnection *bus)
 {
@@ -119,6 +146,9 @@ bsd3_controls_start(GDBusConnection *bus)
 	    "org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged",
 	    "/org/freedesktop/DBus", CK, G_DBUS_SIGNAL_FLAGS_NONE,
 	    backend_changed, NULL, NULL);
+	removed_watch = g_dbus_connection_signal_subscribe(bus, CK,
+	    CK ".Manager", "SessionRemoved", "/org/freedesktop/ConsoleKit/Manager",
+	    NULL, G_DBUS_SIGNAL_FLAGS_NONE, session_removed, NULL, NULL);
 }
 
 void
@@ -127,6 +157,7 @@ bsd3_controls_stop(void)
 	if (front_bus == NULL)
 		return;
 	g_dbus_connection_signal_unsubscribe(front_bus, backend_watch);
+	g_dbus_connection_signal_unsubscribe(front_bus, removed_watch);
 	g_clear_pointer(&controllers, g_hash_table_unref);
 	g_clear_object(&front_bus);
 }
@@ -267,6 +298,18 @@ authorized(const char *id, const char *sender)
 	return (matches);
 }
 
+/* A controller can outlive its caller's membership. Check every new fd. */
+static gboolean
+can_receive_device(struct controller *c)
+{
+	g_autofree char *owner = NULL;
+
+	if (!authorized(c->id, c->sender))
+		return (FALSE);
+	owner = backend_owner();
+	return (g_strcmp0(owner, c->backend_owner) == 0);
+}
+
 static GVariant *
 backend_call(struct controller *c, const char *method, GVariant *args,
     const char *type, GError **error)
@@ -343,8 +386,12 @@ relay_signal(gpointer data)
 		device = g_hash_table_lookup(c->devices, &key);
 		if (device == NULL)
 			goto done;
-		device->paused = TRUE;
-		device->awaiting_ack = strcmp(kind, "pause") == 0;
+		if (strcmp(kind, "pause") == 0) {
+			if (device->state != DEVICE_ACTIVE)
+				goto invalid;
+			device->state = DEVICE_PAUSE_PENDING;
+		} else
+			device->state = DEVICE_PAUSED;
 		if (strcmp(kind, "gone") == 0)
 			g_hash_table_remove(c->devices, &key);
 	} else {
@@ -358,9 +405,9 @@ relay_signal(gpointer data)
 		device = g_hash_table_lookup(c->devices, &key);
 		if (device == NULL)
 			goto done;
-		if (!device->paused || device->awaiting_ack)
+		if (device->state != DEVICE_PAUSED || !can_receive_device(c))
 			goto invalid;
-		device->paused = FALSE;
+		device->state = DEVICE_ACTIVE;
 	}
 	/* Resume descriptors are unicast only to the authenticated controller.
 	 * Copy the ancillary list with the body, never just the integer handle. */
@@ -450,6 +497,11 @@ device_call(struct controller *c, const char *method, GVariant *args,
 			failure(invocation, "org.freedesktop.DBus.Error.LimitsExceeded", "Device limit reached");
 			return;
 		}
+		if (!can_receive_device(c)) {
+			failure(invocation, "org.freedesktop.DBus.Error.AccessDenied",
+			    "Controller membership could not be verified");
+			return;
+		}
 		/* Root ConsoleKit would open any cdev. Allow only DRM and evdev. */
 		if (!bsd3_cdev_allowed(major, minor)) {
 			failure(invocation, "org.freedesktop.DBus.Error.AccessDenied",
@@ -488,17 +540,27 @@ device_call(struct controller *c, const char *method, GVariant *args,
 			g_variant_unref(reply);
 			return;
 		}
+		/* Membership may have changed while the backend opened the fd. */
+		if (!can_receive_device(c)) {
+			g_object_unref(fds);
+			g_variant_unref(reply);
+			g_hash_table_remove(controllers, c->id);
+			failure(invocation, "org.freedesktop.DBus.Error.AccessDenied",
+			    "Controller lost membership during device acquisition");
+			return;
+		}
 		stored_key = g_new(guint64, 1);
 		*stored_key = key;
 		device = g_new0(struct device, 1);
-		device->paused = paused;
+		device->state = paused ? DEVICE_PAUSED : DEVICE_ACTIVE;
 		g_hash_table_insert(c->devices, stored_key, device);
 		g_dbus_method_invocation_return_value_with_unix_fd_list(invocation, reply, fds);
 		g_variant_unref(reply);
 		g_object_unref(fds);
 		return;
 	}
-	if (device == NULL || (strcmp(method, "PauseDeviceComplete") == 0 && !device->awaiting_ack)) {
+	if (device == NULL || (strcmp(method, "PauseDeviceComplete") == 0 &&
+	    device->state != DEVICE_PAUSE_PENDING)) {
 		failure(invocation, "org.freedesktop.DBus.Error.InvalidArgs", "No matching device or pending pause");
 		return;
 	}
@@ -513,7 +575,7 @@ device_call(struct controller *c, const char *method, GVariant *args,
 	if (strcmp(method, "ReleaseDevice") == 0)
 		g_hash_table_remove(c->devices, &key);
 	else
-		device->awaiting_ack = FALSE;
+		device->state = DEVICE_PAUSED;
 	g_dbus_method_invocation_return_value(invocation, NULL);
 }
 
@@ -630,7 +692,7 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 	}
 	if (c == NULL || strcmp(c->sender, sender) != 0) {
 		failure(invocation, "org.freedesktop.DBus.Error.AccessDenied",
-		    "Only the controlling connection may release control");
+		    "Only the controlling connection may perform this operation");
 		return;
 	}
 	if (strcmp(method, "ReleaseControl") != 0) {

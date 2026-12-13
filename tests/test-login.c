@@ -659,6 +659,54 @@ test_device_allowlist(void)
 }
 
 static void
+test_device_membership(void)
+{
+	GDBusConnection *client;
+	GUnixFDList *fds = NULL;
+
+	if (!peer_pid_available) {
+		g_test_skip("Peer PID credentials unavailable on this host");
+		return;
+	}
+	client = client_connection();
+	mode("control");
+	control(client, "Session6", "TakeControl", FALSE, NULL);
+	take_pipe(client, 1, FALSE);
+	mode("normal");
+	(void)device_request(client, "TakeDevice", 0, 2, &fds,
+	    "org.freedesktop.DBus.Error.AccessDenied");
+	g_assert_null(fds);
+	plain_device(client, "ReleaseDevice", 1, NULL);
+	control(client, "Session6", "ReleaseControl", FALSE, NULL);
+	wait_no_devices();
+
+	mode("paused");
+	control(client, "Session6", "TakeControl", FALSE, NULL);
+	take_pipe(client, 1, TRUE);
+	mode("no-session");
+	emit_test("EmitResume", g_variant_new("(uu)", 0U, 1U));
+	wait_no_controllers();
+	wait_no_devices();
+
+	mode("control");
+	control(client, "Session6", "TakeControl", FALSE, NULL);
+	take_pipe(client, 1, FALSE);
+	emit_test("EmitPause", g_variant_new("(uus)", 0U, 1U, "pause"));
+	emit_test("EmitPause", g_variant_new("(uus)", 0U, 1U, "pause"));
+	wait_no_controllers();
+	wait_no_devices();
+
+	control(client, "Session6", "TakeControl", FALSE, NULL);
+	take_pipe(client, 1, FALSE);
+	emit_test("EmitSystemRemoved", NULL);
+	wait_no_controllers();
+	wait_no_devices();
+	g_dbus_connection_close_sync(client, NULL, NULL);
+	g_object_unref(client);
+	mode("normal");
+}
+
+static void
 test_device_limit(void)
 {
 	GDBusConnection *client;
@@ -1663,6 +1711,7 @@ main(int argc, char **argv)
 	g_test_add_func("/bsd3/device-lifecycle", test_device_lifecycle);
 	g_test_add_func("/bsd3/device-allowlist", test_device_allowlist);
 	g_test_add_func("/bsd3/device-failures", test_device_failures);
+	g_test_add_func("/bsd3/device-membership", test_device_membership);
 	g_test_add_func("/bsd3/device-limit", test_device_limit);
 	g_test_add_func("/bsd3/device-active", test_device_active);
 	g_test_add_func("/bsd3/seat-switch", test_seat_switch);
