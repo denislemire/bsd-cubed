@@ -1,6 +1,6 @@
 PORTNAME=	bsd-cubed
 DISTVERSION=	0.2.0-alpha3
-PORTREVISION=	9
+PORTREVISION=	10
 CATEGORIES=	sysutils
 MASTER_SITES=	https://github.com/denislemire/bsd-cubed/releases/download/v${DISTVERSION}/
 
@@ -56,7 +56,7 @@ pre-build:
 .endfor
 
 post-install:
-.for file in bin/bsd3-session sbin/bsddd sbin/bsd3-vt-guard
+.for file in bin/bsd3ctl bin/bsd3-session sbin/bsddd sbin/bsd3-vt-guard
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/${file}
 .endfor
 	${MKDIR} ${STAGEDIR}${PREFIX}/etc/dbus-1/system.d

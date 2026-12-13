@@ -1,3 +1,5 @@
+bin/bsd3ctl
+share/man/man1/bsd3ctl.1.gz
 bin/bsd3-session
 libexec/bsd3-sddm-session
 share/examples/bsd-cubed/sddm-wayland.conf

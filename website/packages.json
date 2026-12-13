@@ -169,6 +169,13 @@
       "history": [
         {
           "date": "2026-12-13",
+          "version": "0.2.0.a3_10",
+          "group": "pending",
+          "section": "bsd3ctl",
+          "note": "Adds bsd3ctl status, sessions, seats and doctor plus a manual page. Read-only queries work with the previous daemon. FreeBSD 16 checks cover private buses and a running session. No public upgrade yet."
+        },
+        {
+          "date": "2026-12-13",
           "version": "0.2.0.a3_9",
           "group": "pending",
           "note": "Rechecks device recipients and VT targets, bounds cleanup and keeps discovery off the control loop. Requires ConsoleKit 2.0.0_6. Built and tested on FreeBSD 16 in isolation. Keep the signed preview until upgrade tests pass.",
