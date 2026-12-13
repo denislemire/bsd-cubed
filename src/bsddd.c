@@ -24,51 +24,8 @@ static GMainLoop *loop;
 static GDBusNodeInfo *schema;
 static int exit_status;
 static const char xml[] =
-    "<node><interface name='org.freedesktop.login1.Manager'>"
-    "<method name='GetSession'><arg type='s' direction='in'/>"
-    "<arg type='o' direction='out'/></method>"
-    "<method name='GetSessionByPID'><arg type='u' direction='in'/>"
-    "<arg type='o' direction='out'/></method>"
-    "<method name='ListSessions'><arg type='a(susso)' direction='out'/>"
-    "</method>"
-    "<method name='ListSeats'><arg type='a(so)' direction='out'/></method>"
-    "<method name='GetSeat'><arg type='s' direction='in'/><arg type='o' direction='out'/></method>"
-    "<method name='CanSuspend'><arg type='s' direction='out'/></method>"
-    "<method name='CanHibernate'><arg type='s' direction='out'/></method>"
-    "<method name='CanHybridSleep'><arg type='s' direction='out'/></method>"
-    "<method name='CanPowerOff'><arg type='s' direction='out'/></method>"
-    "<method name='CanReboot'><arg type='s' direction='out'/></method>"
-    "<method name='CanSuspendThenHibernate'><arg type='s' direction='out'/></method>"
-    "<method name='Suspend'><arg type='b' direction='in'/></method>"
-    "<method name='Hibernate'><arg type='b' direction='in'/></method>"
-    "<method name='HybridSleep'><arg type='b' direction='in'/></method>"
-    "<method name='PowerOff'><arg type='b' direction='in'/></method>"
-    "<method name='Reboot'><arg type='b' direction='in'/></method>"
-    "<method name='Inhibit'><arg type='s' direction='in'/><arg type='s' direction='in'/>"
-    "<arg type='s' direction='in'/><arg type='s' direction='in'/><arg type='h' direction='out'/></method>"
-    "<signal name='PrepareForShutdown'><arg type='b'/></signal>"
-    "<signal name='PrepareForSleep'><arg type='b'/></signal>"
-    "</interface><interface name='org.freedesktop.login1.Session'>"
-    "<method name='TakeControl'><arg type='b' direction='in'/></method>"
-    "<method name='ReleaseControl'/>"
-    "<method name='TakeDevice'><arg type='u' direction='in'/><arg type='u' direction='in'/>"
-    "<arg type='h' direction='out'/><arg type='b' direction='out'/></method>"
-    "<method name='ReleaseDevice'><arg type='u' direction='in'/><arg type='u' direction='in'/></method>"
-    "<method name='PauseDeviceComplete'><arg type='u' direction='in'/><arg type='u' direction='in'/></method>"
-    "<signal name='PauseDevice'><arg type='u'/><arg type='u'/><arg type='s'/></signal>"
-    "<signal name='ResumeDevice'><arg type='u'/><arg type='u'/><arg type='h'/></signal>"
-    "<property name='Id' type='s' access='read'/>"
-    "<property name='Seat' type='(so)' access='read'/>"
-    "<property name='Active' type='b' access='read'/>"
-    "<property name='Type' type='s' access='read'/>"
-    "<property name='Class' type='s' access='read'/>"
-    "<property name='State' type='s' access='read'/>"
-    "</interface><interface name='org.freedesktop.login1.Seat'>"
-    "<method name='SwitchTo'><arg type='u' direction='in'/></method>"
-    "<property name='Id' type='s' access='read'/>"
-    "<property name='CanTTY' type='b' access='read'/>"
-    "<property name='CanGraphical' type='b' access='read'/>"
-    "</interface></node>";
+#include "login1.inc"
+    ;
 
 static void
 return_error(GDBusMethodInvocation *invocation, int code)
@@ -422,7 +379,7 @@ static void
 name_ready(GDBusConnection *bus, const char *name, gpointer data)
 {
 	(void)bus; (void)name; (void)data;
-	g_print("READY: BSD3 session-controller prototype\n");
+	g_print("READY: BSD3 login1 bridge\n");
 	fflush(stdout);
 }
 
@@ -472,7 +429,7 @@ probe(void)
 		free(type); free(state);
 	}
 	g_strfreev(sessions);
-	g_print("Session discovery; device handoff and GNOME startup remain open.\n");
+	g_print("Discovery only. Device access and desktop readiness were not tested.\n");
 	return (0);
 }
 

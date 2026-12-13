@@ -5,7 +5,7 @@ LOCALBASE ?= /usr/local
 CC ?= cc
 AR ?= ar
 PKG_CONFIG ?= pkg-config
-PYTHON ?= python3
+PYTHON ?= $$(command -v python3 || command -v python3.12)
 CFLAGS ?= -O2
 BSD3_CFLAGS = -std=c11 -Wall -Wextra -Werror
 BSD3_CPPFLAGS = -Iinclude `$(PKG_CONFIG) --cflags gio-unix-2.0`
@@ -80,7 +80,11 @@ libbsd3-login.a: login.o greeter-session.o vt.o
 power-auth.o: src/power-auth.c src/power-auth.h
 	$(CC) $(CPPFLAGS) -Isrc $(CFLAGS) $(BSD3_CFLAGS) -c src/power-auth.c -o $@
 
-bsddd: src/bsddd.c src/discovery.h src/ck-owner.h src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
+src/login1.inc: src/login1.xml
+	sed 's/\\/\\\\/g; s/"/\\"/g; s/^/"/; s/$$/\\n"/' src/login1.xml > $@.tmp
+	mv $@.tmp $@
+
+bsddd: src/login1.inc src/bsddd.c src/discovery.h src/ck-owner.h src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/bsddd.c src/device-allow.c src/peer-cred.c src/control.c src/power.c src/seats.c libbsd3-login.a power-auth.o $(BSD3_LIBS)
 
 bsd3-vt-guard: src/vt-guard.c
@@ -110,6 +114,8 @@ system-bus-path: tests/system-bus-path.c
 test: all mock-ck test-login test-hardening hardening-preload.so system-bus-path
 	dbus-run-session --config-file=tests/dbus.conf -- sh tests/run.sh
 
+check: test test-user-session test-bus-ready
+
 FORCE:
 
 bsd3-login.pc: packaging/bsd3-login.pc.in Makefile FORCE
@@ -135,6 +141,6 @@ install: all
 	$(INSTALL) -m 644 packaging/polkit/org.bsd3.login1.rules $(DESTDIR)$(PREFIX)/share/polkit-1/rules.d/org.bsd3.login1.rules
 
 clean:
-	rm -f bsddd bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
+	rm -f src/login1.inc src/login1.inc.tmp bsddd bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
 	rm -f test-hardening hardening-preload.so system-bus-path
 	rm -f bsd3-user-session user-session-api.o libbsd3-user-session.a bsd3-user-session.pc test-user-session-client bsd3-bus-ready bsd3-session-initialized test-bus-ready-client

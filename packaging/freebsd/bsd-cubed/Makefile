@@ -35,7 +35,7 @@ USERSESSION_USES= python:3.11+,build
 USERSESSION_MAKE_ARGS= PYTHON=${PYTHON_CMD}
 USERSESSION_ALL_TARGET= user-session
 USERSESSION_INSTALL_TARGET= install-user-session
-USERSESSION_TEST_TARGET= test-user-session
+USERSESSION_TEST_TARGET= test-user-session test-bus-ready
 
 post-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/etc/dbus-1/system.d
