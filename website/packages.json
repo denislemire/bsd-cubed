@@ -1644,6 +1644,20 @@
           "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
         }
       ]
+    },
+    "freebsd-airwave": {
+      "origin": "net-mgmt/freebsd-airwave",
+      "recipe": "freebsd-airwave",
+      "stock": null,
+      "description": "Airwave Wi-Fi controls for GNOME",
+      "history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0.a4_2",
+          "group": "optional",
+          "note": "Packages the native GTK client, GNOME Shell tile and unprivileged service from Airwave 3df70f4. Configure the supplicant group before enabling the service."
+        }
+      ]
     }
   }
 }
