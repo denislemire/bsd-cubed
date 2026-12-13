@@ -66,12 +66,14 @@ number for changed bytes.
 
 ## Package catalog
 
-Edit `website/packages.json` and the dated release notes together. The first
-history entry supplies the displayed version and package set. Give each new
+Edit `website/packages.json` and the dated release notes together. The table uses the newest
+non-pending version, or the newest pending entry for a new port. A pending
+successor appears first on the individual changelog. Give it a `section`
+matching its release note anchor. Give each new
 entry the date, version including revision and epoch, distribution set, and
 a specific note about what changed and how to upgrade. Keep older entries.
 Reference the exact source revisions for each ABI. The initial inventory
-uses both GNOME 51 laptop manifests, the public desktop catalog and the
+uses both GNOME 51 build manifests, the public desktop catalog and the
 installed FreeBSD 16 package list. A local installation alone says nothing
 about public availability.
 

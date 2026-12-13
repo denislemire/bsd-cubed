@@ -168,6 +168,13 @@
       "description": "Native session and device bridge for GNOME on FreeBSD",
       "history": [
         {
+          "date": "2026-12-13",
+          "version": "0.2.0.a3_9",
+          "group": "pending",
+          "note": "Rechecks device recipients and VT targets, bounds cleanup and keeps discovery off the control loop. Requires ConsoleKit 2.0.0_6. Built and tested on FreeBSD 16 in isolation. Keep the signed preview until upgrade tests pass.",
+          "section": "bridge"
+        },
+        {
           "date": "2026-12-04",
           "version": "0.2.0.a3_8",
           "group": "preview",

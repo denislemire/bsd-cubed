@@ -1,0 +1,62 @@
+--- src/ck-sysdeps-unix.c.orig
++++ src/ck-sysdeps-unix.c
+@@ -546,6 +546,41 @@
+         return TRUE;
+ }
+ 
++/* A FreeBSD tty can be revoked while the VT monitor is running. Keep the
++ * shared fd intact for other waiters. Retry on a private console descriptor
++ * only when the old descriptor can no longer query the active VT. */
++static int
++console_vt_ioctl (int fd, unsigned long request, guint num)
++{
++        int result = ioctl (fd, request, num);
++#if defined(__FreeBSD__) || defined(__FreeBSD_kernel__)
++        int saved_errno, active, fresh;
++
++        if (result == 0 || (errno != ENOTTY && errno != ENXIO && errno != EIO &&
++                            errno != EBADF))
++                return result;
++        saved_errno = errno;
++        if (ioctl (fd, VT_GETACTIVE, &active) == 0) {
++                errno = saved_errno;
++                return -1;
++        }
++
++        fresh = open ("/dev/console", O_RDONLY | O_NOCTTY | O_CLOEXEC);
++        if (fresh < 0 || ioctl (fresh, VT_GETACTIVE, &active) < 0) {
++                if (fresh >= 0)
++                        close (fresh);
++                fresh = open ("/dev/ttyv0", O_RDONLY | O_NOCTTY | O_CLOEXEC);
++        }
++        if (fresh < 0)
++                return -1;
++        result = ioctl (fresh, request, num);
++        saved_errno = errno;
++        close (fresh);
++        errno = saved_errno;
++#endif
++        return result;
++}
++
+ gboolean
+ ck_wait_for_active_console_num (int   console_fd,
+                                 guint num)
+@@ -561,7 +596,7 @@
+         errno = 0;
+ #ifdef VT_WAITACTIVE
+         g_debug ("VT_WAITACTIVE for vt %d", num);
+-        res = ioctl (console_fd, VT_WAITACTIVE, num);
++        res = console_vt_ioctl (console_fd, VT_WAITACTIVE, num);
+         g_debug ("VT_WAITACTIVE for vt %d returned %d", num, res);
+ #else
+         res = ERROR;
+@@ -607,7 +642,7 @@
+ 
+         errno = 0;
+ #ifdef VT_ACTIVATE
+-        res = ioctl (console_fd, VT_ACTIVATE, num);
++        res = console_vt_ioctl (console_fd, VT_ACTIVATE, num);
+ #else
+         res = ERROR;
+         errno = ENOTSUP;

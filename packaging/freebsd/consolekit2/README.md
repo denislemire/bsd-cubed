@@ -16,3 +16,22 @@ The follow-up revision4 also uses FreeBSD's correct revoke fallback encoding,
 fails initial inactive opens when revocation fails, reports device inactivity
 and tracks inactive fallback opens. A real VM input regression checks kernel
 revocation without reading events. The BSD3 candidate requires revision4.
+
+## Revision 6 and GDM logout
+
+On FreeBSD 15.2-STABLE, GDM started its replacement greeter after logout,
+but ConsoleKit logged ENOTTY while waiting for the greeter's VT and again
+while trying to activate it. The following boot showed the same wait error
+and a revoked device descriptor in console-kit-daemon. These observations
+do not establish which process revoked the tty.
+
+The FreeBSD patch retries a failed VT wait or activation on a freshly opened
+console after checking that the original descriptor can no longer query
+the active VT. Each retry owns its descriptor, so other waiting threads
+keep their own references. The session broker continues to run as _bsddd.
+
+The native regression test revokes a private pseudo-terminal and calls the
+same ConsoleKit functions used by the daemon. Revision 5 returned ENOTTY
+for both calls. Revision 6 completed both on the current VT. This test
+leaves the displayed VT in place. Physical logout, password login and a
+second logout are the hardware acceptance checks.

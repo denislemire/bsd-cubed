@@ -22,6 +22,12 @@
     <p class="lead">What changed in the desktop preview, optional packages and ports under development.</p>
   </header>
   <div class="prose changes">
+    <section id="bridge">
+      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Pending · FreeBSD 15 and 16 amd64</p>
+      <h2><a href="/packages/bsd-cubed/">Session and device handling</a></h2>
+      <p><code>bsd-cubed-0.2.0.a3_9</code> checks session membership before sending device descriptors and rejects ambiguous seats. Slow session enumeration no longer holds up controller requests. The <a href="/packages/consolekit2/">ConsoleKit 2.0.0_6</a> overlay retries VT operations when the console descriptor becomes unusable.</p>
+      <p><a href="https://github.com/denislemire/bsd-cubed/tree/main/packaging/freebsd/bsd-cubed">Bridge port</a> · FreeBSD 16 private-bus and bridge package checks passed. Stay on the signed preview pending FreeBSD 15 and live upgrade checks.</p>
+    </section>
     <section id="omnibook-hotkeys">
       <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Pending · FreeBSD 15 and 16 amd64</p>
       <h2><a href="/packages/omnibook-hotkeys/">Optional HP OmniBook 5 hotkeys</a></h2>
