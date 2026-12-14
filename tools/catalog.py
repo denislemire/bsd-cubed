@@ -14,7 +14,7 @@ WEB = ROOT / 'website/public'
 GIT = 'https://github.com/denislemire/bsd-cubed'
 GROUPS = {
     'preview': ('Desktop', 'In the signed FreeBSD 15.2-STABLE amd64 preview.'),
-    'addon': ('Add-on', 'Separate signed add-on for FreeBSD 15 and 16 amd64.'),
+    'addon': ('Add-on', 'Separate signed repository. See the package history for supported FreeBSD versions.'),
     'collection': ('Collection', 'Installed and checked for version on FreeBSD 16. Outside the signed desktop snapshot.'),
     'pending': ('Pending', 'Build target only. No public package verified.'),
     'optional': ('Optional', 'Optional package under development. Outside the desktop metapackage.'),
@@ -63,6 +63,8 @@ def generate(data):
         stock = escape(package['stock'] or '—')
         group = latest['group']
         label, availability = GROUPS[group]
+        if group == 'addon':
+            availability = escape(latest['availability'])
         link = f'/packages/{name}/'
         change = 'new' if stock == '—' else 'same' if stock == version else 'changed'
         md.append(f'| [{name}](https://bsd3.sh{link}) | {version} | {stock} | {label} | {description} |')

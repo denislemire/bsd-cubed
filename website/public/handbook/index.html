@@ -119,6 +119,18 @@ sysrc airwaved_enable=YES airwaved_interface=wlan0</code></pre>
       </section>
       <section id="wallpaper"><h2>Set a wallpaper in Files</h2>
         <p>On FreeBSD 16 amd64, the <a href="/changelog/#wallpaper">BSD³ portal update</a> fixes a missing preview for local images. It replaces the portal frontend. Keep <code>xdg-desktop-portal-gnome</code> installed for the GNOME dialog.</p>
+        <p>For an existing FreeBSD 16 amd64 GNOME desktop, run this in a root shell. Check the signing key before installing the repository configuration. Stop if the fingerprint differs or the upgrade plan includes unexpected changes.</p>
+        <pre><code>repo=https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/collections/xdg-desktop-portal/snapshots/a1038ceead082a64a0f4212084ca2c851767f152-20261214050630
+key=$(mktemp)
+fetch -o "$key" "$repo/bsd3.pub"
+sha256 -q "$key"</code></pre>
+        <p>Expected SHA-256 <code>cdddad39b11ec420acc7fec6d6d6056b84a2e9266005116abfea81a1957104b6</code></p>
+        <pre><code>install -d /usr/local/etc/pkg/keys /usr/local/etc/pkg/repos
+install -m 0644 "$key" /usr/local/etc/pkg/keys/bsd3.pub
+fetch -o /usr/local/etc/pkg/repos/BSD3-Portal.conf "$repo/BSD3-Portal.conf"
+/usr/local/sbin/pkg update -r BSD3-Portal
+/usr/local/sbin/pkg install -n -r BSD3-Portal xdg-desktop-portal</code></pre>
+        <p>If the plan selects <code>1.22.1_3</code> and your dependencies are already installed, run <code>/usr/local/sbin/pkg install -r BSD3-Portal xdg-desktop-portal</code>.</p>
         <p>After upgrading, log out and back in so the new portal starts. Right-click a local image in Files, choose <strong>Set as Background</strong> and confirm the preview.</p>
       </section>
       <section id="gmarkdown"><h2>Read Markdown with GMarkdown</h2>

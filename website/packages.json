@@ -787,7 +787,8 @@
           "date": "2026-12-12",
           "version": "46.1_1",
           "group": "addon",
-          "note": "Keeps the partition view open when bsdisks omits capability data. Unsupported actions stay disabled. Reopen Disks after upgrading."
+          "note": "Keeps the partition view open when bsdisks omits capability data. Unsupported actions stay disabled. Reopen Disks after upgrading.",
+          "availability": "Separate signed add-on for FreeBSD 15 and 16 amd64."
         }
       ]
     },
@@ -1726,15 +1727,16 @@
       "stock": "1.22.1_2",
       "description": "Desktop portal with native FreeBSD file handling",
       "standalone": true,
-      "ref": "ports/freebsd-wallpaper-portal",
+      "ref": "74c7d6937f35380161d92d44568811cc9c469f0f",
       "guide": "wallpaper",
       "history": [
         {
           "date": "2026-12-13",
           "version": "1.22.1_3",
-          "group": "pending",
+          "group": "addon",
           "section": "wallpaper",
-          "note": "Created because Nautilus could not open Set Background for local images. The stock portal tried to read Linux /proc/self/fd links. BSD³ uses native FreeBSD file descriptors. Tested the PNG and AVIF dialogs on FreeBSD 16 amd64. Log out and back in after upgrading. Source branch ports/freebsd-wallpaper-portal."
+          "note": "Created because Nautilus could not open Set Background for local images. The stock portal tried to read Linux /proc/self/fd links. BSD³ PR #43 uses native FreeBSD descriptor lookup. Tested PNG and AVIF previews on FreeBSD 16 amd64. Log out and back in after upgrading.",
+          "availability": "Signed add-on for FreeBSD 16 amd64 only."
         }
       ]
     }
