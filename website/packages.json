@@ -1735,7 +1735,7 @@
           "version": "1.22.1_3",
           "group": "addon",
           "section": "wallpaper",
-          "note": "Created because Nautilus could not open Set Background for local images. The stock portal tried to read Linux /proc/self/fd links. BSD³ PR #43 uses native FreeBSD descriptor lookup. Tested PNG and AVIF previews on FreeBSD 16 amd64. Log out and back in after upgrading.",
+          "note": "Created because Nautilus could not open Set Background for local images. The stock portal tried to read Linux /proc/self/fd links. BSD³ PR #43 uses native FreeBSD descriptor lookup. The maintainer confirmed that Set as Background works on a live FreeBSD 16 amd64 GNOME 51 desktop. PNG and AVIF previews passed isolated tests. Log out and back in after upgrading.",
           "availability": "Signed add-on for FreeBSD 16 amd64 only."
         }
       ]

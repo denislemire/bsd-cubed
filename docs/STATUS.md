@@ -12,6 +12,14 @@ GDM login. Console switching and screen locking mostly work.
 Airwave 0.1.0.a4_1 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
 
+### Nautilus wallpaper, 13 December
+
+The signed [portal add-on](https://bsd3.sh/changelog/#wallpaper)
+`xdg-desktop-portal-1.22.1_3` replaced `1.22.1_2` on FreeBSD 16 amd64.
+The maintainer confirmed that **Set as Background** in Files changes
+the wallpaper in the live GNOME 51 session. Separate tests verified
+PNG and AVIF previews under headless Mutter. FreeBSD 15 remains untested.
+
 ### GMarkdown, 13 December
 
 The signed local FreeBSD 16 amd64 package `gmarkdown-0.1.0_2` replaced
