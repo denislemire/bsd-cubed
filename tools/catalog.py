@@ -81,9 +81,9 @@ def generate(data):
             entries.append(f'<section><p class="eyebrow">{date} · {GROUPS[event["group"]][0]}</p>'
                            f'<h2>{escape(event["version"])}</h2><p>{escape(event["note"])}</p>{details}</section>')
         recipe = escape(package['recipe'])
-        if group == 'optional':
+        if group == 'optional' or package.get('standalone'):
             if package['recipe'] != name:
-                raise ValueError(f'Unexpected optional recipe for {name}')
+                raise ValueError(f'Unexpected standalone recipe for {name}')
             makefile = ROOT / 'packaging/freebsd' / name / 'Makefile'
             fields = dict(re.findall(r'^(\w+)=\s*([^\s]+)', makefile.read_text(), re.M))
             local_version = fields['DISTVERSION']
@@ -92,7 +92,9 @@ def generate(data):
             if fields['PORTNAME'] != name or local_version != version:
                 raise ValueError(f'Update the package history for {name}')
             source = f'<span id="recipe">Port recipe · <code>packaging/freebsd/{name}</code></span>'
-            if 'GH_TAGNAME' in fields:
+            if package.get('standalone'):
+                source += f' · <a href="{GIT}/tree/{escape(package["ref"])}/packaging/freebsd/{recipe}">Source</a>'
+            elif 'GH_TAGNAME' in fields:
                 pin = fields['GH_TAGNAME']
                 if not re.fullmatch('[a-f0-9]{40}', pin):
                     raise ValueError(f'Expected a source commit for {name}')
@@ -145,7 +147,8 @@ def main():
     for manifest in args.plan:
         actual = [line.split('|')[:4] for line in manifest.read_text().splitlines()]
         expected = [[name, plan_entry(p)['version'], p['origin'], p['recipe']]
-                    for name, p in data['packages'].items() if plan_entry(p)['group'] != 'optional']
+                    for name, p in data['packages'].items() if plan_entry(p)['group'] != 'optional'
+                    and not p.get('standalone')]
         if sorted(actual) != sorted(expected):
             sys.exit(f'Catalog differs from {manifest}')
     outputs = dict(generate(data))

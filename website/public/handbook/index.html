@@ -20,7 +20,7 @@
 <div class="wrap document">
   <header class="page-heading"><p class="eyebrow">BSD³ handbook</p><h1>Try GNOME 51 on FreeBSD.</h1><p class="lead">Check the tested configuration, prepare a boot environment, and use the signed repository for your release.</p></header>
   <div class="doc-layout">
-    <nav class="toc" aria-label="On this page"><a href="#compatibility">Compatibility</a><a href="#integration">What BSD³ adds</a><a href="#prepare">Prepare FreeBSD</a><a href="#install">Install packages</a><a href="#services">Enable services</a><a href="#first-login">First login</a><a href="#airwave">Wi-Fi</a><a href="#wireguard">WireGuard</a><a href="#gmarkdown">GMarkdown</a><a href="#omnibook">OmniBook</a><a href="#upgrade">Upgrade and rollback</a><a href="#troubleshooting">Troubleshooting</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#compatibility">Compatibility</a><a href="#integration">What BSD³ adds</a><a href="#prepare">Prepare FreeBSD</a><a href="#install">Install packages</a><a href="#services">Enable services</a><a href="#first-login">First login</a><a href="#airwave">Wi-Fi</a><a href="#wireguard">WireGuard</a><a href="#wallpaper">Wallpaper</a><a href="#gmarkdown">GMarkdown</a><a href="#omnibook">OmniBook</a><a href="#upgrade">Upgrade and rollback</a><a href="#troubleshooting">Troubleshooting</a></nav>
     <article class="prose">
       <section id="compatibility"><h2>Compatibility</h2>
         <dl class="specs">
@@ -116,6 +116,10 @@ sysrc airwaved_enable=YES airwaved_interface=wlan0</code></pre>
         <img loading="lazy" src="/assets/wireguard.png" width="420" height="360" alt="WireGuard tile and optional away-from-home switch">
         <p>Click the tile for manual control. With <strong>Auto-connect away from home</strong> on, the extension checks Airwave every ten seconds. A new completed association requests disconnect at home and connect elsewhere. Missing Wi-Fi information triggers no action. A manual choice lasts until the next association. Turn the switch off to stop automation, then set the desired tunnel state manually.</p>
         <p>A recent handshake means a peer exchanged keys in the last three minutes. It does not verify routing. Wi-Fi names can be imitated. This convenience feature provides no kill switch.</p>
+      </section>
+      <section id="wallpaper"><h2>Set a wallpaper in Files</h2>
+        <p>On FreeBSD 16 amd64, the <a href="/changelog/#wallpaper">BSD³ portal update</a> fixes a missing preview for local images. It replaces the portal frontend. Keep <code>xdg-desktop-portal-gnome</code> installed for the GNOME dialog.</p>
+        <p>After upgrading, log out and back in so the new portal starts. Right-click a local image in Files, choose <strong>Set as Background</strong> and confirm the preview.</p>
       </section>
       <section id="gmarkdown"><h2>Read Markdown with GMarkdown</h2>
         <p><a href="/packages/gmarkdown/">GMarkdown</a> is an optional GNOME reader for Markdown files. The BSD³ package is pending publication. Once available, install it separately with <code>pkg install gmarkdown</code>.</p>

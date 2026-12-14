@@ -129,6 +129,7 @@ Compared on 2026-12-13 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [webkit2-gtk_60](https://bsd3.sh/packages/webkit2-gtk_60/) | 2.54.3_1 | 2.46.6_10 | Desktop | Opensource browser engine using the GTK 3 toolkit |
 | [wike](https://bsd3.sh/packages/wike/) | 3.2.1 | — | Collection | Read Wikipedia articles |
 | [wordbook](https://bsd3.sh/packages/wordbook/) | 1.0.0 | — | Collection | Look up words using WordNet |
+| [xdg-desktop-portal](https://bsd3.sh/packages/xdg-desktop-portal/) | 1.22.1_3 | 1.22.1_2 | Pending | Desktop portal with native FreeBSD file handling |
 | [xdg-desktop-portal-gnome](https://bsd3.sh/packages/xdg-desktop-portal-gnome/) | 51.0 | 47.3 | Desktop | Backend implementation for xdg-desktop-portal for GNOME |
 | [yelp](https://bsd3.sh/packages/yelp/) | 49.2 | 42.3_2 | Desktop | Help browser for the GNOME desktop |
 | [yelp-xsl](https://bsd3.sh/packages/yelp-xsl/) | 49.0 | 42.4 | Desktop | DocBook XSLT stylesheets for yelp |

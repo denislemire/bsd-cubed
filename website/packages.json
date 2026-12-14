@@ -1719,6 +1719,24 @@
         }
       ],
       "guide": "gmarkdown"
+    },
+    "xdg-desktop-portal": {
+      "origin": "deskutils/xdg-desktop-portal",
+      "recipe": "xdg-desktop-portal",
+      "stock": "1.22.1_2",
+      "description": "Desktop portal with native FreeBSD file handling",
+      "standalone": true,
+      "ref": "ports/freebsd-wallpaper-portal",
+      "guide": "wallpaper",
+      "history": [
+        {
+          "date": "2026-12-13",
+          "version": "1.22.1_3",
+          "group": "pending",
+          "section": "wallpaper",
+          "note": "Created because Nautilus could not open Set Background for local images. The stock portal tried to read Linux /proc/self/fd links. BSD³ uses native FreeBSD file descriptors. Tested the PNG and AVIF dialogs on FreeBSD 16 amd64. Log out and back in after upgrading. Source branch ports/freebsd-wallpaper-portal."
+        }
+      ]
     }
   }
 }
