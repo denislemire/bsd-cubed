@@ -84,9 +84,9 @@
 -    }
 -
 -  /* remap from sandbox to host if needed */
--  return remap_path (app_info, path_buffer);
+-  return xdp_app_info_remap_path (app_info, path_buffer);
 +  /* The caller verifies device and inode after any sandbox remapping. */
-+  return remap_path (app_info, kf.kf_path);
++  return xdp_app_info_remap_path (app_info, kf.kf_path);
  }
 
  static gboolean

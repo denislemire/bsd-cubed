@@ -17,23 +17,3 @@
 +TIMESTAMP = 1797520602
 +SHA256 (ibus-1.5.35.tar.gz) = a4fe45deae5d751a3587a81deebe59e17962286f71af41675894fa2ab96f59f4
 +SIZE (ibus-1.5.35.tar.gz) = 4606046
---- /dev/null
-+++ b/files/patch-client_gtk4_ibusimcontext.c
-@@ -0,0 +1,17 @@
-+--- client/gtk4/ibusimcontext.c.orig
-++++ client/gtk4/ibusimcontext.c
-+@@ -1631,12 +1631,8 @@
-+         if (!ibusimcontext->use_button_press_event && _use_sync_mode == 0)
-+             _connect_button_press_event (ibusimcontext, TRUE);
-+ #endif
-+-        ibusimcontext->text_view = g_object_ref_sink (gtk_text_view_new ());
-+-#if GTK_CHECK_VERSION (2, 91, 0)
-+-        style_context = gtk_widget_get_style_context (ibusimcontext->text_view);
-+-#else
-+-        style_context = gtk_widget_get_style (ibusimcontext->text_view);
-+-#endif
-++        /* Creating a GtkTextView here constructs another input context. */
-++        style_context = gtk_widget_get_style_context (client);
-+         ibusimcontext->rgba = ibus_themed_rgba_new (style_context);
-+     }
-+ #if GTK_CHECK_VERSION (3, 98, 4)

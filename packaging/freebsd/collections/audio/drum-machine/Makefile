@@ -13,7 +13,9 @@ WWW=		https://apps.gnome.org/DrumMachine/
 LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}game>0:devel/py-game@${PY_FLAVOR} \
+BUILD_DEPENDS=	blueprint-compiler>0:devel/blueprint-compiler
+RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}numpy>0:math/py-numpy@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}game>0:devel/py-game@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}mido>0:multimedia/py-mido@${PY_FLAVOR}
 
 USES=		desktop-file-utils gettext gnome meson pkgconfig python
