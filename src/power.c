@@ -43,16 +43,19 @@ struct power_map {
 
 static const struct power_map methods[] = {
 	{ "CanSuspend", "CanSuspend", "org.freedesktop.login1.suspend", TRUE },
-	{ "CanHibernate", "CanHibernate", "org.freedesktop.login1.hibernate", TRUE },
+	{ "CanHibernate", "CanHibernate", "org.freedesktop.login1.hibernate",
+	    TRUE },
 	{ "CanHybridSleep", "CanHybridSleep",
 	    "org.freedesktop.login1.hybrid-sleep", TRUE },
-	{ "CanPowerOff", "CanPowerOff", "org.freedesktop.login1.power-off", TRUE },
+	{ "CanPowerOff", "CanPowerOff", "org.freedesktop.login1.power-off",
+	    TRUE },
 	{ "CanReboot", "CanReboot", "org.freedesktop.login1.reboot", TRUE },
 	{ "CanSuspendThenHibernate", NULL,
 	    "org.freedesktop.login1.suspend-then-hibernate", TRUE },
 	{ "Suspend", "Suspend", "org.freedesktop.login1.suspend", FALSE },
 	{ "Hibernate", "Hibernate", "org.freedesktop.login1.hibernate", FALSE },
-	{ "HybridSleep", "HybridSleep", "org.freedesktop.login1.hybrid-sleep", FALSE },
+	{ "HybridSleep", "HybridSleep", "org.freedesktop.login1.hybrid-sleep",
+	    FALSE },
 	{ "PowerOff", "PowerOff", "org.freedesktop.login1.power-off", FALSE },
 	{ "Reboot", "Reboot", "org.freedesktop.login1.reboot", FALSE },
 };
@@ -124,7 +127,8 @@ group_from_file(const char *path, char **out)
 	if (!valid_group_name(name))
 		return (-1);
 	wrote = snprintf(expect, sizeof expect, "power_group=\"%s\"\n", name);
-	if (wrote < 0 || (ssize_t)wrote != n || memcmp(buf, expect, (size_t)n) != 0)
+	if (wrote < 0 || (ssize_t)wrote != n ||
+	    memcmp(buf, expect, (size_t)n) != 0)
 		return (-1);
 	*out = strdup(name);
 	return (*out == NULL ? -1 : 0);
@@ -241,15 +245,17 @@ polkit_check(GDBusConnection *bus, const char *sender, const char *action)
 	gboolean authorized, challenge;
 
 	/* Unique names only. A well-known name would be a different subject. */
-	if (sender == NULL || sender[0] != ':' || action == NULL || action[0] == '\0')
+	if (sender == NULL || sender[0] != ':' || action == NULL ||
+	    action[0] == '\0')
 		return (-1);
 	g_variant_builder_init(&subject, G_VARIANT_TYPE("a{sv}"));
-	g_variant_builder_add(&subject, "{sv}", "name", g_variant_new_string(sender));
+	g_variant_builder_add(
+	    &subject, "{sv}", "name", g_variant_new_string(sender));
 	g_variant_builder_init(&details, G_VARIANT_TYPE("a{ss}"));
-	reply = g_dbus_connection_call_sync(bus, POLKIT, POLKIT_PATH, POLKIT_IFACE,
-	    "CheckAuthorization",
+	reply = g_dbus_connection_call_sync(bus, POLKIT, POLKIT_PATH,
+	    POLKIT_IFACE, "CheckAuthorization",
 	    g_variant_new("((sa{sv})sa{ss}us)", "system-bus-name", &subject,
-		action, &details, 0U, ""),
+	        action, &details, 0U, ""),
 	    G_VARIANT_TYPE("((bba{ss}))"), G_DBUS_CALL_FLAGS_NO_AUTO_START,
 	    3000, NULL, &error);
 	if (reply == NULL) {
@@ -356,23 +362,28 @@ denied(GDBusMethodInvocation *call, enum bsd3_power_decision decision,
     gboolean capability)
 {
 	if (capability && decision == BSD3_POWER_DENY) {
-		g_dbus_method_invocation_return_value(call, g_variant_new("(s)", "no"));
+		g_dbus_method_invocation_return_value(
+		    call, g_variant_new("(s)", "no"));
 		return;
 	}
 	g_dbus_method_invocation_return_dbus_error(call,
 	    "org.freedesktop.DBus.Error.AccessDenied",
 	    decision == BSD3_POWER_UNAVAILABLE ?
-	    "Power authorization is unavailable" : "Permission denied");
+	        "Power authorization is unavailable" :
+	        "Permission denied");
 }
 
 static void
 relay_transition(GDBusConnection *bus, const char *sender, const char *path,
     const char *iface, const char *signal, GVariant *parameters, gpointer data)
 {
-	(void)sender; (void)path; (void)iface; (void)data;
+	(void)sender;
+	(void)path;
+	(void)iface;
+	(void)data;
 	if (g_variant_is_of_type(parameters, G_VARIANT_TYPE("(b)")))
-		g_dbus_connection_emit_signal(bus, NULL, ROOT, LOGIN_MANAGER,
-		    signal, parameters, NULL);
+		g_dbus_connection_emit_signal(
+		    bus, NULL, ROOT, LOGIN_MANAGER, signal, parameters, NULL);
 }
 
 static GThreadPool *power_pool;
@@ -387,28 +398,30 @@ bsd3_power_start(GDBusConnection *bus)
 
 	power_pool = g_thread_pool_new(power_request, NULL, 1, TRUE, &error);
 	if (error) {
-		g_warning("Cannot start power request worker: %s", error->message);
+		g_warning(
+		    "Cannot start power request worker: %s", error->message);
 		g_clear_error(&error);
 		if (power_pool)
 			g_thread_pool_free(power_pool, TRUE, FALSE);
 		power_pool = NULL;
 	}
 	for (guint i = 0; i < G_N_ELEMENTS(signals); i++)
-		g_dbus_connection_signal_subscribe(bus, CK, CK_IFACE, signals[i],
-		    CK_MANAGER, NULL, G_DBUS_SIGNAL_FLAGS_NONE, relay_transition,
-		    NULL, NULL);
+		g_dbus_connection_signal_subscribe(bus, CK, CK_IFACE,
+		    signals[i], CK_MANAGER, NULL, G_DBUS_SIGNAL_FLAGS_NONE,
+		    relay_transition, NULL, NULL);
 }
 
 static void
-return_capability(GDBusConnection *bus, const char *ck_method,
-    GDBusMethodInvocation *call)
+return_capability(
+    GDBusConnection *bus, const char *ck_method, GDBusMethodInvocation *call)
 {
 	GError *error = NULL;
 	GVariant *reply;
 	const char *result, *answer;
 
 	if (ck_method == NULL) {
-		g_dbus_method_invocation_return_value(call, g_variant_new("(s)", "na"));
+		g_dbus_method_invocation_return_value(
+		    call, g_variant_new("(s)", "na"));
 		return;
 	}
 	reply = g_dbus_connection_call_sync(bus, CK, CK_MANAGER, CK_IFACE,
@@ -426,7 +439,8 @@ return_capability(GDBusConnection *bus, const char *ck_method,
 		answer = "na";
 	else
 		answer = "no";
-	g_dbus_method_invocation_return_value(call, g_variant_new("(s)", answer));
+	g_dbus_method_invocation_return_value(
+	    call, g_variant_new("(s)", answer));
 	g_variant_unref(reply);
 }
 
@@ -435,8 +449,8 @@ action_done(GObject *source, GAsyncResult *result, gpointer data)
 {
 	GDBusMethodInvocation *call = data;
 	GError *error = NULL;
-	GVariant *reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source),
-	    result, &error);
+	GVariant *reply = g_dbus_connection_call_finish(
+	    G_DBUS_CONNECTION(source), result, &error);
 	if (reply == NULL) {
 		g_dbus_method_invocation_return_gerror(call, error);
 		g_error_free(error);
@@ -448,8 +462,8 @@ action_done(GObject *source, GAsyncResult *result, gpointer data)
 }
 
 static void
-forward_inhibit(GDBusConnection *bus, GVariant *parameters,
-    GDBusMethodInvocation *call)
+forward_inhibit(
+    GDBusConnection *bus, GVariant *parameters, GDBusMethodInvocation *call)
 {
 	GError *error = NULL;
 	GUnixFDList *fds = NULL;
@@ -473,10 +487,11 @@ forward_inhibit(GDBusConnection *bus, GVariant *parameters,
 		    "Inhibit mode must be block or delay");
 		return;
 	}
-	reply = g_dbus_connection_call_with_unix_fd_list_sync(bus, CK, CK_MANAGER,
-	    CK_IFACE, "Inhibit", g_variant_new("(ssss)", what, who, why, mode),
-	    G_VARIANT_TYPE("(h)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000,
-	    NULL, &fds, NULL, &error);
+	reply = g_dbus_connection_call_with_unix_fd_list_sync(bus, CK,
+	    CK_MANAGER, CK_IFACE, "Inhibit",
+	    g_variant_new("(ssss)", what, who, why, mode),
+	    G_VARIANT_TYPE("(h)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, NULL,
+	    &fds, NULL, &error);
 	if (reply == NULL) {
 		g_clear_object(&fds);
 		g_dbus_method_invocation_return_gerror(call, error);
@@ -484,14 +499,15 @@ forward_inhibit(GDBusConnection *bus, GVariant *parameters,
 		return;
 	}
 	g_variant_get(reply, "(h)", &handle);
-	if (fds == NULL || handle < 0 || handle >= g_unix_fd_list_get_length(fds)) {
+	if (fds == NULL || handle < 0 ||
+	    handle >= g_unix_fd_list_get_length(fds)) {
 		g_variant_unref(reply);
 		g_clear_object(&fds);
 		denied(call, BSD3_POWER_UNAVAILABLE, FALSE);
 		return;
 	}
-	g_dbus_method_invocation_return_value_with_unix_fd_list(call,
-	    g_variant_new("(h)", handle), fds);
+	g_dbus_method_invocation_return_value_with_unix_fd_list(
+	    call, g_variant_new("(h)", handle), fds);
 	g_variant_unref(reply);
 	g_object_unref(fds);
 }
@@ -506,7 +522,8 @@ power_request(gpointer data, gpointer unused)
 	const char *method = g_dbus_method_invocation_get_method_name(call);
 	GVariant *parameters = g_dbus_method_invocation_get_parameters(call);
 	const struct power_map *map = lookup(method);
-	const char *action = map ? map->action : "org.freedesktop.login1.inhibit";
+	const char *action =
+	    map ? map->action : "org.freedesktop.login1.inhibit";
 	enum bsd3_power_decision decision = authorize(bus, sender, action);
 	(void)unused;
 	if (decision != BSD3_POWER_ALLOW)
@@ -518,7 +535,8 @@ power_request(gpointer data, gpointer unused)
 	else {
 		g_dbus_connection_call(bus, CK, CK_MANAGER, CK_IFACE,
 		    map->consolekit, parameters, G_VARIANT_TYPE("()"),
-		    G_DBUS_CALL_FLAGS_NO_AUTO_START, 30000, NULL, action_done, call);
+		    G_DBUS_CALL_FLAGS_NO_AUTO_START, 30000, NULL, action_done,
+		    call);
 		return;
 	}
 	g_atomic_int_add(&outstanding, -1);
@@ -535,7 +553,8 @@ bsd3_power_call(GDBusMethodInvocation *call)
 		denied(call, BSD3_POWER_UNAVAILABLE, FALSE);
 	else if (g_atomic_int_get(&outstanding) >= 32)
 		g_dbus_method_invocation_return_dbus_error(call,
-		    "org.freedesktop.DBus.Error.LimitsExceeded", "Power request queue full");
+		    "org.freedesktop.DBus.Error.LimitsExceeded",
+		    "Power request queue full");
 	else {
 		g_atomic_int_inc(&outstanding);
 		g_thread_pool_push(power_pool, call, NULL);

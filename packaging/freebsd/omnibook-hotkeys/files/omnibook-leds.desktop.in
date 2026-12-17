@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=OmniBook audio LEDs
+Exec=%%PREFIX%%/bin/omnibook-leds
+Terminal=false
+OnlyShowIn=GNOME;

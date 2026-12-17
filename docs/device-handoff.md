@@ -1,11 +1,12 @@
 # Device descriptor handoff and pause/resume protocol
 
-This milestone proxies ConsoleKit device leases for the authenticated session
+The bridge proxies ConsoleKit device leases for the authenticated session
 controller. It adds TakeDevice, ReleaseDevice, PauseDeviceComplete, unicast
 PauseDevice/ResumeDevice, and Active property change notifications.
 
 It does not prove FreeBSD DRM master/input revocation or native VT switching.
-No production system-bus policy, startup service or laptop configuration is added.
+The port supplies bus policy and an opt-in startup service. The protocol
+tests use a private bus and leave the running service untouched.
 
 ## Ownership and descriptor boundary
 
@@ -16,7 +17,12 @@ resolves them with devname(3) and forwards only DRM and evdev nodes; FreeBSD
 majors are dynamic and are not an allowlist. The bridge does not open
 client-provided paths or change devfs permissions.
 
-TakeDevice accepts exactly one ancillary descriptor with handle0 and preserves
+Before and after TakeDevice and before forwarding a resume descriptor,
+the bridge verifies controller membership and the pinned backend owner.
+Loss of membership closes the controller connection. Duplicate normal
+pause signals cannot open a second acknowledgement cycle.
+
+TakeDevice accepts exactly one ancillary descriptor with handle index 0 and preserves
 the backend's paused flag. Extra descriptors are rejected; the newly acquired
 backend lease is released, or the whole controller is dropped if cleanup fails.
 The bridge retains a bounded map of 256 leases, not a copy of the device FDs.
@@ -50,10 +56,7 @@ They do not simulate a kernel's real revoke/DRM ioctls. Native FreeBSD CI must
 exercise all peer-PID-dependent groups; macOS skips them and verifies fail-closed
 missing-credential behavior instead.
 
-Hardware integration, aggregate deadlines/backpressure, controller-loss signaling,
-seat/user objects, power/inhibitors, compositor porting and modern GNOME startup
-remain separate work. Do not publish or install a production login service on the
-strength of these mock-backend protocol tests.
+See [current status](STATUS.md) for separate desktop validation.
 
 Native FreeBSD VM CI build9 at fb36606bcd5cd5ac0fb9be9575f111f301f3b030
 passed direct and ports-framework runs: eleven groups passed and the Mac-only

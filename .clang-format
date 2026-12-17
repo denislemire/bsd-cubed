@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# FreeBSD style(9) for the native C sources. Preserve platform include order.
+BasedOnStyle: WebKit
+IndentWidth: 8
+TabWidth: 8
+UseTab: ForIndentation
+ContinuationIndentWidth: 4
+ColumnLimit: 80
+AlignAfterOpenBracket: DontAlign
+AlignOperands: false
+AlwaysBreakAfterReturnType: TopLevelDefinitions
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+BreakBeforeBinaryOperators: None
+BreakBeforeTernaryOperators: false
+BreakStringLiterals: false
+DerivePointerAlignment: false
+PointerAlignment: Right
+ReflowComments: false
+SortIncludes: Never
+WhitespaceSensitiveMacros: [G_DEFINE_TYPE, G_DEFINE_TYPE_WITH_CODE]

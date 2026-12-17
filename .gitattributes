@@ -12,6 +12,10 @@ packaging/freebsd/*51/port.patch -whitespace
 packaging/freebsd/gnome-session49/*.patch -whitespace
 packaging/freebsd/gnome51/*.patch -whitespace
 packaging/freebsd/bsdisks/files/patch-* -whitespace
+packaging/freebsd/xdg-desktop-portal/files/patch-* -whitespace
 
 # Generated review documents are binary artifacts.
 *.pdf binary
+
+packaging/freebsd/collections/**/files/patch-* -whitespace
+packaging/freebsd/*51/files/*.patch -whitespace

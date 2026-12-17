@@ -12,15 +12,18 @@
 #include <gio/gunixfdlist.h>
 #include "bsd3/sd-login.h"
 #include "control.h"
+#include "ck-owner.h"
 #include "hardening.h"
+#include "seats.h"
 
 #define CK "org.freedesktop.ConsoleKit"
 #define CK_SESSION CK ".Session"
 #define LOGIN "org.freedesktop.login1"
 
+enum device_state { DEVICE_ACTIVE, DEVICE_PAUSE_PENDING, DEVICE_PAUSED };
+
 struct device {
-	gboolean paused;
-	gboolean awaiting_ack;
+	enum device_state state;
 };
 
 struct controller {
@@ -38,7 +41,7 @@ struct controller {
 };
 static GHashTable *controllers;
 static GDBusConnection *front_bus;
-static guint backend_watch;
+static guint backend_watch, removed_watch;
 
 static void
 failure(GDBusMethodInvocation *call, const char *name, const char *message)
@@ -76,7 +79,8 @@ destroy_controller(gpointer data)
 		g_bus_unwatch_name(c->watch);
 	if (c->backend != NULL) {
 		if (c->signal_match != 0)
-			g_dbus_connection_signal_unsubscribe(c->backend, c->signal_match);
+			g_dbus_connection_signal_unsubscribe(
+			    c->backend, c->signal_match);
 		if (c->filter != 0)
 			g_dbus_connection_remove_filter(c->backend, c->filter);
 		/* ConsoleKit sees a distinct controller connection close and revokes
@@ -92,7 +96,8 @@ client_vanished(GDBusConnection *bus, const char *name, gpointer data)
 {
 	struct controller *c = data;
 	char *id = g_strdup(c->id);
-	(void)bus; (void)name;
+	(void)bus;
+	(void)name;
 	g_hash_table_remove(controllers, id);
 	g_free(id);
 }
@@ -102,23 +107,54 @@ backend_changed(GDBusConnection *bus, const char *sender, const char *path,
     const char *iface, const char *signal, GVariant *parameters, gpointer data)
 {
 	const char *name, *old_owner, *new_owner;
-	(void)bus; (void)sender; (void)path; (void)iface; (void)signal; (void)data;
+	(void)bus;
+	(void)sender;
+	(void)path;
+	(void)iface;
+	(void)signal;
+	(void)data;
 	g_variant_get(parameters, "(&s&s&s)", &name, &old_owner, &new_owner);
 	(void)new_owner;
 	if (strcmp(name, CK) == 0 && old_owner[0] != '\0')
 		g_hash_table_remove_all(controllers);
 }
 
+static void
+session_removed(GDBusConnection *bus, const char *sender, const char *path,
+    const char *iface, const char *signal, GVariant *parameters, gpointer data)
+{
+	struct controller *c;
+	const char *id, *removed;
+
+	(void)bus;
+	(void)path;
+	(void)iface;
+	(void)signal;
+	(void)data;
+	if (!g_variant_is_of_type(parameters, G_VARIANT_TYPE("(so)")))
+		return;
+	g_variant_get_child(parameters, 1, "&o", &removed);
+	id = strrchr(removed, '/') + 1;
+	c = g_hash_table_lookup(controllers, id);
+	if (c != NULL && strcmp(c->backend_owner, sender) == 0 &&
+	    strcmp(c->path, removed) == 0)
+		g_hash_table_remove(controllers, id);
+}
+
 void
 bsd3_controls_start(GDBusConnection *bus)
 {
 	front_bus = g_object_ref(bus);
-	controllers = g_hash_table_new_full(g_str_hash, g_str_equal, NULL,
-	    destroy_controller);
+	controllers = g_hash_table_new_full(
+	    g_str_hash, g_str_equal, NULL, destroy_controller);
 	backend_watch = g_dbus_connection_signal_subscribe(bus,
 	    "org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged",
 	    "/org/freedesktop/DBus", CK, G_DBUS_SIGNAL_FLAGS_NONE,
 	    backend_changed, NULL, NULL);
+	removed_watch =
+	    g_dbus_connection_signal_subscribe(bus, CK, CK ".Manager",
+	        "SessionRemoved", "/org/freedesktop/ConsoleKit/Manager", NULL,
+	        G_DBUS_SIGNAL_FLAGS_NONE, session_removed, NULL, NULL);
 }
 
 void
@@ -127,14 +163,15 @@ bsd3_controls_stop(void)
 	if (front_bus == NULL)
 		return;
 	g_dbus_connection_signal_unsubscribe(front_bus, backend_watch);
+	g_dbus_connection_signal_unsubscribe(front_bus, removed_watch);
 	g_clear_pointer(&controllers, g_hash_table_unref);
 	g_clear_object(&front_bus);
 }
 
 /* One credential snapshot. ProcessFD is held open across the session lookup. */
 gboolean
-bsd3_peer_credentials(GDBusConnection *bus, const char *sender, pid_t *pid, uid_t *uid, bool *pinned,
-    int *fd_out)
+bsd3_peer_credentials(GDBusConnection *bus, const char *sender, pid_t *pid,
+    uid_t *uid, bool *pinned, int *fd_out)
 {
 	GError *error = NULL;
 	GUnixFDList *fds = NULL;
@@ -149,10 +186,10 @@ bsd3_peer_credentials(GDBusConnection *bus, const char *sender, pid_t *pid, uid_
 
 	*fd_out = -1;
 	reply = g_dbus_connection_call_with_unix_fd_list_sync(bus,
-	    "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-	    "GetConnectionCredentials", g_variant_new("(s)", sender),
-	    G_VARIANT_TYPE("(a{sv})"), G_DBUS_CALL_FLAGS_NONE, 3000, NULL, &fds,
-	    NULL, &error);
+	    "org.freedesktop.DBus", "/org/freedesktop/DBus",
+	    "org.freedesktop.DBus", "GetConnectionCredentials",
+	    g_variant_new("(s)", sender), G_VARIANT_TYPE("(a{sv})"),
+	    G_DBUS_CALL_FLAGS_NONE, 3000, NULL, &fds, NULL, &error);
 	if (reply == NULL) {
 		g_clear_error(&error);
 		return (FALSE);
@@ -192,7 +229,7 @@ bsd3_peer_credentials(GDBusConnection *bus, const char *sender, pid_t *pid, uid_
 	}
 	g_clear_object(&fds);
 	if (!bsd3_peer_identity(have_uid, got_uid, have_pid, got_pid, have_fd,
-	    fd, pid, pinned)) {
+	        fd, pid, pinned)) {
 		if (fd >= 0)
 			close(fd);
 		return (FALSE);
@@ -244,9 +281,9 @@ backend_owner(void)
 	GError *error = NULL;
 	char *owner = NULL;
 	GVariant *reply = g_dbus_connection_call_sync(front_bus,
-	    "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-	    "GetNameOwner", g_variant_new("(s)", CK), G_VARIANT_TYPE("(s)"),
-	    G_DBUS_CALL_FLAGS_NONE, 3000, NULL, &error);
+	    "org.freedesktop.DBus", "/org/freedesktop/DBus",
+	    "org.freedesktop.DBus", "GetNameOwner", g_variant_new("(s)", CK),
+	    G_VARIANT_TYPE("(s)"), G_DBUS_CALL_FLAGS_NONE, 3000, NULL, &error);
 	if (reply != NULL) {
 		g_variant_get(reply, "(s)", &owner);
 		g_variant_unref(reply);
@@ -267,13 +304,21 @@ authorized(const char *id, const char *sender)
 	return (matches);
 }
 
+/* A controller can outlive its caller's membership. Check every new fd. */
+static gboolean
+controller_authorized(struct controller *c)
+{
+	return (authorized(c->id, c->sender) &&
+	    bsd3_ck_owner_matches(front_bus, c->backend_owner));
+}
+
 static GVariant *
 backend_call(struct controller *c, const char *method, GVariant *args,
     const char *type, GError **error)
 {
-	return (g_dbus_connection_call_sync(c->backend, c->backend_owner, c->path, CK_SESSION,
-	    method, args, G_VARIANT_TYPE(type), G_DBUS_CALL_FLAGS_NO_AUTO_START,
-	    3000, NULL, error));
+	return (g_dbus_connection_call_sync(c->backend, c->backend_owner,
+	    c->path, CK_SESSION, method, args, G_VARIANT_TYPE(type),
+	    G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, NULL, error));
 }
 
 static guint64
@@ -323,10 +368,13 @@ relay_signal(gpointer data)
 			goto invalid;
 		g_variant_get(body, "(b)", &active);
 		g_variant_builder_init(&changed, G_VARIANT_TYPE("a{sv}"));
-		g_variant_builder_add(&changed, "{sv}", "Active", g_variant_new_boolean(active));
+		g_variant_builder_add(
+		    &changed, "{sv}", "Active", g_variant_new_boolean(active));
 		g_dbus_connection_emit_signal(front_bus, NULL, path,
 		    "org.freedesktop.DBus.Properties", "PropertiesChanged",
-		    g_variant_new("(sa{sv}as)", LOGIN ".Session", &changed, NULL), NULL);
+		    g_variant_new(
+		        "(sa{sv}as)", LOGIN ".Session", &changed, NULL),
+		    NULL);
 		g_free(path);
 		return (G_SOURCE_REMOVE);
 	}
@@ -343,8 +391,12 @@ relay_signal(gpointer data)
 		device = g_hash_table_lookup(c->devices, &key);
 		if (device == NULL)
 			goto done;
-		device->paused = TRUE;
-		device->awaiting_ack = strcmp(kind, "pause") == 0;
+		if (strcmp(kind, "pause") == 0) {
+			if (device->state != DEVICE_ACTIVE)
+				goto invalid;
+			device->state = DEVICE_PAUSE_PENDING;
+		} else
+			device->state = DEVICE_PAUSED;
 		if (strcmp(kind, "gone") == 0)
 			g_hash_table_remove(c->devices, &key);
 	} else {
@@ -358,9 +410,9 @@ relay_signal(gpointer data)
 		device = g_hash_table_lookup(c->devices, &key);
 		if (device == NULL)
 			goto done;
-		if (!device->paused || device->awaiting_ack)
+		if (device->state != DEVICE_PAUSED || !controller_authorized(c))
 			goto invalid;
-		device->paused = FALSE;
+		device->state = DEVICE_ACTIVE;
 	}
 	/* Resume descriptors are unicast only to the authenticated controller.
 	 * Copy the ancillary list with the body, never just the integer handle. */
@@ -370,7 +422,7 @@ relay_signal(gpointer data)
 	if (fds != NULL)
 		g_dbus_message_set_unix_fd_list(forward, fds);
 	if (!g_dbus_connection_send_message(front_bus, forward,
-	    G_DBUS_SEND_MESSAGE_FLAGS_NONE, NULL, NULL)) {
+	        G_DBUS_SEND_MESSAGE_FLAGS_NONE, NULL, NULL)) {
 		g_object_unref(forward);
 		goto invalid;
 	}
@@ -395,12 +447,16 @@ filter_signal(GDBusConnection *bus, GDBusMessage *message, gboolean incoming,
 	struct queued_signal *queued;
 	GSource *source;
 	(void)bus;
-	if (!incoming || g_dbus_message_get_message_type(message) != G_DBUS_MESSAGE_TYPE_SIGNAL ||
-	    g_strcmp0(g_dbus_message_get_sender(message), c->backend_owner) != 0 ||
+	if (!incoming ||
+	    g_dbus_message_get_message_type(message) !=
+	        G_DBUS_MESSAGE_TYPE_SIGNAL ||
+	    g_strcmp0(g_dbus_message_get_sender(message), c->backend_owner) !=
+	        0 ||
 	    g_strcmp0(g_dbus_message_get_path(message), c->path) != 0 ||
 	    g_strcmp0(g_dbus_message_get_interface(message), CK_SESSION) != 0 ||
-	    (g_strcmp0(member, "PauseDevice") != 0 && g_strcmp0(member, "ResumeDevice") != 0 &&
-	    g_strcmp0(member, "ActiveChanged") != 0))
+	    (g_strcmp0(member, "PauseDevice") != 0 &&
+	        g_strcmp0(member, "ResumeDevice") != 0 &&
+	        g_strcmp0(member, "ActiveChanged") != 0))
 		return (message);
 	/* Filters run in GDBus's worker thread. State and map mutations must run
 	 * on the daemon main loop; queued work holds both controller and message. */
@@ -421,8 +477,13 @@ matched_signal(GDBusConnection *bus, const char *sender, const char *path,
 {
 	/* The subscription installs the match rule. The message filter retains
 	 * SCM_RIGHTS data, which a normal GVariant-only signal callback cannot. */
-	(void)bus; (void)sender; (void)path; (void)iface;
-	(void)member; (void)parameters; (void)data;
+	(void)bus;
+	(void)sender;
+	(void)path;
+	(void)iface;
+	(void)member;
+	(void)parameters;
+	(void)data;
 }
 
 static void
@@ -443,69 +504,106 @@ device_call(struct controller *c, const char *method, GVariant *args,
 		gint handle;
 		guint64 *stored_key;
 		if (device != NULL) {
-			failure(invocation, "org.freedesktop.DBus.Error.InvalidArgs", "Device already taken");
+			failure(invocation,
+			    "org.freedesktop.DBus.Error.InvalidArgs",
+			    "Device already taken");
 			return;
 		}
 		if (g_hash_table_size(c->devices) >= 256) {
-			failure(invocation, "org.freedesktop.DBus.Error.LimitsExceeded", "Device limit reached");
+			failure(invocation,
+			    "org.freedesktop.DBus.Error.LimitsExceeded",
+			    "Device limit reached");
+			return;
+		}
+		if (!controller_authorized(c)) {
+			failure(invocation,
+			    "org.freedesktop.DBus.Error.AccessDenied",
+			    "Controller membership could not be verified");
 			return;
 		}
 		/* Root ConsoleKit would open any cdev. Allow only DRM and evdev. */
 		if (!bsd3_cdev_allowed(major, minor)) {
-			failure(invocation, "org.freedesktop.DBus.Error.AccessDenied",
+			failure(invocation,
+			    "org.freedesktop.DBus.Error.AccessDenied",
 			    "Only DRM and evdev devices may be taken");
 			return;
 		}
-		reply = g_dbus_connection_call_with_unix_fd_list_sync(c->backend,
-		    c->backend_owner, c->path, CK_SESSION, method, args,
-		    G_VARIANT_TYPE("(hb)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000,
-		    NULL, &fds, NULL, &error);
+		reply =
+		    g_dbus_connection_call_with_unix_fd_list_sync(c->backend,
+		        c->backend_owner, c->path, CK_SESSION, method, args,
+		        G_VARIANT_TYPE("(hb)"), G_DBUS_CALL_FLAGS_NO_AUTO_START,
+		        3000, NULL, &fds, NULL, &error);
 		if (reply == NULL) {
 			/* A timeout may have granted a lease without returning it. Close
 			 * the controller rather than retain untracked backend authority. */
-			if (g_error_matches(error, G_IO_ERROR, G_IO_ERROR_TIMED_OUT) ||
-			    g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CLOSED) ||
-			    g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_NO_REPLY) ||
-			    g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_DISCONNECTED) ||
-			    g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_NAME_HAS_NO_OWNER) ||
-			    g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN))
+			if (g_error_matches(
+			        error, G_IO_ERROR, G_IO_ERROR_TIMED_OUT) ||
+			    g_error_matches(
+			        error, G_IO_ERROR, G_IO_ERROR_CLOSED) ||
+			    g_error_matches(
+			        error, G_DBUS_ERROR, G_DBUS_ERROR_NO_REPLY) ||
+			    g_error_matches(error, G_DBUS_ERROR,
+			        G_DBUS_ERROR_DISCONNECTED) ||
+			    g_error_matches(error, G_DBUS_ERROR,
+			        G_DBUS_ERROR_NAME_HAS_NO_OWNER) ||
+			    g_error_matches(error, G_DBUS_ERROR,
+			        G_DBUS_ERROR_SERVICE_UNKNOWN))
 				g_hash_table_remove(controllers, c->id);
-			failure(invocation, "org.freedesktop.DBus.Error.Failed", error->message);
+			failure(invocation, "org.freedesktop.DBus.Error.Failed",
+			    error->message);
 			g_clear_object(&fds);
 			g_error_free(error);
 			return;
 		}
 		g_variant_get(reply, "(hb)", &handle, &paused);
-		if (fds == NULL || g_unix_fd_list_get_length(fds) != 1 || handle != 0) {
-			GVariant *released = backend_call(c, "ReleaseDevice", args, "()", &error);
+		if (fds == NULL || g_unix_fd_list_get_length(fds) != 1 ||
+		    handle != 0) {
+			GVariant *released = backend_call(
+			    c, "ReleaseDevice", args, "()", &error);
 			if (released == NULL) {
 				g_clear_error(&error);
 				g_hash_table_remove(controllers, c->id);
 			} else
 				g_variant_unref(released);
-			failure(invocation, "org.freedesktop.DBus.Error.Failed", "Invalid backend descriptor bundle");
+			failure(invocation, "org.freedesktop.DBus.Error.Failed",
+			    "Invalid backend descriptor bundle");
 			g_clear_object(&fds);
 			g_variant_unref(reply);
+			return;
+		}
+		/* Membership may have changed while the backend opened the fd. */
+		if (!controller_authorized(c)) {
+			g_object_unref(fds);
+			g_variant_unref(reply);
+			g_hash_table_remove(controllers, c->id);
+			failure(invocation,
+			    "org.freedesktop.DBus.Error.AccessDenied",
+			    "Controller lost membership during device acquisition");
 			return;
 		}
 		stored_key = g_new(guint64, 1);
 		*stored_key = key;
 		device = g_new0(struct device, 1);
-		device->paused = paused;
+		device->state = paused ? DEVICE_PAUSED : DEVICE_ACTIVE;
 		g_hash_table_insert(c->devices, stored_key, device);
-		g_dbus_method_invocation_return_value_with_unix_fd_list(invocation, reply, fds);
+		g_dbus_method_invocation_return_value_with_unix_fd_list(
+		    invocation, reply, fds);
 		g_variant_unref(reply);
 		g_object_unref(fds);
 		return;
 	}
-	if (device == NULL || (strcmp(method, "PauseDeviceComplete") == 0 && !device->awaiting_ack)) {
-		failure(invocation, "org.freedesktop.DBus.Error.InvalidArgs", "No matching device or pending pause");
+	if (device == NULL ||
+	    (strcmp(method, "PauseDeviceComplete") == 0 &&
+	        device->state != DEVICE_PAUSE_PENDING)) {
+		failure(invocation, "org.freedesktop.DBus.Error.InvalidArgs",
+		    "No matching device or pending pause");
 		return;
 	}
 	reply = backend_call(c, method, args, "()", &error);
 	if (reply == NULL) {
 		g_hash_table_remove(controllers, c->id);
-		failure(invocation, "org.freedesktop.DBus.Error.Failed", error->message);
+		failure(invocation, "org.freedesktop.DBus.Error.Failed",
+		    error->message);
 		g_error_free(error);
 		return;
 	}
@@ -513,31 +611,35 @@ device_call(struct controller *c, const char *method, GVariant *args,
 	if (strcmp(method, "ReleaseDevice") == 0)
 		g_hash_table_remove(c->devices, &key);
 	else
-		device->awaiting_ack = FALSE;
+		device->state = DEVICE_PAUSED;
 	g_dbus_method_invocation_return_value(invocation, NULL);
 }
 
 static struct controller *
-new_controller(const char *id, const char *sender, const char *owner, GError **error)
+new_controller(
+    const char *id, const char *sender, const char *owner, GError **error)
 {
 	struct controller *c = g_new0(struct controller, 1);
 	char *address;
 	GVariant *reply;
 	gboolean capable;
 	g_atomic_ref_count_init(&c->refs);
-	c->devices = g_hash_table_new_full(g_int64_hash, g_int64_equal, g_free, g_free);
+	c->devices =
+	    g_hash_table_new_full(g_int64_hash, g_int64_equal, g_free, g_free);
 	c->id = g_strdup(id);
 	c->sender = g_strdup(sender);
 	c->backend_owner = g_strdup(owner);
 	c->path = g_strconcat("/org/freedesktop/ConsoleKit/", id, NULL);
-	address = g_dbus_address_get_for_bus_sync(G_BUS_TYPE_SYSTEM, NULL, error);
+	address =
+	    g_dbus_address_get_for_bus_sync(G_BUS_TYPE_SYSTEM, NULL, error);
 	if (address == NULL)
 		goto fail;
 	/* Never reuse GLib's shared bus connection: ConsoleKit tracks the unique
 	 * sender as controller. Separate frontend clients need separate lifetimes. */
 	c->backend = g_dbus_connection_new_for_address_sync(address,
 	    G_DBUS_CONNECTION_FLAGS_AUTHENTICATION_CLIENT |
-	    G_DBUS_CONNECTION_FLAGS_MESSAGE_BUS_CONNECTION, NULL, NULL, error);
+	        G_DBUS_CONNECTION_FLAGS_MESSAGE_BUS_CONNECTION,
+	    NULL, NULL, error);
 	g_free(address);
 	if (c->backend == NULL)
 		goto fail;
@@ -552,13 +654,13 @@ new_controller(const char *id, const char *sender, const char *owner, GError **e
 		    "ConsoleKit session controller is unavailable");
 		goto fail;
 	}
-	c->filter = g_dbus_connection_add_filter(c->backend, filter_signal,
-	    controller_ref(c), controller_unref);
+	c->filter = g_dbus_connection_add_filter(
+	    c->backend, filter_signal, controller_ref(c), controller_unref);
 	c->signal_match = g_dbus_connection_signal_subscribe(c->backend,
-	    c->backend_owner, CK_SESSION, NULL, c->path, NULL, G_DBUS_SIGNAL_FLAGS_NONE,
-	    matched_signal, NULL, NULL);
-	reply = backend_call(c, "TakeControl", g_variant_new("(b)", FALSE),
-	    "()", error);
+	    c->backend_owner, CK_SESSION, NULL, c->path, NULL,
+	    G_DBUS_SIGNAL_FLAGS_NONE, matched_signal, NULL, NULL);
+	reply = backend_call(
+	    c, "TakeControl", g_variant_new("(b)", FALSE), "()", error);
 	if (reply == NULL)
 		goto fail;
 	g_variant_unref(reply);
@@ -582,13 +684,15 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 		g_autofree char *after = NULL;
 		g_variant_get(args, "(b)", &force);
 		if (force) {
-			failure(invocation, "org.freedesktop.DBus.Error.NotSupported",
+			failure(invocation,
+			    "org.freedesktop.DBus.Error.NotSupported",
 			    "Forced takeover is not implemented");
 			return;
 		}
 		owner = backend_owner();
 		if (owner == NULL || !authorized(id, sender)) {
-			failure(invocation, "org.freedesktop.DBus.Error.AccessDenied",
+			failure(invocation,
+			    "org.freedesktop.DBus.Error.AccessDenied",
 			    "Caller must own and belong to the requested session");
 			return;
 		}
@@ -600,7 +704,8 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 		}
 		if (c != NULL) {
 			if (strcmp(c->sender, sender) == 0)
-				g_dbus_method_invocation_return_value(invocation, NULL);
+				g_dbus_method_invocation_return_value(
+				    invocation, NULL);
 			else
 				failure(invocation, LOGIN ".SessionBusy",
 				    "A different connection controls this session");
@@ -609,7 +714,7 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 		c = new_controller(id, sender, owner, &error);
 		if (c == NULL) {
 			const char *name = g_error_matches(error, G_IO_ERROR,
-			    G_IO_ERROR_NOT_SUPPORTED) ?
+			                       G_IO_ERROR_NOT_SUPPORTED) ?
 			    "org.freedesktop.DBus.Error.NotSupported" :
 			    "org.freedesktop.DBus.Error.Failed";
 			failure(invocation, name, error->message);
@@ -618,19 +723,22 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 		}
 		g_hash_table_insert(controllers, c->id, c);
 		c->watch = g_bus_watch_name_on_connection(front_bus, sender,
-		    G_BUS_NAME_WATCHER_FLAGS_NONE, NULL, client_vanished, c, NULL);
+		    G_BUS_NAME_WATCHER_FLAGS_NONE, NULL, client_vanished, c,
+		    NULL);
 		g_dbus_method_invocation_return_value(invocation, NULL);
 		return;
 	}
-	if (strcmp(method, "ReleaseControl") != 0 && strcmp(method, "TakeDevice") != 0 &&
-	    strcmp(method, "ReleaseDevice") != 0 && strcmp(method, "PauseDeviceComplete") != 0) {
+	if (strcmp(method, "ReleaseControl") != 0 &&
+	    strcmp(method, "TakeDevice") != 0 &&
+	    strcmp(method, "ReleaseDevice") != 0 &&
+	    strcmp(method, "PauseDeviceComplete") != 0) {
 		failure(invocation, "org.freedesktop.DBus.Error.UnknownMethod",
 		    "Controller method is not implemented");
 		return;
 	}
 	if (c == NULL || strcmp(c->sender, sender) != 0) {
 		failure(invocation, "org.freedesktop.DBus.Error.AccessDenied",
-		    "Only the controlling connection may release control");
+		    "Only the controlling connection may perform this operation");
 		return;
 	}
 	if (strcmp(method, "ReleaseControl") != 0) {
@@ -642,7 +750,8 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 	 * backend sender. A stale local controller must never survive a failure. */
 	g_hash_table_remove(controllers, id);
 	if (reply == NULL) {
-		failure(invocation, "org.freedesktop.DBus.Error.Failed", error->message);
+		failure(invocation, "org.freedesktop.DBus.Error.Failed",
+		    error->message);
 		g_error_free(error);
 		return;
 	}
@@ -650,31 +759,16 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 	g_dbus_method_invocation_return_value(invocation, NULL);
 }
 
-/* Canonical bus component encoding: underscores and leading digits are escaped. */
-char *
-bsd3_seat_component(const char *name)
-{
-	GString *encoded = g_string_new(NULL);
-	const unsigned char *p;
-	for (p = (const unsigned char *)name; *p != '\0'; p++) {
-		if (g_ascii_isalpha(*p) ||
-		    (p != (const unsigned char *)name && g_ascii_isdigit(*p)))
-			g_string_append_c(encoded, *p);
-		else
-			g_string_append_printf(encoded, "_%02x", *p);
-	}
-	return (g_string_free(encoded, FALSE));
-}
-
 void
-bsd3_seat_call(const char *component, GVariant *args,
-    GDBusMethodInvocation *invocation)
+bsd3_seat_call(
+    const char *component, GVariant *args, GDBusMethodInvocation *invocation)
 {
 	const char *sender = g_dbus_method_invocation_get_sender(invocation);
 	struct controller *c;
 	guint32 vt;
 	gboolean active;
-	char *id = NULL, *seat_path = NULL, *seat_name = NULL, *encoded = NULL;
+	char *id = NULL;
+	g_autofree char *seat_path = NULL;
 	GVariant *reply = NULL;
 	GError *error = NULL;
 	g_autofree char *owner = NULL;
@@ -688,48 +782,27 @@ bsd3_seat_call(const char *component, GVariant *args,
 	if (!peer_session(sender, &id))
 		goto denied;
 	c = g_hash_table_lookup(controllers, id);
-	if (c == NULL || c->closing || strcmp(c->sender, sender) != 0 ||
-	    !authorized(id, sender))
+	if (c == NULL || c->closing || strcmp(c->sender, sender) != 0)
 		goto denied;
 	owner = backend_owner();
 	if (g_strcmp0(owner, c->backend_owner) != 0)
 		goto denied;
-	/* Query through this controller's pinned backend, never a replacement owner. */
+	seat_path = bsd3_switch_path(
+	    c->backend, c->backend_owner, c->path, component, &error);
+	if (seat_path == NULL)
+		goto denied;
 	reply = backend_call(c, "IsActive", NULL, "(b)", &error);
 	if (reply == NULL)
 		goto failed;
 	g_variant_get(reply, "(b)", &active);
 	g_clear_pointer(&reply, g_variant_unref);
-	if (!active)
-		goto denied;
-	reply = backend_call(c, "GetSeatId", NULL, "(o)", &error);
-	if (reply == NULL)
-		goto failed;
-	g_variant_get(reply, "(o)", &seat_path);
-	g_clear_pointer(&reply, g_variant_unref);
-	if (!g_str_has_prefix(seat_path, "/org/freedesktop/ConsoleKit/") ||
-	    seat_path[strlen("/org/freedesktop/ConsoleKit/")] == '\0' ||
-	    strchr(seat_path + strlen("/org/freedesktop/ConsoleKit/"), '/') != NULL)
-		goto denied;
-	reply = g_dbus_connection_call_sync(c->backend, c->backend_owner,
-	    seat_path, CK ".Seat", "GetName", NULL, G_VARIANT_TYPE("(s)"),
-	    G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, NULL, &error);
-	if (reply == NULL)
-		goto failed;
-	g_variant_get(reply, "(s)", &seat_name);
-	g_clear_pointer(&reply, g_variant_unref);
-	if (seat_name[0] == '\0' || strlen(seat_name) > 255)
-		goto denied;
-	for (const unsigned char *p = (const unsigned char *)seat_name; *p != '\0'; p++)
-		if (!g_ascii_isalnum(*p) && *p != '_' && *p != '-')
-			goto denied;
-	encoded = bsd3_seat_component(seat_name);
-	if (strcmp(encoded, component) != 0)
+	if (!active || !controller_authorized(c))
 		goto denied;
 	/* Backend/kernel supplies the platform's VT range. No Linux VT limit. */
 	reply = g_dbus_connection_call_sync(c->backend, c->backend_owner,
 	    seat_path, CK ".Seat", "SwitchTo", g_variant_new("(u)", vt),
-	    G_VARIANT_TYPE("()"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, NULL, &error);
+	    G_VARIANT_TYPE("()"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, NULL,
+	    &error);
 	if (reply == NULL)
 		goto failed;
 	g_dbus_method_invocation_return_value(invocation, NULL);
@@ -739,12 +812,10 @@ denied:
 	    "VT switching requires the active controller on this seat");
 	goto done;
 failed:
-	failure(invocation, "org.freedesktop.DBus.Error.Failed", error->message);
+	failure(
+	    invocation, "org.freedesktop.DBus.Error.Failed", error->message);
 done:
 	g_clear_pointer(&reply, g_variant_unref);
 	g_clear_error(&error);
 	free(id);
-	g_free(seat_path);
-	g_free(seat_name);
-	g_free(encoded);
 }

@@ -7,10 +7,23 @@ C11 bridge (`bsddd`) from the login1 / `sd-login` bits GNOME actually calls
 to ConsoleKit, PAM, devfs and rc. It is a subset, not a logind clone. There
 is no systemd in this tree.
 
-GNOME Shell 51.1 and upstream GDM 51.0 run on my FreeBSD 15.2-STABLE
-laptop. I can sign in to a Wayland desktop, switch to a text console and
-back, let the desktop lock on idle, unlock it with my password, and log out
-to the FreeBSD-branded greeter. This is now the default boot environment.
+BSD³ also maintains [GNOME 51 packages](docs/PACKAGES.md) for FreeBSD
+15 and 16 amd64. The [installation handbook](https://bsd3.sh/handbook/)
+covers the signed FreeBSD 15.2-STABLE desktop preview. Check the
+[release manifest](https://bsd3.sh/releases/) before choosing a snapshot.
+FreeBSD 16-CURRENT runs Shell 51.1 with GDM 51.0. Login and logout work.
+Console switching and password unlock after idle mostly work.
+
+[![GNOME 51.1 Settings and Quick Settings on FreeBSD 16-CURRENT](website/public/assets/desktop.png)](https://bsd3.sh/)
+
+Captured in an isolated session with sample Wi-Fi names. See the
+[GDM greeter](website/public/assets/gdm.png) in test mode and setup for the
+optional [Airwave](https://bsd3.sh/handbook/#airwave),
+[WireGuard](https://bsd3.sh/handbook/#wireguard) and
+[GMarkdown](https://bsd3.sh/handbook/#gmarkdown) ports.
+The [OmniBook package](packaging/freebsd/omnibook-hotkeys) is hardware
+specific and excluded from every desktop metapackage.
+
 The earlier GNOME 49 and SDDM release is available as
 [v0.2.0-alpha3](https://github.com/denislemire/bsd-cubed/releases/tag/v0.2.0-alpha3).
 
@@ -28,30 +41,49 @@ A slightly more itemized list is in [docs/STATUS.md](docs/STATUS.md). How the
 pieces fit is in [docs/architecture.md](docs/architecture.md). Dated files
 under `docs/` are lab notes from along the way.
 
+## Inspect a running desktop
+
+With `bsd-cubed-0.2.0.a3_10` or newer, run these as your ordinary user.
+The first two commands are useful when reporting a problem.
+
+```sh
+bsd3ctl status
+bsd3ctl doctor
+bsd3ctl sessions
+bsd3ctl seats
+```
+
+`status` reports the login1 owner, PID and counts. `doctor` checks the
+system bus, ConsoleKit and login1, then tests both lists. A desktop with
+no sessions can pass. These checks do not exercise login, locking or
+device handoff. The tab-separated lists include user and session details.
+Review them before sharing. See [bsd3ctl(1)](man/bsd3ctl.1) for output,
+environment and exit status.
+
 ## Build
 
 On FreeBSD, install deps as root, then build as yourself:
 
 ```sh
-pkg install pkgconf glib dbus consolekit2
+/usr/local/sbin/pkg install pkgconf glib dbus consolekit2 dinit python312
 make
-make test
+make check PYTHON=python3.12
 ./bsddd --probe
 make DESTDIR=/tmp/bsd3-stage PREFIX=/usr/local install
 ```
 
-`make test` uses a private D-Bus and a fake ConsoleKit. It never talks to the
+`make check` includes Dinit session checks and uses a private D-Bus and a fake ConsoleKit. It never talks to the
 system bus. `--probe` only reads whatever ConsoleKit is already doing; no
-sessions is a valid answer. The install honors `DESTDIR`/`PREFIX` and ships a
-disabled rc.d service. Enabling it is your call.
+sessions is a valid answer. The install honors `DESTDIR`/`PREFIX` and stages
+the native binaries. The port supplies the disabled rc.d service and bus policy.
 
 The public header is `<bsd3/sd-login.h>`, not `<systemd/sd-login.h>`. There is
 no fake `libsystemd.pc`. Do not link two libraries that both export `sd_*`.
 
 GNOME 49 dropped its built-in service manager, so session startup here is an
 original launcher plus a private Dinit user graph. Overlays for Mutter, Shell,
-Session and friends live under `packaging/freebsd/`. Versions sometimes look
-weird on purpose: GNOME 49's manifest still pins `gnome-desktop` 44.5.
+Session and friends live under `packaging/freebsd/`. GNOME 51 retains the
+shared launcher and adapter under their original GNOME 49 paths.
 
 ## What the daemon actually does
 
@@ -60,10 +92,12 @@ Selected `sd-login` calls over typed ConsoleKit D-Bus, plus a partial
 device handoff, pause/resume, Seat.SwitchTo for the active controller. Power
 and inhibit calls are allowed only for a non-root peer in `bsddd_power_group`
 (default `operator`) with an active local ConsoleKit session, after PolicyKit
-authorizes that peer's bus name. It will not steal an existing bus name. KVM
-input revoke and VT switching work here; the pretty pixels were on my laptop.
-Laptop suspend is still unverified.
+authorizes that peer's bus name. It will not steal an existing bus name. Private
+bus checks cover descriptor transfer and controller cleanup. Kernel revocation
+and locked suspend require separate integration checks.
 
 ## Contributing
 
 Patches welcome. Please keep machine-identifying logs and credentials private.
+
+The [website and package repository](website/README.md) are maintained here.

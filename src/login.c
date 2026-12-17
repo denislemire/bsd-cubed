@@ -8,12 +8,16 @@
 #include <string.h>
 #include <unistd.h>
 #include <gio/gio.h>
+#include "discovery.h"
 #include "bsd3/sd-login.h"
+#include "seat-name.h"
 
 #define CK "org.freedesktop.ConsoleKit"
 #define MANAGER "/org/freedesktop/ConsoleKit/Manager"
 #define SESSION_PREFIX "/org/freedesktop/ConsoleKit/Session"
 #define SESSION_IFACE CK ".Session"
+
+_Thread_local gint64 bsd3_discovery_deadline;
 
 static int
 error_code(GError *error)
@@ -23,16 +27,21 @@ error_code(GError *error)
 	if (g_error_matches(error, G_IO_ERROR, G_IO_ERROR_TIMED_OUT) ||
 	    g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_NO_REPLY))
 		code = ETIMEDOUT;
-	else if (g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_ACCESS_DENIED))
+	else if (g_error_matches(
+	             error, G_DBUS_ERROR, G_DBUS_ERROR_ACCESS_DENIED))
 		code = EACCES;
-	else if (g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN) ||
-	    g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_NAME_HAS_NO_OWNER))
+	else if (g_error_matches(
+	             error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN) ||
+	    g_error_matches(
+	        error, G_DBUS_ERROR, G_DBUS_ERROR_NAME_HAS_NO_OWNER))
 		code = ENOTCONN;
-	else if (g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_OBJECT))
+	else if (g_error_matches(
+	             error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_OBJECT))
 		code = ENXIO;
-	else if (remote != NULL && (g_str_has_suffix(remote, ".NoSessions") ||
-	    g_str_has_suffix(remote, ".NoSessionForPid") ||
-	    g_str_has_suffix(remote, ".NoSessionForCookie")))
+	else if (remote != NULL &&
+	    (g_str_has_suffix(remote, ".NoSessions") ||
+	        g_str_has_suffix(remote, ".NoSessionForPid") ||
+	        g_str_has_suffix(remote, ".NoSessionForCookie")))
 		code = ENODATA;
 	g_free(remote);
 	g_error_free(error);
@@ -40,8 +49,8 @@ error_code(GError *error)
 }
 
 static int
-call(const char *path, const char *iface, const char *method,
-    GVariant *args, const char *type, GVariant **result)
+call(const char *path, const char *iface, const char *method, GVariant *args,
+    const char *type, GVariant **result)
 {
 	GError *error = NULL;
 	GDBusConnection *bus = g_bus_get_sync(G_BUS_TYPE_SYSTEM, NULL, &error);
@@ -51,9 +60,16 @@ call(const char *path, const char *iface, const char *method,
 			g_variant_unref(g_variant_ref_sink(args));
 		return (error_code(error));
 	}
+	int timeout = bsd3_discovery_timeout();
+	if (timeout == 0) {
+		if (args != NULL)
+			g_variant_unref(g_variant_ref_sink(args));
+		g_object_unref(bus);
+		return (-ETIMEDOUT);
+	}
 	*result = g_dbus_connection_call_sync(bus, CK, path, iface, method,
 	    args, G_VARIANT_TYPE(type), G_DBUS_CALL_FLAGS_NO_AUTO_START,
-	    3000, NULL, &error);
+	    timeout, NULL, &error);
 	g_object_unref(bus);
 	return (*result == NULL ? error_code(error) : 0);
 }
@@ -129,8 +145,8 @@ sd_pid_get_session(pid_t pid, char **ret)
 }
 
 static int
-session_value(const char *session, const char *method, const char *type,
-    GVariant **reply)
+session_value(
+    const char *session, const char *method, const char *type, GVariant **reply)
 {
 	char *path;
 	int rc = session_path(session, &path);
@@ -158,12 +174,23 @@ session_string(const char *session, const char *method, char **ret)
 	return (rc);
 }
 
-int sd_session_get_type(const char *s, char **r)
-{ return (session_string(s, "GetSessionType", r)); }
-int sd_session_get_class(const char *s, char **r)
-{ return (session_string(s, "GetSessionClass", r)); }
-int sd_session_get_state(const char *s, char **r)
-{ return (session_string(s, "GetSessionState", r)); }
+int
+sd_session_get_type(const char *s, char **r)
+{
+	return (session_string(s, "GetSessionType", r));
+}
+
+int
+sd_session_get_class(const char *s, char **r)
+{
+	return (session_string(s, "GetSessionClass", r));
+}
+
+int
+sd_session_get_state(const char *s, char **r)
+{
+	return (session_string(s, "GetSessionState", r));
+}
 
 int
 sd_session_get_uid(const char *session, uid_t *ret)
@@ -268,7 +295,6 @@ sd_session_get_seat(const char *session, char **ret)
 {
 	GVariant *reply, *name_reply;
 	const char *path, *name, *component;
-	const unsigned char *p;
 	int rc;
 	if (ret == NULL)
 		return (-EINVAL);
@@ -298,15 +324,9 @@ sd_session_get_seat(const char *session, char **ret)
 	g_variant_get(name_reply, "(&s)", &name);
 	if (name[0] == '\0')
 		rc = -ENODATA;
-	else if (strlen(name) > 255)
-		rc = -EPROTO;
-	else {
-		for (p = (const unsigned char *)name; *p != '\0'; p++) {
-			if (!g_ascii_isalnum(*p) && *p != '_' && *p != '-')
-				break;
-		}
-		rc = *p == '\0' ? copy_string(name, ret) : -EPROTO;
-	}
+	else
+		rc = bsd3_valid_seat_name(name) ? copy_string(name, ret) :
+		                                  -EPROTO;
 	g_variant_unref(name_reply);
 	return (rc);
 }
@@ -328,12 +348,14 @@ seat_query(const char *seat, char **active)
 		return (error_code(error));
 	owner_reply = g_dbus_connection_call_sync(bus, "org.freedesktop.DBus",
 	    "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetNameOwner",
-	    g_variant_new("(s)", CK), G_VARIANT_TYPE("(s)"), 0, 3000, NULL, &error);
+	    g_variant_new("(s)", CK), G_VARIANT_TYPE("(s)"), 0, 3000, NULL,
+	    &error);
 	if (owner_reply == NULL)
 		return (error_code(error));
 	g_variant_get(owner_reply, "(&s)", &owner);
-	inventory = g_dbus_connection_call_sync(bus, owner, MANAGER, CK ".Manager",
-	    "ListSeats", NULL, G_VARIANT_TYPE("(a(so))"), 0, 3000, NULL, &error);
+	inventory = g_dbus_connection_call_sync(bus, owner, MANAGER,
+	    CK ".Manager", "ListSeats", NULL, G_VARIANT_TYPE("(a(so))"), 0,
+	    3000, NULL, &error);
 	if (inventory == NULL)
 		return (error_code(error));
 	g_variant_get(inventory, "(a(so))", &iter);
@@ -350,28 +372,39 @@ seat_query(const char *seat, char **active)
 	if (match == NULL)
 		return (-ENXIO);
 	if (active != NULL) {
-		reply = g_dbus_connection_call_sync(bus, owner, match, CK ".Seat",
-		    "GetActiveSession", NULL, G_VARIANT_TYPE("(o)"), 0, 3000, NULL, &error);
+		reply = g_dbus_connection_call_sync(bus, owner, match,
+		    CK ".Seat", "GetActiveSession", NULL, G_VARIANT_TYPE("(o)"),
+		    0, 3000, NULL, &error);
 		if (reply == NULL)
 			return (error_code(error));
 		g_variant_get(reply, "(&o)", &path);
-		return (strcmp(path, "/") == 0 ? -ENODATA : id_from_path(path, active));
+		return (strcmp(path, "/") == 0 ? -ENODATA :
+		                                 id_from_path(path, active));
 	}
-	reply = g_dbus_connection_call_sync(bus, owner, match, "org.freedesktop.DBus.Properties",
-	    "Get", g_variant_new("(ss)", CK ".Seat", "CanGraphical"),
+	reply = g_dbus_connection_call_sync(bus, owner, match,
+	    "org.freedesktop.DBus.Properties", "Get",
+	    g_variant_new("(ss)", CK ".Seat", "CanGraphical"),
 	    G_VARIANT_TYPE("(v)"), 0, 3000, NULL, &error);
 	if (reply == NULL)
 		return (error_code(error));
 	g_autoptr(GVariant) value = NULL;
 	g_variant_get(reply, "(v)", &value);
 	return (g_variant_is_of_type(value, G_VARIANT_TYPE_BOOLEAN) ?
-	    (int)g_variant_get_boolean(value) : -EPROTO);
+	        (int)g_variant_get_boolean(value) :
+	        -EPROTO);
 }
 
-int bsd3_seat_can_graphical(const char *seat)
-{ return (seat_query(seat, NULL)); }
-int bsd3_seat_get_active_session(const char *seat, char **active)
-{ return (active == NULL ? -EINVAL : seat_query(seat, active)); }
+int
+bsd3_seat_can_graphical(const char *seat)
+{
+	return (seat_query(seat, NULL));
+}
+
+int
+bsd3_seat_get_active_session(const char *seat, char **active)
+{
+	return (active == NULL ? -EINVAL : seat_query(seat, active));
+}
 
 static void
 free_vector(char **items)
@@ -393,9 +426,10 @@ sessions(uid_t uid, int filter_uid, int active_only, char ***ret)
 	char **items;
 	size_t capacity, n = 0;
 	int rc;
-	rc = call(MANAGER, CK ".Manager", filter_uid ?
-	    "GetSessionsForUnixUser" : "GetSessions", filter_uid ?
-	    g_variant_new("(u)", (guint32)uid) : NULL, "(ao)", &reply);
+	rc = call(MANAGER, CK ".Manager",
+	    filter_uid ? "GetSessionsForUnixUser" : "GetSessions",
+	    filter_uid ? g_variant_new("(u)", (guint32)uid) : NULL, "(ao)",
+	    &reply);
 	if (rc == -ENODATA) {
 		if (ret != NULL) {
 			items = calloc(1, sizeof(*items));
@@ -429,7 +463,8 @@ sessions(uid_t uid, int filter_uid, int active_only, char ***ret)
 			rc = sd_session_get_state(id, &state);
 			if (rc >= 0)
 				rc = strcmp(state, "active") == 0 ||
-				    (active_only == 0 && strcmp(state, "online") == 0);
+				    (active_only == 0 &&
+				        strcmp(state, "online") == 0);
 			free(state);
 			if (rc <= 0) {
 				free(id);
@@ -452,9 +487,14 @@ out:
 	return (rc);
 }
 
-int sd_get_sessions(char ***ret)
-{ return (sessions(0, 0, 0, ret)); }
-int sd_uid_get_sessions(uid_t uid, int active, char ***ret)
+int
+sd_get_sessions(char ***ret)
+{
+	return (sessions(0, 0, 0, ret));
+}
+
+int
+sd_uid_get_sessions(uid_t uid, int active, char ***ret)
 {
 	if (uid == (uid_t)-1)
 		return (-EINVAL);
@@ -488,7 +528,8 @@ sd_uid_get_display(uid_t uid, char **ret)
 		if (rc < 0)
 			goto candidate_done;
 		if (strcmp(class_name, "user") != 0 ||
-		    (strcmp(state, "active") != 0 && strcmp(state, "online") != 0))
+		    (strcmp(state, "active") != 0 &&
+		        strcmp(state, "online") != 0))
 			goto candidate_done;
 		rc = session_string(list[i], "GetCreationTime", &created);
 		if (rc < 0)
@@ -508,7 +549,7 @@ sd_uid_get_display(uid_t uid, char **ret)
 			best = score;
 			chosen = list[i];
 		}
-candidate_done:
+	candidate_done:
 		if (time != NULL)
 			g_date_time_unref(time);
 		free(created);

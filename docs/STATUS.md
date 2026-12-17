@@ -1,9 +1,69 @@
 # What I have running
 
-Updated 24 November 2026. Dated notes in this directory are older lab
+Updated 13 December 2026. Dated notes in this directory are older lab
 scribbles. This page and the root README are the current story.
 
 ## GNOME 51 with GDM
+
+FreeBSD 16.0-CURRENT amd64 is running GDM 51.0_4, GNOME Shell 51.1_5,
+Mutter 51.1_1 and GNOME Session 51.0_1 with the _8 daemon,
+ConsoleKit 2.0.0_6 and Dinit 0.19.4. The maintainer reports reliable
+GDM login. Console switching and screen locking mostly work.
+Airwave 0.1.0.a4_1 is installed. The [catalog](PACKAGES.md) separates
+the signed preview, collection builds and optional ports.
+
+### Nautilus wallpaper, 13 December
+
+The signed [portal add-on](https://bsd3.sh/changelog/#wallpaper)
+`xdg-desktop-portal-1.22.1_3` replaced `1.22.1_2` on FreeBSD 16 amd64.
+The maintainer confirmed that **Set as Background** in Files changes
+the wallpaper in the live GNOME 51 session. Separate tests verified
+PNG and AVIF previews under headless Mutter. FreeBSD 15 remains untested.
+
+### GMarkdown, 13 December
+
+The signed local FreeBSD 16 amd64 package `gmarkdown-0.1.0_2` replaced
+`0.1.0_1`. Its source is [GMarkdown 99ed3b4](https://github.com/denislemire/gmarkdown/commit/99ed3b43a2acefbd913f92ef95a4d9b41f597aa7).
+The installed file checks passed. In a private Xvfb session the installed
+app matched the [dark welcome page](../website/public/assets/gmarkdown.png).
+The source build also rendered the light theme and a README. The isolated
+test used GTK's simple input method after IBus recursed during startup.
+Existing desktop windows were left open. Public packages remain pending.
+
+### Local bridge upgrade, 13 December
+
+The installed package is now **bsd-cubed 0.2.0.a3_10** for FreeBSD 16
+amd64. The running daemon is still **0.2.0.a3_8** as of the post-install
+check. A normal reboot will start the new binary. Avoid restarting the
+service while GNOME holds device leases.
+
+The local release came from signed commit `5ca9886` with USERSESSION
+enabled, using Clang 21.1.8 and FreeBSD ports revision
+`fb0c87a9427309fc7b554507df9a57426379bee5`. The package and checksum manifest were
+SSH-signed and verified before installation. This was a local upgrade,
+separate from the public FreeBSD 15 preview. The previous _8 package
+and the existing ConsoleKit package were built for FreeBSD 15.
+Only bsd-cubed changed. Its lock was restored and the checksum and
+dependency checks passed.
+
+The active boot environment remained `HPBSD-wifi36-txq-20261211`.
+The inactive rollback clone is `bsd3-before-5ca9886`. A copy of the
+previous package is under `/var/backups/bsd3-before-5ca9886/`.
+
+The [four bsd3ctl commands](../README.md#inspect-a-running-desktop) ran
+as an ordinary user before and after installation. The same process owned
+login1 throughout. The client reported one session and one seat. The
+private-bus tests also covered invalid arguments, a missing service, zero
+sessions and malformed session data. An initial assertion named a mock
+session outside the returned list. Correcting it to check a listed ID and
+the exact count allowed the suite to pass.
+
+After reboot, repeat `bsd3ctl status` and `bsd3ctl doctor`, then check
+GDM login, VT switching, lock, unlock and logout. These physical checks
+are still pending for _10. See the [earlier review](review-2026-12-13.md)
+for the daemon changes carried forward from the uninstalled _9 build.
+
+## Earlier FreeBSD 15.2-STABLE checks
 
 FreeBSD 15.2-STABLE booted the GDM environment as its persistent default.
 The physical laptop passed GDM password login, GNOME Wayland startup,
@@ -20,7 +80,7 @@ as the mount point. It also verified the EFI device label.
 
 ## Earlier GNOME 51 package trials
 
-The laptop is running FreeBSD 15.2-STABLE in the GNOME 51 trial boot environment. Files 51.1, Papers 51.1 and Sushi 51.2 are installed. Evolution and Evolution Data Server 3.62.1 are installed alongside GNOME Shell 51.1_1, Calendar 51.0_1 and Folks 0.15.12_1, rebuilt for the new shared libraries. Installed-file checks passed, and Files and Papers reported version 51.1. Interactive file previews, mail and the logout/login cycle still need desktop validation with this batch. Epiphany 51.1 and WebKitGTK 2.54.3 are now installed. With the FreeBSD IPC fix supplied to an isolated browser process, GTK 4.24.1_1 reported 495 DMA-BUF format/modifier combinations and WebKit painted the expected pixels on Intel ADL-N. WebKitGTK 2.54.3_1 is installed. Accelerated painting and WebGL readback passed without the IPC workaround. The GNOME 51 environment is selected for both the current and next boot. [Laptop deployment and verification](https://github.com/denislemire/hpbsd-lab/blob/d0c618f/docs/gnome51-laptop-2026-11-24.md).
+The laptop was running FreeBSD 15.2-STABLE in the GNOME 51 trial boot environment. Files 51.1, Papers 51.1 and Sushi 51.2 are installed. Evolution and Evolution Data Server 3.62.1 are installed alongside GNOME Shell 51.1_1, Calendar 51.0_1 and Folks 0.15.12_1, rebuilt for the new shared libraries. Installed-file checks passed, and Files and Papers reported version 51.1. Interactive file previews, mail and the logout/login cycle still need desktop validation with this batch. Epiphany 51.1 and WebKitGTK 2.54.3 are now installed. With the FreeBSD IPC fix supplied to an isolated browser process, GTK 4.24.1_1 reported 495 DMA-BUF format/modifier combinations and WebKit painted the expected pixels on Intel ADL-N. WebKitGTK 2.54.3_1 is installed. Accelerated painting and WebGL readback passed without the IPC workaround. The GNOME 51 environment is selected for both the current and next boot. [Laptop deployment and verification](https://github.com/denislemire/hpbsd-lab/blob/d0c618f/docs/gnome51-laptop-2026-11-24.md).
 
 The running BE has `bsd3-gnome51-desktop-51.1_2` installed from the
 laptop candidate repository. Its 40 direct dependencies include Loupe,
@@ -52,12 +112,11 @@ ordinary apps and logout work. Package set:
 Overlays under `packaging/freebsd/`. `make test` is a private-bus protocol
 check, not a desktop.
 
-## Still broken or unloved here
+## Remaining checks
 
 - Console does not redraw after some VT switches ([issue 27](https://github.com/denislemire/bsd-cubed/issues/27))
 - Ctrl+Alt+Fn VT shortcuts
 - Sleep/unlock and camera
-- GDM as a Wayland greeter
 - Pretending this is full logind (it is not; no fake `libsystemd.pc`)
 
 Your hardware will invent new problems. That is fine.

@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-2-Clause
+set -eu
+if [ "$(/bin/kenv -q smbios.system.sku)" != 'B8MX7UA#ABL' ]; then
+	echo "Unsupported OmniBook SKU" >&2
+	exit 1
+fi
+for led in /dev/led/omnibook-micmute /dev/led/omnibook-speaker-mute; do
+	if [ ! -c "$led" ] || [ ! -w "$led" ]; then
+		echo "Missing or unwritable LED device: $led" >&2
+		exit 1
+	fi
+done
+exec %%PREFIX%%/libexec/omnibook-audio-leds

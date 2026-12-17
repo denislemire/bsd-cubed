@@ -1,0 +1,3 @@
+Optional HP OmniBook 5 16-ba1xxx support for SKU B8MX7UA#ABL. Includes
+a PulseAudio session listener, kernel patches, keyboard illumination module
+source and GNOME integration sources. Requires a matching patched system.

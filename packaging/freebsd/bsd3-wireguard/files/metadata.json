@@ -1,0 +1,7 @@
+{
+  "uuid": "bsd3-wireguard@denislemire.github.io",
+  "name": "WireGuard for FreeBSD",
+  "description": "Control the system wg0 profile and optionally use Airwave to follow Wi-Fi changes.",
+  "shell-version": ["51"],
+  "version": 1
+}

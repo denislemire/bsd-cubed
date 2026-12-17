@@ -1,0 +1,2 @@
+Airwave displays nearby Wi-Fi networks in GNOME Quick Settings. The GTK
+client and unprivileged service use PolicyKit and FreeBSD wpa_supplicant.

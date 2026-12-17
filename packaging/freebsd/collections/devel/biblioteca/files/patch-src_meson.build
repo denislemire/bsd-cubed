@@ -1,0 +1,8 @@
+--- src/meson.build.orig
++++ src/meson.build
+@@ -1,4 +1,5 @@
+ bin_conf = configuration_data()
++bin_conf.set10('native_docs', get_option('native_docs'))
+ bin_conf.set('GJS', find_program('gjs').full_path())
+ bin_conf.set('version', meson.project_version() + version_suffix)
+ bin_conf.set('app_id', app_id)

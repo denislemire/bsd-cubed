@@ -11,5 +11,6 @@ GDBusConnection *bsd3_open_display_session(uid_t, const char *service,
     char **session, char **runtime, GError **);
 gboolean bsd3_activate_display_session(GDBusConnection *, const char *seat,
     const char *session, GCancellable *, GError **);
-gboolean bsd3_unlock_display_session(GDBusConnection *, const char *session, GError **);
+gboolean bsd3_unlock_display_session(
+    GDBusConnection *, const char *session, GError **);
 #endif

@@ -9,6 +9,7 @@
 #include <string.h>
 #include <gio/gio.h>
 #include <glib-unix.h>
+#include "discovery.h"
 #include "bsd3/sd-login.h"
 #include "control.h"
 #include "power.h"
@@ -23,51 +24,8 @@ static GMainLoop *loop;
 static GDBusNodeInfo *schema;
 static int exit_status;
 static const char xml[] =
-    "<node><interface name='org.freedesktop.login1.Manager'>"
-    "<method name='GetSession'><arg type='s' direction='in'/>"
-    "<arg type='o' direction='out'/></method>"
-    "<method name='GetSessionByPID'><arg type='u' direction='in'/>"
-    "<arg type='o' direction='out'/></method>"
-    "<method name='ListSessions'><arg type='a(susso)' direction='out'/>"
-    "</method>"
-    "<method name='ListSeats'><arg type='a(so)' direction='out'/></method>"
-    "<method name='GetSeat'><arg type='s' direction='in'/><arg type='o' direction='out'/></method>"
-    "<method name='CanSuspend'><arg type='s' direction='out'/></method>"
-    "<method name='CanHibernate'><arg type='s' direction='out'/></method>"
-    "<method name='CanHybridSleep'><arg type='s' direction='out'/></method>"
-    "<method name='CanPowerOff'><arg type='s' direction='out'/></method>"
-    "<method name='CanReboot'><arg type='s' direction='out'/></method>"
-    "<method name='CanSuspendThenHibernate'><arg type='s' direction='out'/></method>"
-    "<method name='Suspend'><arg type='b' direction='in'/></method>"
-    "<method name='Hibernate'><arg type='b' direction='in'/></method>"
-    "<method name='HybridSleep'><arg type='b' direction='in'/></method>"
-    "<method name='PowerOff'><arg type='b' direction='in'/></method>"
-    "<method name='Reboot'><arg type='b' direction='in'/></method>"
-    "<method name='Inhibit'><arg type='s' direction='in'/><arg type='s' direction='in'/>"
-    "<arg type='s' direction='in'/><arg type='s' direction='in'/><arg type='h' direction='out'/></method>"
-    "<signal name='PrepareForShutdown'><arg type='b'/></signal>"
-    "<signal name='PrepareForSleep'><arg type='b'/></signal>"
-    "</interface><interface name='org.freedesktop.login1.Session'>"
-    "<method name='TakeControl'><arg type='b' direction='in'/></method>"
-    "<method name='ReleaseControl'/>"
-    "<method name='TakeDevice'><arg type='u' direction='in'/><arg type='u' direction='in'/>"
-    "<arg type='h' direction='out'/><arg type='b' direction='out'/></method>"
-    "<method name='ReleaseDevice'><arg type='u' direction='in'/><arg type='u' direction='in'/></method>"
-    "<method name='PauseDeviceComplete'><arg type='u' direction='in'/><arg type='u' direction='in'/></method>"
-    "<signal name='PauseDevice'><arg type='u'/><arg type='u'/><arg type='s'/></signal>"
-    "<signal name='ResumeDevice'><arg type='u'/><arg type='u'/><arg type='h'/></signal>"
-    "<property name='Id' type='s' access='read'/>"
-    "<property name='Seat' type='(so)' access='read'/>"
-    "<property name='Active' type='b' access='read'/>"
-    "<property name='Type' type='s' access='read'/>"
-    "<property name='Class' type='s' access='read'/>"
-    "<property name='State' type='s' access='read'/>"
-    "</interface><interface name='org.freedesktop.login1.Seat'>"
-    "<method name='SwitchTo'><arg type='u' direction='in'/></method>"
-    "<property name='Id' type='s' access='read'/>"
-    "<property name='CanTTY' type='b' access='read'/>"
-    "<property name='CanGraphical' type='b' access='read'/>"
-    "</interface></node>";
+#include "login1.inc"
+    ;
 
 static void
 return_error(GDBusMethodInvocation *invocation, int code)
@@ -77,8 +35,8 @@ return_error(GDBusMethodInvocation *invocation, int code)
 		name = LOGIN ".NoSuchSession";
 	else if (code == -EACCES)
 		name = "org.freedesktop.DBus.Error.AccessDenied";
-	g_dbus_method_invocation_return_dbus_error(invocation, name,
-	    g_strerror(-code));
+	g_dbus_method_invocation_return_dbus_error(
+	    invocation, name, g_strerror(-code));
 }
 
 static int
@@ -89,7 +47,7 @@ caller_pid(GDBusConnection *bus, const char *sender, guint32 *pid)
 	    "org.freedesktop.DBus", "/org/freedesktop/DBus",
 	    "org.freedesktop.DBus", "GetConnectionUnixProcessID",
 	    g_variant_new("(s)", sender), G_VARIANT_TYPE("(u)"),
-	    G_DBUS_CALL_FLAGS_NONE, 3000, NULL, &error);
+	    G_DBUS_CALL_FLAGS_NONE, bsd3_discovery_timeout(), NULL, &error);
 	if (reply == NULL) {
 		g_clear_error(&error);
 		return (-EIO);
@@ -100,44 +58,59 @@ caller_pid(GDBusConnection *bus, const char *sender, guint32 *pid)
 }
 
 static void
-manager_call(GDBusConnection *bus, const char *sender, const char *path,
-    const char *iface, const char *method, GVariant *parameters,
-    GDBusMethodInvocation *invocation, gpointer data)
+discover(GDBusMethodInvocation *invocation)
 {
+	GDBusConnection *bus =
+	    g_dbus_method_invocation_get_connection(invocation);
+	const char *sender = g_dbus_method_invocation_get_sender(invocation);
+	const char *method =
+	    g_dbus_method_invocation_get_method_name(invocation);
+	GVariant *parameters =
+	    g_dbus_method_invocation_get_parameters(invocation);
 	char *id = NULL, *object;
 	int rc;
-	(void)path;
-	(void)iface;
-	(void)data;
-	if (bsd3_power_call(invocation))
-		return;
-	if (strcmp(method, "ListSeats") == 0 || strcmp(method, "GetSeat") == 0) {
+
+	if (strcmp(method, "ListSeats") == 0 ||
+	    strcmp(method, "GetSeat") == 0) {
 		GError *error = NULL;
 		GPtrArray *seats = bsd3_seats_list(bus, &error);
 		if (seats == NULL) {
-			g_dbus_method_invocation_return_gerror(invocation, error);
-			g_error_free(error); return;
+			g_dbus_method_invocation_return_gerror(
+			    invocation, error);
+			g_error_free(error);
+			return;
 		}
 		GVariantBuilder builder;
 		g_variant_builder_init(&builder, G_VARIANT_TYPE("a(so)"));
 		const char *requested = NULL;
-		if (strcmp(method, "GetSeat") == 0) g_variant_get(parameters, "(&s)", &requested);
+		if (strcmp(method, "GetSeat") == 0)
+			g_variant_get(parameters, "(&s)", &requested);
 		for (guint i = 0; i < seats->len; i++) {
 			struct bsd3_seat *seat = g_ptr_array_index(seats, i);
-			char *object_path = g_strconcat(SEAT "/", seat->component, NULL);
-			if (requested == NULL) g_variant_builder_add(&builder, "(so)", seat->name, object_path);
+			char *object_path =
+			    g_strconcat(SEAT "/", seat->component, NULL);
+			if (requested == NULL)
+				g_variant_builder_add(
+				    &builder, "(so)", seat->name, object_path);
 			else if (strcmp(requested, seat->name) == 0) {
-				g_dbus_method_invocation_return_value(invocation, g_variant_new("(o)", object_path));
-				g_free(object_path); g_ptr_array_unref(seats); g_variant_builder_clear(&builder); return;
+				g_dbus_method_invocation_return_value(
+				    invocation,
+				    g_variant_new("(o)", object_path));
+				g_free(object_path);
+				g_ptr_array_unref(seats);
+				g_variant_builder_clear(&builder);
+				return;
 			}
 			g_free(object_path);
 		}
 		g_ptr_array_unref(seats);
 		if (requested == NULL)
-			g_dbus_method_invocation_return_value(invocation, g_variant_new("(a(so))", &builder));
+			g_dbus_method_invocation_return_value(
+			    invocation, g_variant_new("(a(so))", &builder));
 		else {
 			g_variant_builder_clear(&builder);
-			g_dbus_method_invocation_return_dbus_error(invocation, LOGIN ".NoSuchSeat", "Unknown seat");
+			g_dbus_method_invocation_return_dbus_error(
+			    invocation, LOGIN ".NoSuchSeat", "Unknown seat");
 		}
 		return;
 	}
@@ -168,14 +141,22 @@ manager_call(GDBusConnection *bus, const char *sender, const char *path,
 		for (i = 0; i < n; i++) {
 			uid_t uid;
 			char *seat = NULL;
-			struct passwd *pw;
+			struct passwd entry, *pw = NULL;
+			char buffer[16384];
 			rc = sd_session_get_uid(sessions[i], &uid);
 			if (rc < 0)
 				break;
 			rc = sd_session_get_seat(sessions[i], &seat);
 			if (rc < 0 && rc != -ENODATA)
 				break;
-			pw = getpwuid(uid);
+			if (getpwuid_r(
+			        uid, &entry, buffer, sizeof(buffer), &pw) != 0)
+				pw = NULL;
+			if (bsd3_discovery_timeout() == 0) {
+				free(seat);
+				rc = -ETIMEDOUT;
+				break;
+			}
 			object = g_strconcat(SESSION "/", sessions[i], NULL);
 			g_variant_builder_add(&builder, "(susso)", sessions[i],
 			    (guint32)uid, pw == NULL ? "" : pw->pw_name,
@@ -189,12 +170,13 @@ manager_call(GDBusConnection *bus, const char *sender, const char *path,
 			return_error(invocation, rc);
 			return;
 		}
-		g_dbus_method_invocation_return_value(invocation,
-		    g_variant_new("(a(susso))", &builder));
+		g_dbus_method_invocation_return_value(
+		    invocation, g_variant_new("(a(susso))", &builder));
 		return;
 	} else {
 		g_dbus_method_invocation_return_dbus_error(invocation,
-		    "org.freedesktop.DBus.Error.UnknownMethod", "Not implemented");
+		    "org.freedesktop.DBus.Error.UnknownMethod",
+		    "Not implemented");
 		return;
 	}
 	if (rc < 0) {
@@ -202,10 +184,58 @@ manager_call(GDBusConnection *bus, const char *sender, const char *path,
 		return;
 	}
 	object = g_strconcat(SESSION "/", id, NULL);
-	g_dbus_method_invocation_return_value(invocation,
-	    g_variant_new("(o)", object));
+	g_dbus_method_invocation_return_value(
+	    invocation, g_variant_new("(o)", object));
 	g_free(object);
 	free(id);
+}
+
+static gint discovery_count;
+
+static void
+discovery_worker(
+    GTask *task, gpointer source, gpointer data, GCancellable *cancel)
+{
+	GDBusMethodInvocation *invocation = data;
+
+	(void)source;
+	(void)cancel;
+	/* The method reply consumes the invocation, including on error. */
+	bsd3_discovery_deadline = g_get_monotonic_time() + 3 * G_USEC_PER_SEC;
+	discover(invocation);
+	bsd3_discovery_deadline = 0;
+	g_atomic_int_add(&discovery_count, -1);
+	g_task_return_boolean(task, TRUE);
+}
+
+static void
+manager_call(GDBusConnection *bus, const char *sender, const char *path,
+    const char *iface, const char *method, GVariant *parameters,
+    GDBusMethodInvocation *invocation, gpointer data)
+{
+	GTask *task;
+
+	(void)bus;
+	(void)sender;
+	(void)path;
+	(void)iface;
+	(void)method;
+	(void)parameters;
+	(void)data;
+	if (bsd3_power_call(invocation))
+		return;
+	/* Keep the main loop available for revocation and client death. */
+	if (g_atomic_int_get(&discovery_count) >= 4) {
+		g_dbus_method_invocation_return_dbus_error(invocation,
+		    "org.freedesktop.DBus.Error.LimitsExceeded",
+		    "Too many discovery requests");
+		return;
+	}
+	g_atomic_int_inc(&discovery_count);
+	task = g_task_new(NULL, NULL, NULL, NULL);
+	g_task_set_task_data(task, invocation, NULL);
+	g_task_run_in_thread(task, discovery_worker);
+	g_object_unref(task);
 }
 
 static GVariant *
@@ -222,8 +252,8 @@ property(GDBusConnection *bus, const char *sender, const char *path,
 	(void)iface;
 	(void)data;
 	if (id == NULL || sd_session_get_uid(++id, &uid) < 0) {
-		g_set_error_literal(error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_OBJECT,
-		    "No such ConsoleKit session");
+		g_set_error_literal(error, G_DBUS_ERROR,
+		    G_DBUS_ERROR_UNKNOWN_OBJECT, "No such ConsoleKit session");
 		return (NULL);
 	}
 	if (strcmp(name, "Id") == 0)
@@ -249,7 +279,8 @@ property(GDBusConnection *bus, const char *sender, const char *path,
 		if (result != NULL)
 			return (result);
 	}
-	g_set_error(error, G_DBUS_ERROR, G_DBUS_ERROR_FAILED, "%s", g_strerror(-rc));
+	g_set_error(
+	    error, G_DBUS_ERROR, G_DBUS_ERROR_FAILED, "%s", g_strerror(-rc));
 	return (NULL);
 }
 
@@ -259,7 +290,10 @@ session_call(GDBusConnection *bus, const char *sender, const char *path,
     GDBusMethodInvocation *invocation, gpointer data)
 {
 	const char *id = strrchr(path, '/');
-	(void)bus; (void)sender; (void)iface; (void)data;
+	(void)bus;
+	(void)sender;
+	(void)iface;
+	(void)data;
 	if (id == NULL) {
 		return_error(invocation, -EINVAL);
 		return;
@@ -272,7 +306,11 @@ seat_call(GDBusConnection *bus, const char *sender, const char *path,
     const char *iface, const char *method, GVariant *args,
     GDBusMethodInvocation *invocation, gpointer data)
 {
-	(void)bus; (void)sender; (void)iface; (void)method; (void)data;
+	(void)bus;
+	(void)sender;
+	(void)iface;
+	(void)method;
+	(void)data;
 	bsd3_seat_call(strrchr(path, '/') + 1, args, invocation);
 }
 
@@ -280,35 +318,45 @@ static GVariant *
 seat_property(GDBusConnection *bus, const char *sender, const char *path,
     const char *iface, const char *name, GError **error, gpointer data)
 {
-	(void)sender; (void)iface; (void)data;
+	(void)sender;
+	(void)iface;
+	(void)data;
 	return (bsd3_seat_property(bus, strrchr(path, '/') + 1, name, error));
 }
-static const GDBusInterfaceVTable seat_vtable = {
-	.method_call = seat_call, .get_property = seat_property
-};
 
-static const GDBusInterfaceVTable manager_vtable = {
-	.method_call = manager_call
-};
+static const GDBusInterfaceVTable seat_vtable = { .method_call = seat_call,
+	.get_property = seat_property };
+
+static const GDBusInterfaceVTable manager_vtable = { .method_call =
+	                                                 manager_call };
 static const GDBusInterfaceVTable session_vtable = {
 	.method_call = session_call, .get_property = property
 };
 
 static gchar **
-enumerate(GDBusConnection *bus, const gchar *sender, const gchar *path, gpointer data)
+enumerate(
+    GDBusConnection *bus, const gchar *sender, const gchar *path, gpointer data)
 {
-	(void)sender; (void)path;
+	(void)sender;
+	(void)path;
 	if (data != NULL) {
 		GError *error = NULL;
 		GPtrArray *seats = bsd3_seats_list(bus, &error);
-		if (seats == NULL) { g_clear_error(&error); return (g_new0(gchar *, 1)); }
+		if (seats == NULL) {
+			g_clear_error(&error);
+			return (g_new0(gchar *, 1));
+		}
 		char **names = g_new0(char *, seats->len + 1);
 		for (guint i = 0; i < seats->len; i++)
-			names[i] = g_strdup(((struct bsd3_seat *)g_ptr_array_index(seats, i))->component);
-		g_ptr_array_unref(seats); return (names);
+			names[i] = g_strdup(
+			    ((struct bsd3_seat *)g_ptr_array_index(seats, i))
+			        ->component);
+		g_ptr_array_unref(seats);
+		return (names);
 	}
 	char **sessions = NULL;
-	if (sd_get_sessions(&sessions) < 0) return (g_new0(gchar *, 1));
+	if (sd_get_sessions(&sessions) < 0)
+		return (g_new0(gchar *, 1));
 	return (sessions);
 }
 
@@ -317,12 +365,15 @@ introspect(GDBusConnection *bus, const gchar *sender, const gchar *path,
     const gchar *node, gpointer data)
 {
 	GDBusInterfaceInfo **info;
-	(void)bus; (void)sender; (void)path; (void)data;
+	(void)bus;
+	(void)sender;
+	(void)path;
+	(void)data;
 	if (node == NULL)
 		return (NULL);
 	info = g_new0(GDBusInterfaceInfo *, 2);
-	info[0] = g_dbus_interface_info_ref(
-	    schema->interfaces[data != NULL ? 2 : 1]);
+	info[0] =
+	    g_dbus_interface_info_ref(schema->interfaces[data != NULL ? 2 : 1]);
 	return (info);
 }
 
@@ -330,12 +381,17 @@ static const GDBusInterfaceVTable *
 dispatch(GDBusConnection *bus, const gchar *sender, const gchar *path,
     const gchar *iface, const gchar *node, gpointer *out_data, gpointer data)
 {
-	(void)bus; (void)sender; (void)path; (void)node; (void)data;
+	(void)bus;
+	(void)sender;
+	(void)path;
+	(void)node;
+	(void)data;
 	*out_data = NULL;
 	if (data != NULL && strcmp(iface, LOGIN ".Seat") == 0)
 		return (&seat_vtable);
 	return (data == NULL && strcmp(iface, LOGIN ".Session") == 0 ?
-	    &session_vtable : NULL);
+	        &session_vtable :
+	        NULL);
 }
 
 static const GDBusSubtreeVTable subtree = {
@@ -346,17 +402,18 @@ static void
 bus_ready(GDBusConnection *bus, const char *name, gpointer data)
 {
 	GError *error = NULL;
-	(void)name; (void)data;
+	(void)name;
+	(void)data;
 	bsd3_controls_start(bus);
 	bsd3_power_start(bus);
 	if (g_dbus_connection_register_object(bus, ROOT, schema->interfaces[0],
-	    &manager_vtable, NULL, NULL, &error) == 0 ||
+	        &manager_vtable, NULL, NULL, &error) == 0 ||
 	    g_dbus_connection_register_subtree(bus, SESSION, &subtree,
-	    G_DBUS_SUBTREE_FLAGS_DISPATCH_TO_UNENUMERATED_NODES,
-	    NULL, NULL, &error) == 0 ||
+	        G_DBUS_SUBTREE_FLAGS_DISPATCH_TO_UNENUMERATED_NODES, NULL, NULL,
+	        &error) == 0 ||
 	    g_dbus_connection_register_subtree(bus, SEAT, &subtree,
-	    G_DBUS_SUBTREE_FLAGS_DISPATCH_TO_UNENUMERATED_NODES,
-	    GINT_TO_POINTER(1), NULL, &error) == 0) {
+	        G_DBUS_SUBTREE_FLAGS_DISPATCH_TO_UNENUMERATED_NODES,
+	        GINT_TO_POINTER(1), NULL, &error) == 0) {
 		g_printerr("bsddd: %s\n", error->message);
 		g_clear_error(&error);
 		exit_status = 1;
@@ -367,16 +424,21 @@ bus_ready(GDBusConnection *bus, const char *name, gpointer data)
 static void
 name_ready(GDBusConnection *bus, const char *name, gpointer data)
 {
-	(void)bus; (void)name; (void)data;
-	g_print("READY: BSD3 session-controller prototype\n");
+	(void)bus;
+	(void)name;
+	(void)data;
+	g_print("READY: BSD3 login1 bridge\n");
 	fflush(stdout);
 }
 
 static void
 name_lost(GDBusConnection *bus, const char *name, gpointer data)
 {
-	(void)bus; (void)name; (void)data;
-	g_printerr("bsddd: cannot own login1; check bus policy or existing owner\n");
+	(void)bus;
+	(void)name;
+	(void)data;
+	g_printerr(
+	    "bsddd: cannot own login1; check bus policy or existing owner\n");
 	exit_status = 1;
 	g_main_loop_quit(loop);
 }
@@ -415,10 +477,12 @@ probe(void)
 		g_print("%s type=%s state=%s\n", sessions[i],
 		    trc < 0 ? g_strerror(-trc) : type,
 		    src < 0 ? g_strerror(-src) : state);
-		free(type); free(state);
+		free(type);
+		free(state);
 	}
 	g_strfreev(sessions);
-	g_print("Session discovery; device handoff and GNOME startup remain open.\n");
+	g_print(
+	    "Discovery only. Device access and desktop readiness were not tested.\n");
 	return (0);
 }
 
@@ -448,8 +512,8 @@ check_owner(const char *text)
 	reply = g_dbus_connection_call_sync(bus, "org.freedesktop.DBus",
 	    "/org/freedesktop/DBus", "org.freedesktop.DBus",
 	    "GetConnectionUnixProcessID", g_variant_new("(s)", LOGIN),
-	    G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 1000,
-	    NULL, &error);
+	    G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 1000, NULL,
+	    &error);
 	g_object_unref(bus);
 	if (reply == NULL)
 		goto failed;
@@ -469,7 +533,8 @@ failed:
 static void
 usage(void)
 {
-	g_printerr("usage: bsddd --probe | --foreground "
+	g_printerr(
+	    "usage: bsddd --probe | --foreground "
 	    "[--power-group NAME | --power-group-file PATH] | --check-owner PID\n");
 }
 
@@ -512,8 +577,8 @@ main(int argc, char **argv)
 	g_unix_signal_add(SIGINT, stop, NULL);
 	g_unix_signal_add(SIGTERM, stop, NULL);
 	owner = g_bus_own_name(G_BUS_TYPE_SYSTEM, LOGIN,
-	    G_BUS_NAME_OWNER_FLAGS_DO_NOT_QUEUE, bus_ready, name_ready, name_lost,
-	    NULL, NULL);
+	    G_BUS_NAME_OWNER_FLAGS_DO_NOT_QUEUE, bus_ready, name_ready,
+	    name_lost, NULL, NULL);
 	g_main_loop_run(loop);
 	bsd3_controls_stop();
 	g_bus_unown_name(owner);

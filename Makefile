@@ -5,7 +5,7 @@ LOCALBASE ?= /usr/local
 CC ?= cc
 AR ?= ar
 PKG_CONFIG ?= pkg-config
-PYTHON ?= python3
+PYTHON ?= $$(command -v python3 || command -v python3.12)
 CFLAGS ?= -O2
 BSD3_CFLAGS = -std=c11 -Wall -Wextra -Werror
 BSD3_CPPFLAGS = -Iinclude `$(PKG_CONFIG) --cflags gio-unix-2.0`
@@ -14,7 +14,7 @@ INSTALL ?= install
 DINIT ?= $(LOCALBASE)/sbin/dinit
 DINITCTL ?= $(LOCALBASE)/sbin/dinitctl
 
-all: bsddd bsd3-vt-guard bsd3-session bsd3-sddm-session libbsd3-login.a bsd3-login.pc
+all: bsddd bsd3ctl bsd3-vt-guard bsd3-session bsd3-sddm-session libbsd3-login.a bsd3-login.pc
 
 # Explicit target; the 0.2 FreeBSD port enables this SDK by default.
 user-session: bsd3-user-session libbsd3-user-session.a bsd3-user-session.pc bsd3-bus-ready bsd3-session-initialized
@@ -31,7 +31,7 @@ test-bus-ready-client: tests/bus-ready-client.c
 test-bus-ready: user-session test-bus-ready-client
 	dbus-run-session --config-file=tests/dbus.conf -- $(PYTHON) tests/test-bus-ready.py
 
-bsd3-user-session: src/user-session.c
+bsd3-user-session: src/user-session.c src/supervisor.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) -DBSD3_DINIT='"$(DINIT)"' -DBSD3_DINITCTL='"$(DINITCTL)"' $(LDFLAGS) -o $@ src/user-session.c
 
 user-session-api.o: src/user-session-api.c include/bsd3/user-session.h
@@ -65,7 +65,7 @@ install-user-session: user-session
 	chmod 755 $(DESTDIR)$(PREFIX)/libexec/bsd3-gnome49-session
 	for source in packaging/gnome49/services/*.in; do name=$${source##*/}; name=$${name%.in}; sed 's|@PREFIX@|$(PREFIX)|g; s|@LOCALBASE@|$(LOCALBASE)|g' $$source > $(DESTDIR)$(PREFIX)/share/bsd-cubed/gnome49/services/$$name; done
 
-login.o: src/login.c include/bsd3/sd-login.h
+login.o: src/login.c src/discovery.h src/seat-name.h include/bsd3/sd-login.h
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) -fPIC -c src/login.c -o $@
 
 greeter-session.o: src/greeter-session.c include/bsd3/greeter-session.h
@@ -80,13 +80,20 @@ libbsd3-login.a: login.o greeter-session.o vt.o
 power-auth.o: src/power-auth.c src/power-auth.h
 	$(CC) $(CPPFLAGS) -Isrc $(CFLAGS) $(BSD3_CFLAGS) -c src/power-auth.c -o $@
 
-bsddd: src/bsddd.c src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h libbsd3-login.a power-auth.o
+src/login1.inc: src/login1.xml
+	sed 's/\\/\\\\/g; s/"/\\"/g; s/^/"/; s/$$/\\n"/' src/login1.xml > $@.tmp
+	mv $@.tmp $@
+
+bsddd: src/login1.inc src/bsddd.c src/discovery.h src/ck-owner.h src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/bsddd.c src/device-allow.c src/peer-cred.c src/control.c src/power.c src/seats.c libbsd3-login.a power-auth.o $(BSD3_LIBS)
+
+bsd3ctl: src/bsd3ctl.c
+	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/bsd3ctl.c $(BSD3_LIBS)
 
 bsd3-vt-guard: src/vt-guard.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/vt-guard.c
 
-bsd3-session: src/session.c
+bsd3-session: src/session.c src/supervisor.h src/ck-owner.h
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/session.c $(BSD3_LIBS)
 
 bsd3-sddm-session: packaging/bsd3-sddm-session.in Makefile FORCE
@@ -95,7 +102,7 @@ bsd3-sddm-session: packaging/bsd3-sddm-session.in Makefile FORCE
 mock-ck: tests/mock-ck.c
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ tests/mock-ck.c $(BSD3_LIBS)
 
-test-login: tests/test-login.c libbsd3-login.a power-auth.o
+test-login: tests/test-login.c src/ck-owner.h src/supervisor.h libbsd3-login.a power-auth.o
 	$(CC) $(CPPFLAGS) -Isrc $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ tests/test-login.c libbsd3-login.a power-auth.o $(BSD3_LIBS)
 
 test-hardening: tests/test-hardening.c src/device-allow.c src/peer-cred.c src/hardening.h
@@ -110,6 +117,8 @@ system-bus-path: tests/system-bus-path.c
 test: all mock-ck test-login test-hardening hardening-preload.so system-bus-path
 	dbus-run-session --config-file=tests/dbus.conf -- sh tests/run.sh
 
+check: test test-user-session test-bus-ready
+
 FORCE:
 
 bsd3-login.pc: packaging/bsd3-login.pc.in Makefile FORCE
@@ -118,6 +127,8 @@ bsd3-login.pc: packaging/bsd3-login.pc.in Makefile FORCE
 install: all
 	$(INSTALL) -d $(DESTDIR)$(PREFIX)/sbin $(DESTDIR)$(PREFIX)/lib $(DESTDIR)$(PREFIX)/include/bsd3 $(DESTDIR)$(PREFIX)/share/man/man8 $(DESTDIR)$(PREFIX)/libdata/pkgconfig
 	$(INSTALL) -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PREFIX)/libexec $(DESTDIR)$(PREFIX)/share/examples/bsd-cubed $(DESTDIR)$(PREFIX)/share/man/man1
+	$(INSTALL) -m 755 bsd3ctl $(DESTDIR)$(PREFIX)/bin/bsd3ctl
+	$(INSTALL) -m 644 man/bsd3ctl.1 $(DESTDIR)$(PREFIX)/share/man/man1/bsd3ctl.1
 	$(INSTALL) -m 755 bsd3-session $(DESTDIR)$(PREFIX)/bin/bsd3-session
 	$(INSTALL) -m 755 bsd3-sddm-session $(DESTDIR)$(PREFIX)/libexec/bsd3-sddm-session
 	sed 's|@PREFIX@|$(PREFIX)|g' packaging/sddm-wayland.conf.in > $(DESTDIR)$(PREFIX)/share/examples/bsd-cubed/sddm-wayland.conf
@@ -135,6 +146,6 @@ install: all
 	$(INSTALL) -m 644 packaging/polkit/org.bsd3.login1.rules $(DESTDIR)$(PREFIX)/share/polkit-1/rules.d/org.bsd3.login1.rules
 
 clean:
-	rm -f bsddd bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
+	rm -f src/login1.inc src/login1.inc.tmp bsddd bsd3ctl bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
 	rm -f test-hardening hardening-preload.so system-bus-path
 	rm -f bsd3-user-session user-session-api.o libbsd3-user-session.a bsd3-user-session.pc test-user-session-client bsd3-bus-ready bsd3-session-initialized test-bus-ready-client

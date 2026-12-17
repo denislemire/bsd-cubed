@@ -1,0 +1,11 @@
+--- lib/devices/elgato/meson.build.orig
++++ lib/devices/elgato/meson.build
+@@ -1,7 +1,7 @@
+ libboatswain_devices_ldflags += ['-Wl,--undefined=elgato_plugin_register_types']
+ 
+ libboatswain_devices_deps += [
+-  dependency('hidapi-libusb'),
++  dependency('hidapi'),
+   dependency('gudev-1.0'),
+ ]
+ 

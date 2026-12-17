@@ -10,6 +10,8 @@
 #include <gio/gio.h>
 #include <gio/gunixfdlist.h>
 #include "bsd3/sd-login.h"
+#include "ck-owner.h"
+#include "supervisor.h"
 #include "bsd3/greeter-session.h"
 #include "power-auth.h"
 #define CK "org.freedesktop.ConsoleKit"
@@ -35,6 +37,34 @@ mode(const char *value)
 	GVariant *r = call(CK, MANAGER, "org.bsd3.Test", "SetMode",
 	    g_variant_new("(s)", value), "()");
 	g_variant_unref(r);
+}
+
+static void
+test_supervision(void)
+{
+	GVariant *reply;
+	const char *owner;
+	pid_t child;
+
+	reply = call("org.freedesktop.DBus", "/org/freedesktop/DBus",
+	    "org.freedesktop.DBus", "GetNameOwner", g_variant_new("(s)", CK),
+	    "(s)");
+	g_variant_get(reply, "(&s)", &owner);
+	g_assert_true(bsd3_ck_owner_matches(bus, owner));
+	g_assert_false(bsd3_ck_owner_matches(bus,
+	    g_dbus_connection_get_unique_name(bus)));
+	g_variant_unref(reply);
+
+	child = fork();
+	g_assert_cmpint(child, >=, 0);
+	if (child == 0) {
+		sleep(3);
+		_exit(0);
+	}
+	g_assert_cmpint(bsd3_drain_children(0), ==, -1);
+	g_assert_cmpint(errno, ==, ETIMEDOUT);
+	g_assert_cmpint(kill(child, SIGTERM), ==, 0);
+	g_assert_cmpint(bsd3_drain_children(2), ==, 0);
 }
 
 static void
@@ -238,6 +268,50 @@ control(GDBusConnection *client, const char *id, const char *method,
 		g_free(remote);
 		g_error_free(error);
 	}
+}
+
+static void
+list_done(GObject *source, GAsyncResult *result, gpointer data)
+{
+	GError *error = NULL;
+	GVariant *reply;
+
+	reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source),
+	    result, &error);
+	g_assert_no_error(error);
+	g_assert_nonnull(reply);
+	g_variant_unref(reply);
+	g_main_loop_quit(data);
+}
+
+static void
+test_slow_discovery(void)
+{
+	GMainLoop *loop = g_main_loop_new(NULL, FALSE);
+
+	gboolean held = FALSE;
+	GVariant *reply;
+	int i;
+
+	mode("hold-list");
+	g_dbus_connection_call(bus, "org.freedesktop.login1",
+	    "/org/freedesktop/login1", "org.freedesktop.login1.Manager",
+	    "ListSessions", NULL, G_VARIANT_TYPE("(a(susso))"), 0, 5000,
+	    NULL, list_done, loop);
+	for (i = 0; i < 100 && !held; i++) {
+		g_usleep(10000);
+		reply = call(CK, MANAGER, "org.bsd3.Test", "ListHeld", NULL,
+		    "(b)");
+		g_variant_get(reply, "(b)", &held);
+		g_variant_unref(reply);
+	}
+	g_assert_true(held);
+	/* The same connection must receive a reply before we release the list. */
+	control(bus, "Session6", "TakeControl", TRUE,
+	    "org.freedesktop.DBus.Error.NotSupported");
+	mode("normal");
+	g_main_loop_run(loop);
+	g_main_loop_unref(loop);
 }
 
 static void
@@ -659,6 +733,54 @@ test_device_allowlist(void)
 }
 
 static void
+test_device_membership(void)
+{
+	GDBusConnection *client;
+	GUnixFDList *fds = NULL;
+
+	if (!peer_pid_available) {
+		g_test_skip("Peer PID credentials unavailable on this host");
+		return;
+	}
+	client = client_connection();
+	mode("control");
+	control(client, "Session6", "TakeControl", FALSE, NULL);
+	take_pipe(client, 1, FALSE);
+	mode("normal");
+	(void)device_request(client, "TakeDevice", 0, 2, &fds,
+	    "org.freedesktop.DBus.Error.AccessDenied");
+	g_assert_null(fds);
+	plain_device(client, "ReleaseDevice", 1, NULL);
+	control(client, "Session6", "ReleaseControl", FALSE, NULL);
+	wait_no_devices();
+
+	mode("paused");
+	control(client, "Session6", "TakeControl", FALSE, NULL);
+	take_pipe(client, 1, TRUE);
+	mode("no-session");
+	emit_test("EmitResume", g_variant_new("(uu)", 0U, 1U));
+	wait_no_controllers();
+	wait_no_devices();
+
+	mode("control");
+	control(client, "Session6", "TakeControl", FALSE, NULL);
+	take_pipe(client, 1, FALSE);
+	emit_test("EmitPause", g_variant_new("(uus)", 0U, 1U, "pause"));
+	emit_test("EmitPause", g_variant_new("(uus)", 0U, 1U, "pause"));
+	wait_no_controllers();
+	wait_no_devices();
+
+	control(client, "Session6", "TakeControl", FALSE, NULL);
+	take_pipe(client, 1, FALSE);
+	emit_test("EmitSystemRemoved", NULL);
+	wait_no_controllers();
+	wait_no_devices();
+	g_dbus_connection_close_sync(client, NULL, NULL);
+	g_object_unref(client);
+	mode("normal");
+}
+
+static void
 test_device_limit(void)
 {
 	GDBusConnection *client;
@@ -997,6 +1119,10 @@ test_seat_switch(void)
 	mode("no-seat");
 	switch_vt(first, "seat0", 2, denied);
 	mode("bad-seat-path");
+	switch_vt(first, "seat0", 2, denied);
+	mode("seat-missing-inventory");
+	switch_vt(first, "seat0", 2, denied);
+	mode("ambiguous-seat");
 	switch_vt(first, "seat0", 2, denied);
 	mode("control");
 	reply = call(CK, MANAGER, "org.bsd3.Test", "GetSwitchCounters", NULL, "(uu)");
@@ -1646,6 +1772,8 @@ main(int argc, char **argv)
 #endif
 	g_test_add_func("/bsd3/readiness-arguments", test_owner_arguments);
 	g_test_add_func("/bsd3/readiness-owner", test_owner_readiness);
+	g_test_add_func("/bsd3/supervision", test_supervision);
+	g_test_add_func("/bsd3/slow-discovery", test_slow_discovery);
 	g_test_add_func("/bsd3/discovery", test_discovery);
 	g_test_add_func("/bsd3/seat-names", test_seat_names);
 	g_test_add_func("/bsd3/seat-objects", test_seat_objects);
@@ -1663,6 +1791,7 @@ main(int argc, char **argv)
 	g_test_add_func("/bsd3/device-lifecycle", test_device_lifecycle);
 	g_test_add_func("/bsd3/device-allowlist", test_device_allowlist);
 	g_test_add_func("/bsd3/device-failures", test_device_failures);
+	g_test_add_func("/bsd3/device-membership", test_device_membership);
 	g_test_add_func("/bsd3/device-limit", test_device_limit);
 	g_test_add_func("/bsd3/device-active", test_device_active);
 	g_test_add_func("/bsd3/seat-switch", test_seat_switch);

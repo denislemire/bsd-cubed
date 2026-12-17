@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101924">
+<meta name="description" content="BSD³ brings GNOME 51, Wayland and GDM to FreeBSD with native session and device integration.">
+<title>BSD³ · GNOME 51 on FreeBSD</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
+  <nav aria-label="Main navigation"><a href="/" aria-current="page">Home</a><a href="/handbook/">Handbook</a><a href="/packages/">Packages</a><a href="/releases/">Releases</a><a href="/changelog/">Changelog</a></nav>
+  <a class="source-link" href="https://github.com/denislemire/bsd-cubed">GitHub</a>
+</div></header>
+<main id="main">
+
+<section class="wrap hero">
+  <div>
+    <p class="eyebrow"><span class="status-dot"></span>FreeBSD 15 &amp; 16 · amd64</p>
+    <h1>GNOME 51<br><span>on FreeBSD.</span></h1>
+    <p class="lead">Sign in with GDM and go straight to a Wayland desktop. BSD³ pairs a native session service with updated FreeBSD packages for GNOME.</p>
+    <div class="actions"><a class="button primary" href="/handbook/">Get started</a><a class="button secondary" href="/packages/">Browse packages</a></div>
+  </div>
+  <figure class="shot"><a href="/assets/desktop.png"><img src="/assets/desktop.png" width="1600" height="960" alt="GNOME Settings showing Shell 51.1 on FreeBSD 16.0-CURRENT alongside Quick Settings"></a>
+    <figcaption>GNOME 51.1 on FreeBSD 16-CURRENT · Isolated session with sample Wi-Fi names</figcaption></figure>
+</section>
+<section class="surface"><div class="wrap section split">
+  <div><p class="eyebrow">Signed desktop preview</p><h2>Start with pkg.</h2>
+    <p>The desktop preview is ready for FreeBSD 15.2-RELEASE and 16-CURRENT on amd64. The <a href="/packages/">build plans</a> cover both releases. Check <a href="/releases/">availability</a> before installing.</p></div>
+  <div class="steps"><ol>
+    <li>Boot a <a href="/handbook/#prepare">trial environment</a> and add the <a href="/releases/">signed repository</a>.</li>
+    <li>Preview the desktop and login manager together.</li></ol>
+    <pre><code>pkg install -n bsd3-gnome51-desktop gdm</code></pre>
+    <p>Review the plan, then <a href="/handbook/#install">install and enable the services →</a></p></div>
+</div></section>
+<section class="wrap section split">
+  <div><p class="eyebrow">Login and sessions</p><h2>From GDM to Wayland and back.</h2>
+    <p>The BSD Desktop Daemon connects GNOME to ConsoleKit for sessions, seats and devices. FreeBSD handles authentication through PAM. Dinit starts the desktop services.</p>
+    <p>Login and logout work. Console switching and screen locking mostly work, with some rough edges.</p>
+    <a href="/handbook/#integration">See what BSD³ adds to FreeBSD →</a></div>
+  <figure class="shot"><a href="/assets/gdm.png"><img loading="lazy" src="/assets/gdm.png" width="1280" height="720" alt="GDM username prompt with the FreeBSD logo"></a><figcaption>GDM test session with optional branding · <a href="/assets/gdm-access.png">Accessibility menu</a></figcaption></figure>
+</section>
+<section class="surface"><div class="wrap section">
+  <p class="eyebrow">Optional packages · Available for both releases</p><h2>Wi-Fi and WireGuard in Quick Settings.</h2>
+  <div class="split controls">
+    <div><h3><a href="/handbook/#airwave">Airwave for FreeBSD</a></h3><p>See signal strength, switch networks or open the GTK app to join a new one.</p>
+      <img loading="lazy" src="/assets/airwave.png" width="420" height="490" alt="Airwave menu with Workshop selected and Coffee &amp; Code available"></div>
+    <div><h3><a href="/handbook/#wireguard">WireGuard</a></h3><p>Toggle a system tunnel or have it connect when you join Wi-Fi away from home.</p>
+      <img loading="lazy" src="/assets/wireguard.png" width="420" height="360" alt="WireGuard menu with auto-connect away from home switched off"></div>
+  </div>
+  <p>Captured in GNOME Shell 51.1 with sample networks and the VPN off. Install either package separately from the signed desktop repository.</p>
+</div></section>
+<section class="surface"><div class="wrap section split" id="about">
+  <div><p class="eyebrow">About BSD³</p><h2>An independent project.</h2></div>
+  <div><p>I wanted to run GNOME on FreeBSD. BSD³ is what I built to get the two working together, and I’m sharing the ports and notes so other people can try it. This is my independent project, with no affiliation, endorsement, or sponsorship from the FreeBSD or GNOME projects or their foundations.</p>
+    <p><a href="https://freebsdfoundation.org/legal/trademark-usage-terms-and-conditions/">FreeBSD®</a> and <a href="https://foundation.gnome.org/trademark-and-logo/">GNOME®</a> are registered trademarks of their respective foundations. BSD³ uses the names to identify the software it works with.</p>
+  </div>
+</div></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand" href="/" aria-label="BSD Cubed home"><span class="mark" aria-hidden="true"></span>BSD<sup>3</sup></a>
+  <p>Maintained by <a href="https://github.com/denislemire">Denis Lemire</a></p>
+  <a href="https://github.com/denislemire/bsd-cubed/issues">Report an issue</a>
+</div></footer>
+
+</body>
+</html>

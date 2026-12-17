@@ -1,0 +1,8 @@
+--- meson_options.txt.orig
++++ meson_options.txt
+@@ -7,3 +7,5 @@
+   ],
+   value: 'default'
+ )
++
++option('native_docs', type: 'boolean', value: false, description: 'Use documentation supplied by the host distribution')
