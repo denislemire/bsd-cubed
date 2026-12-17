@@ -1,6 +1,6 @@
 {
-  "ports": "215e95e77a5d4bb4ce775bb510b02854b002c394",
-  "as_of": "2026-12-13",
+  "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
+  "as_of": "2026-12-17",
   "sources": {
     "15": "c912d3845a00bcc45444cf84cc8d4681d3439c26",
     "16": "c912d3845a00bcc45444cf84cc8d4681d3439c26"
@@ -307,6 +307,30 @@
         }
       ]
     },
+    "bsd3-wireguard": {
+      "origin": "net-mgmt/bsd3-wireguard",
+      "recipe": "bsd3-wireguard",
+      "stock": null,
+      "description": "WireGuard in Quick Settings",
+      "history": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-17",
+          "group": "signed",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "group": "optional",
+          "note": "adds a GNOME 51 tile for the system wg0 profile. Review the example sudoers policy before enabling it. Wi-Fi automation requires Airwave and a home network name. Policy tests and an isolated Shell preview exclude live tunnel changes."
+        }
+      ],
+      "guide": "wireguard",
+      "standalone": true,
+      "ref": "c912d3845a00bcc45444cf84cc8d4681d3439c26"
+    },
     "bsdisks": {
       "origin": "sysutils/bsdisks",
       "recipe": "collections/sysutils/bsdisks",
@@ -454,27 +478,6 @@
         }
       ]
     },
-    "dconf-editor": {
-      "origin": "devel/dconf-editor",
-      "recipe": "collections/devel/dconf-editor",
-      "stock": "45.0.1",
-      "description": "GNOME editor for dconf settings",
-      "history": [
-        {
-          "version": "49.0",
-          "date": "2026-12-17",
-          "group": "signed",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-11",
-          "version": "49.0",
-          "group": "collection",
-          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
-        }
-      ]
-    },
     "dconf": {
       "origin": "devel/dconf",
       "recipe": "dconf51",
@@ -493,6 +496,27 @@
           "version": "51.0",
           "group": "preview",
           "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "dconf-editor": {
+      "origin": "devel/dconf-editor",
+      "recipe": "collections/devel/dconf-editor",
+      "stock": "45.0.1",
+      "description": "GNOME editor for dconf settings",
+      "history": [
+        {
+          "version": "49.0",
+          "date": "2026-12-17",
+          "group": "signed",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-11",
+          "version": "49.0",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
         }
       ]
     },
@@ -629,6 +653,22 @@
         }
       ]
     },
+    "electron45": {
+      "origin": "devel/electron45",
+      "recipe": "electron45",
+      "stock": "45.7.0_1",
+      "description": "Electron 45 runtime for desktop applications on FreeBSD 16 amd64",
+      "builder_revision": "fa045c80e510e14f7185f27e3b332e8a78905e28",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "version": "45.8.1",
+          "group": "optional",
+          "section": "electron45",
+          "note": "Built separately for FreeBSD 16-CURRENT amd64 with Chromium 156.0.8078.157 and Node 24.24.0. Verified the installed version on the laptop. Outside the GNOME snapshots. Keep Electron 43 for applications that require it and rebuild native modules before switching."
+        }
+      ]
+    },
     "emblem": {
       "origin": "graphics/emblem",
       "recipe": "collections/graphics/emblem",
@@ -685,34 +725,6 @@
         }
       ]
     },
-    "evolution-data-server": {
-      "origin": "databases/evolution-data-server",
-      "recipe": "evolution-data-server51",
-      "stock": "3.56.2_5",
-      "description": "Centralized access to appointments and contacts",
-      "history": [
-        {
-          "date": "2026-12-17",
-          "version": "3.62.2",
-          "group": "pending",
-          "section": "maintenance",
-          "note": "Update evolution-data-server from 3.62.1 to 3.62.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
-        },
-        {
-          "version": "3.62.1",
-          "date": "2026-12-17",
-          "group": "signed",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-04",
-          "version": "3.62.1",
-          "group": "preview",
-          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
-        }
-      ]
-    },
     "evolution": {
       "origin": "mail/evolution",
       "recipe": "evolution51",
@@ -730,6 +742,34 @@
           "version": "3.62.1",
           "date": "2026-12-17",
           "group": "desktop",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-04",
+          "version": "3.62.1",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "evolution-data-server": {
+      "origin": "databases/evolution-data-server",
+      "recipe": "evolution-data-server51",
+      "stock": "3.56.2_5",
+      "description": "Centralized access to appointments and contacts",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "version": "3.62.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update evolution-data-server from 3.62.1 to 3.62.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
+          "version": "3.62.1",
+          "date": "2026-12-17",
+          "group": "signed",
           "section": "dual",
           "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
         },
@@ -782,6 +822,30 @@
           "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
         }
       ]
+    },
+    "freebsd-airwave": {
+      "origin": "net-mgmt/freebsd-airwave",
+      "recipe": "freebsd-airwave",
+      "stock": null,
+      "description": "Airwave Wi-Fi controls for GNOME",
+      "history": [
+        {
+          "version": "0.1.0.a4_2",
+          "date": "2026-12-17",
+          "group": "signed",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0.a4_2",
+          "group": "optional",
+          "note": "Packages the native GTK client, GNOME Shell tile and unprivileged service from Airwave 3df70f4. Configure the supplicant group before enabling the service."
+        }
+      ],
+      "guide": "airwave",
+      "standalone": true,
+      "ref": "c912d3845a00bcc45444cf84cc8d4681d3439c26"
     },
     "gcr": {
       "origin": "security/gcr",
@@ -881,27 +945,6 @@
         }
       ]
     },
-    "glibmm26": {
-      "origin": "devel/glibmm26",
-      "recipe": "glibmm2651",
-      "stock": "2.86.0",
-      "description": "C++ bindings for GLib",
-      "history": [
-        {
-          "version": "2.90.0",
-          "date": "2026-12-17",
-          "group": "signed",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-04",
-          "version": "2.90.0",
-          "group": "preview",
-          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
-        }
-      ]
-    },
     "glib": {
       "origin": "devel/glib20",
       "recipe": "glib2051",
@@ -925,6 +968,27 @@
         {
           "date": "2026-12-04",
           "version": "2.90.1,2",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "glibmm26": {
+      "origin": "devel/glibmm26",
+      "recipe": "glibmm2651",
+      "stock": "2.86.0",
+      "description": "C++ bindings for GLib",
+      "history": [
+        {
+          "version": "2.90.0",
+          "date": "2026-12-17",
+          "group": "signed",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-04",
+          "version": "2.90.0",
           "group": "preview",
           "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
         }
@@ -957,6 +1021,31 @@
           "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
         }
       ]
+    },
+    "gmarkdown": {
+      "origin": "deskutils/gmarkdown",
+      "recipe": "gmarkdown",
+      "stock": null,
+      "description": "GitHub-style Markdown viewer for GNOME",
+      "history": [
+        {
+          "version": "0.1.0_2",
+          "date": "2026-12-17",
+          "group": "signed",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0_2",
+          "group": "optional",
+          "section": "gmarkdown",
+          "note": "GMarkdown 99ed3b4 adds a theme-aware introduction with shortcuts and live preview tips. Reopen the app after upgrading. Tested locally on FreeBSD 16 amd64. Public packages for 15 and 16 are pending."
+        }
+      ],
+      "guide": "gmarkdown",
+      "standalone": true,
+      "ref": "c912d3845a00bcc45444cf84cc8d4681d3439c26"
     },
     "gnome-autoar": {
       "origin": "archivers/gnome-autoar",
@@ -1477,27 +1566,6 @@
         }
       ]
     },
-    "gnome-shell-extensions": {
-      "origin": "x11/gnome-shell-extensions",
-      "recipe": "gnome-shell-extensions51",
-      "stock": "47.6_1",
-      "description": "GNOME desktop shell extensions",
-      "history": [
-        {
-          "version": "51.0",
-          "date": "2026-12-17",
-          "group": "desktop",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-04",
-          "version": "51.0",
-          "group": "preview",
-          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
-        }
-      ]
-    },
     "gnome-shell": {
       "origin": "x11/gnome-shell",
       "recipe": "gnome-shell51",
@@ -1523,6 +1591,27 @@
           "version": "51.1_5",
           "group": "preview",
           "note": "Adds the native GNOME 51 Wayland session, Shell lock screen and GDM greeter integration."
+        }
+      ]
+    },
+    "gnome-shell-extensions": {
+      "origin": "x11/gnome-shell-extensions",
+      "recipe": "gnome-shell-extensions51",
+      "stock": "47.6_1",
+      "description": "GNOME desktop shell extensions",
+      "history": [
+        {
+          "version": "51.0",
+          "date": "2026-12-17",
+          "group": "desktop",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
         }
       ]
     },
@@ -2114,6 +2203,21 @@
         }
       ]
     },
+    "omnibook-hotkeys": {
+      "origin": "sysutils/omnibook-hotkeys",
+      "recipe": "omnibook-hotkeys",
+      "stock": null,
+      "description": "Optional HP OmniBook 5 hotkeys",
+      "history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.2.0",
+          "group": "optional",
+          "note": "packages the PulseAudio LED listener and matching patch and module sources for SKU B8MX7UA#ABL. Nothing starts automatically. Rebuild against matching sources before use. No desktop metapackage depends on it. Upstream license metadata remains unresolved."
+        }
+      ],
+      "guide": "omnibook"
+    },
     "orca": {
       "origin": "accessibility/orca",
       "recipe": "orca51",
@@ -2187,7 +2291,7 @@
     "papers": {
       "origin": "graphics/papers",
       "recipe": "papers51",
-      "stock": "48.9_7",
+      "stock": "48.9_8",
       "description": "View multipage documents",
       "history": [
         {
@@ -2576,178 +2680,6 @@
         }
       ]
     },
-    "xdg-desktop-portal-gnome": {
-      "origin": "x11/xdg-desktop-portal-gnome",
-      "recipe": "xdg-desktop-portal-gnome51",
-      "stock": "47.3",
-      "description": "Backend implementation for xdg-desktop-portal for GNOME",
-      "history": [
-        {
-          "version": "51.0",
-          "date": "2026-12-17",
-          "group": "desktop",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-04",
-          "version": "51.0",
-          "group": "preview",
-          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
-        }
-      ]
-    },
-    "yelp-xsl": {
-      "origin": "textproc/yelp-xsl",
-      "recipe": "yelp-xsl51",
-      "stock": "42.4",
-      "description": "DocBook XSLT stylesheets for yelp",
-      "history": [
-        {
-          "version": "49.0",
-          "date": "2026-12-17",
-          "group": "signed",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-04",
-          "version": "49.0",
-          "group": "preview",
-          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
-        }
-      ]
-    },
-    "yelp": {
-      "origin": "x11/yelp",
-      "recipe": "yelp51",
-      "stock": "42.3_2",
-      "description": "Help browser for the GNOME desktop",
-      "history": [
-        {
-          "version": "49.2",
-          "date": "2026-12-17",
-          "group": "desktop",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-04",
-          "version": "49.2",
-          "group": "preview",
-          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
-        }
-      ]
-    },
-    "zenity": {
-      "origin": "x11/zenity",
-      "recipe": "zenity51",
-      "stock": "3.44.5",
-      "description": "Display GTK4 dialogs from the command line",
-      "history": [
-        {
-          "version": "4.2.2",
-          "date": "2026-12-17",
-          "group": "signed",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-11",
-          "version": "4.2.2",
-          "group": "collection",
-          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
-        }
-      ]
-    },
-    "freebsd-airwave": {
-      "origin": "net-mgmt/freebsd-airwave",
-      "recipe": "freebsd-airwave",
-      "stock": null,
-      "description": "Airwave Wi-Fi controls for GNOME",
-      "history": [
-        {
-          "version": "0.1.0.a4_2",
-          "date": "2026-12-17",
-          "group": "signed",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-13",
-          "version": "0.1.0.a4_2",
-          "group": "optional",
-          "note": "Packages the native GTK client, GNOME Shell tile and unprivileged service from Airwave 3df70f4. Configure the supplicant group before enabling the service."
-        }
-      ],
-      "guide": "airwave",
-      "standalone": true,
-      "ref": "c912d3845a00bcc45444cf84cc8d4681d3439c26"
-    },
-    "bsd3-wireguard": {
-      "origin": "net-mgmt/bsd3-wireguard",
-      "recipe": "bsd3-wireguard",
-      "stock": null,
-      "description": "WireGuard in Quick Settings",
-      "history": [
-        {
-          "version": "0.1.0",
-          "date": "2026-12-17",
-          "group": "signed",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-13",
-          "version": "0.1.0",
-          "group": "optional",
-          "note": "adds a GNOME 51 tile for the system wg0 profile. Review the example sudoers policy before enabling it. Wi-Fi automation requires Airwave and a home network name. Policy tests and an isolated Shell preview exclude live tunnel changes."
-        }
-      ],
-      "guide": "wireguard",
-      "standalone": true,
-      "ref": "c912d3845a00bcc45444cf84cc8d4681d3439c26"
-    },
-    "omnibook-hotkeys": {
-      "origin": "sysutils/omnibook-hotkeys",
-      "recipe": "omnibook-hotkeys",
-      "stock": null,
-      "description": "Optional HP OmniBook 5 hotkeys",
-      "history": [
-        {
-          "date": "2026-12-13",
-          "version": "0.2.0",
-          "group": "optional",
-          "note": "packages the PulseAudio LED listener and matching patch and module sources for SKU B8MX7UA#ABL. Nothing starts automatically. Rebuild against matching sources before use. No desktop metapackage depends on it. Upstream license metadata remains unresolved."
-        }
-      ],
-      "guide": "omnibook"
-    },
-    "gmarkdown": {
-      "origin": "deskutils/gmarkdown",
-      "recipe": "gmarkdown",
-      "stock": null,
-      "description": "GitHub-style Markdown viewer for GNOME",
-      "history": [
-        {
-          "version": "0.1.0_2",
-          "date": "2026-12-17",
-          "group": "signed",
-          "section": "dual",
-          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
-        },
-        {
-          "date": "2026-12-13",
-          "version": "0.1.0_2",
-          "group": "optional",
-          "section": "gmarkdown",
-          "note": "GMarkdown 99ed3b4 adds a theme-aware introduction with shortcuts and live preview tips. Reopen the app after upgrading. Tested locally on FreeBSD 16 amd64. Public packages for 15 and 16 are pending."
-        }
-      ],
-      "guide": "gmarkdown",
-      "standalone": true,
-      "ref": "c912d3845a00bcc45444cf84cc8d4681d3439c26"
-    },
     "xdg-desktop-portal": {
       "origin": "deskutils/xdg-desktop-portal",
       "recipe": "xdg-desktop-portal",
@@ -2777,6 +2709,90 @@
           "section": "wallpaper",
           "note": "Created because Nautilus could not open Set Background for local images. The stock portal tried to read Linux /proc/self/fd links. BSD³ PR #43 uses native FreeBSD descriptor lookup. The maintainer confirmed that Set as Background works on a live FreeBSD 16 amd64 GNOME 51 desktop. PNG and AVIF previews passed isolated tests. Log out and back in after upgrading.",
           "availability": "Signed add-on for FreeBSD 16 amd64 only."
+        }
+      ]
+    },
+    "xdg-desktop-portal-gnome": {
+      "origin": "x11/xdg-desktop-portal-gnome",
+      "recipe": "xdg-desktop-portal-gnome51",
+      "stock": "47.3",
+      "description": "Backend implementation for xdg-desktop-portal for GNOME",
+      "history": [
+        {
+          "version": "51.0",
+          "date": "2026-12-17",
+          "group": "desktop",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-04",
+          "version": "51.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "yelp": {
+      "origin": "x11/yelp",
+      "recipe": "yelp51",
+      "stock": "42.3_2",
+      "description": "Help browser for the GNOME desktop",
+      "history": [
+        {
+          "version": "49.2",
+          "date": "2026-12-17",
+          "group": "desktop",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-04",
+          "version": "49.2",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "yelp-xsl": {
+      "origin": "textproc/yelp-xsl",
+      "recipe": "yelp-xsl51",
+      "stock": "42.4",
+      "description": "DocBook XSLT stylesheets for yelp",
+      "history": [
+        {
+          "version": "49.0",
+          "date": "2026-12-17",
+          "group": "signed",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-04",
+          "version": "49.0",
+          "group": "preview",
+          "note": "Included in the GNOME 51 desktop preview for FreeBSD 15.2-STABLE."
+        }
+      ]
+    },
+    "zenity": {
+      "origin": "x11/zenity",
+      "recipe": "zenity51",
+      "stock": "3.44.5",
+      "description": "Display GTK4 dialogs from the command line",
+      "history": [
+        {
+          "version": "4.2.2",
+          "date": "2026-12-17",
+          "group": "signed",
+          "section": "dual",
+          "note": "Available in both signed amd64 snapshots for FreeBSD 15.2-RELEASE and 16-CURRENT."
+        },
+        {
+          "date": "2026-12-11",
+          "version": "4.2.2",
+          "group": "collection",
+          "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
         }
       ]
     }
