@@ -92,11 +92,11 @@ CARGO_CRATES=	adler2-2.0.1 \
 		glib-0.22.8 \
 		glib-macros-0.22.6 \
 		glib-sys-0.22.8 \
-		glycin-4.0.0 \
-		glycin-builtin-4.0.0 \
+		glycin-4.0.5 \
+		glycin-builtin-4.0.5 \
 		glycin-common-2.0.0 \
-		glycin-core-4.0.0 \
-		glycin-external-4.0.0 \
+		glycin-core-4.0.5 \
+		glycin-external-4.0.5 \
 		glycin-image-rs-2.2.0 \
 		glycin-utils-5.0.0 \
 		gobject-sys-0.22.6 \
@@ -107,9 +107,9 @@ CARGO_CRATES=	adler2-2.0.1 \
 		gtk4-0.11.4 \
 		gtk4-macros-0.11.4 \
 		gtk4-sys-0.11.4 \
-		gufo-0.5.0 \
+		gufo-0.5.4 \
 		gufo-common-2.0.0 \
-		gufo-exif-0.5.0 \
+		gufo-exif-0.5.5 \
 		gufo-jpeg-0.5.1 \
 		gufo-png-0.5.0 \
 		gufo-tiff-0.5.0 \
