@@ -319,25 +319,6 @@
  cdata.set('HAVE_DRM_PLANE_SIZE_HINT', have_drm_plane_size_hint)
  cdata.set('HAVE_XKBCOMMON_KANA_COMPOSE_LEDS',
    xkbcommon_dep.version().version_compare('>= 1.8.0'))
---- a/src/backends/meta-stage-impl.c
-+++ b/src/backends/meta-stage-impl.c
-@@ -35,6 +35,7 @@
- #include <math.h>
- 
- #include "backends/meta-renderer.h"
-+#include "backends/native/meta-stage-native.h"
- #include "backends/meta-stage-private.h"
- #include "backends/meta-stage-view-private.h"
- #include "clutter/clutter-mutter.h"
-@@ -615,7 +616,7 @@
-    * artefacts.
-    */
-   /* swap_region does not need damage history, set it up before that */
--  if (!use_clipped_redraw)
-+  if (!use_clipped_redraw && META_IS_STAGE_NATIVE (stage_window))
-     swap_region = mtk_region_create ();
-   else if (clutter_stage_view_has_shadowfb (stage_view))
-     swap_region = mtk_region_ref (fb_clip_region);
 --- a/src/backends/meta-udev.c
 +++ b/src/backends/meta-udev.c
 @@ -137,7 +137,11 @@

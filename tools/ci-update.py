@@ -39,7 +39,7 @@ for name, version, origin, recipe, deps, stock, *opts in rows:
         run('patch', '-F0', '-p1', '-d', port, '-i', source / 'port.patch')
     else:
         if port.exists():
-            port.rename(ports.parent / ('stock-' + name))
+            port.rename(ports / ('.stock-' + name))
         shutil.copytree(source, port)
     missing = sorted(set((stock + ' ' + deps).split()) - set(read(pkg, 'query', '-a', '%n').splitlines()))
     if missing:

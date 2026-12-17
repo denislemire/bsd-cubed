@@ -4,7 +4,7 @@ Revert: https://gitlab.gnome.org/GNOME/libcloudproviders/-/commit/310798ca
 +++ meson.build
 @@ -1,6 +1,6 @@ project ('libcloudproviders', 'c',
  project ('libcloudproviders', 'c',
-   version: '0.4.0',
+   version: '0.4.2',
 -  meson_version: '>=1.9.0',
 +  meson_version: '>=1.7.0',
    license: 'LGPL-3.0-or-later',
@@ -49,7 +49,7 @@ Revert: https://gitlab.gnome.org/GNOME/libcloudproviders/-/commit/310798ca
  gdbus_generated_sources = gnome.gdbus_codegen(
    'cloudproviders-generated', '../data/cloud-providers-dbus.xml',
    extra_args: '--glib-min-required=@0@'.format(glib_req_version),
-   interface_prefix: 'org.freedesktop.CloudProviders',
+   interface_prefix: 'org.freedesktop.CloudProviders.',
    namespace: 'CloudProvidersDbus',
 -  markdown: 'dbus',
    object_manager: true
