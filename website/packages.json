@@ -434,6 +434,13 @@
       "description": "Extremely lightweight and simple web browser for GNOME",
       "history": [
         {
+          "date": "2026-12-13",
+          "version": "49.9.1_1",
+          "group": "pending",
+          "section": "epiphany49",
+          "note": "GNOME 49 compatibility build in BSD³ PR #41. Initialize GCancellable before asynchronous startup to investigate a launch failure on FreeBSD 15 amd64. CI validation pending. No change to GNOME 51."
+        },
+        {
           "date": "2026-12-04",
           "version": "51.1",
           "group": "preview",
