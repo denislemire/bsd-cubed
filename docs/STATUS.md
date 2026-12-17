@@ -5,22 +5,26 @@ scribbles. This page and the root README are the current story.
 
 ## GNOME 51 with GDM
 
-FreeBSD 16.0-CURRENT amd64 is running GDM 51.0_4, GNOME Shell 51.1_5,
-Mutter 51.1_1 and GNOME Session 51.0_1 with the 0.2.0.a3_10 daemon package,
-ConsoleKit 2.0.0_6 and Dinit 0.19.4. The maintainer reports reliable
-GDM login. Console switching and screen locking mostly work.
+FreeBSD 16.0-CURRENT amd64 is running GDM 51.2, GNOME Shell 51.2,
+Mutter 51.2 and GNOME Session 51.0_1 with the 0.2.0.a3_10 daemon package,
+ConsoleKit 2.0.0_6 and Dinit 0.19.4. The maintainer logged in after the upgrade.
+Console switching and locking still need confirmation on 51.2.
 Airwave 0.1.0.a4_2 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
 
 ### GNOME 51.2 upgrade trial, 17 December
 
-The running FreeBSD 16 environment `HPBSD-gnome51-ci-20261217`
-remains the normal boot choice. Its clone `HPBSD-gnome51.2-ci-20261217`
-received 27 upgrades from the [signed snapshot](https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/71c76221783cb7066c6ec426838166f380e85083-447/provenance.txt).
+The laptop booted into `HPBSD-gnome51.2-ci-20261217` and it is now the
+default. The prior `HPBSD-gnome51-ci-20261217` remains available for recovery.
+The clone received 27 upgrades from the [signed snapshot](https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/71c76221783cb7066c6ec426838166f380e85083-447/provenance.txt).
 The [build notes](GNOME51-UPDATE.md) record CI and toolchain details.
-Package locks and the custom GNOME Console build are preserved. The trial
-covers package checks before boot. GDM login, locking, VT switching and
-hardware on 51.2 still need interactive confirmation.
+Package locks and the custom GNOME Console build are preserved.
+
+The GDM upgrade replaced the local greeter launcher and lost its
+`G_RESOURCE_OVERLAYS` setting. Restored that line from the previous
+environment. Dinit validated the service graph and the GDM account
+loaded the custom background and all three stylesheets. Visual confirmation
+of the restored greeter is pending.
 
 ### Nautilus wallpaper, 13 December
 
