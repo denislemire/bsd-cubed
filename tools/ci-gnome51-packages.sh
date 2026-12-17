@@ -15,7 +15,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 pkg install -y git
-revision=$(cat packaging/freebsd/mutter49/PORTS_REVISION)
+revision=$(cat packaging/freebsd/gnome51/PORTS_REVISION)
 ports_root=${BSD3_CI_PORTS_ROOT:-"$work/ports"}
 sh tools/ci-ports-tree.sh "$ports_root" "$revision"
 # Build dependencies come from the VM's configured FreeBSD package repository.
@@ -59,12 +59,12 @@ for origin in devel/glib20 devel/dconf x11-toolkits/gtk40 textproc/ibus x11-tool
     x11-themes/adwaita-icon-theme deskutils/gnome-weather deskutils/gnome-clocks deskutils/gnome-calendar \
     archivers/gnome-autoar mail/evolution devel/tinysparql sysutils/localsearch graphics/glycin graphics/loupe deskutils/gnome-contacts x11-fm/nautilus graphics/papers x11-fm/sushi accessibility/at-spi2-core accessibility/orca x11/yelp x11-toolkits/libshumate deskutils/gnome-maps \
     sysutils/gnome-system-monitor x11/gnome-console deskutils/gnome-characters \
-    editors/gnome-text-editor misc/gnome-user-docs x11/xdg-desktop-portal-gnome x11-wm/mutter x11/gnome-shell x11/gnome-shell-extensions x11/gnome-session www/webkit2-gtk www/epiphany deskutils/gmarkdown x11/gdm; do
+    editors/gnome-text-editor misc/gnome-user-docs x11/xdg-desktop-portal-gnome x11-wm/mutter x11/gnome-shell x11/gnome-shell-extensions x11/gnome-session www/webkit2-gtk www/epiphany deskutils/xdg-desktop-portal deskutils/gmarkdown x11/gdm; do
     name=${origin##*/}
     port="$work/overlay/$origin"
     mkdir -p "${port%/*}"
     case "$origin" in
-        deskutils/gmarkdown) recipe="$repo/packaging/freebsd/gmarkdown" ;;
+        deskutils/gmarkdown|deskutils/xdg-desktop-portal) recipe="$repo/packaging/freebsd/$name" ;;
         *) recipe="$repo/packaging/freebsd/${name}51" ;;
     esac
     if [ -f "$recipe/port.patch" ]; then

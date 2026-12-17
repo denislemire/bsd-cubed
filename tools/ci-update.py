@@ -15,6 +15,8 @@ rows = [line.split('|') for line in (recipes / 'gnome51/laptop.ports').read_text
 targets = set(sys.argv[1].split())
 if not targets or targets - {r[0] for r in rows}:
     sys.exit('Specify package names from laptop.ports')
+if targets.intersection({'consolekit2', 'bsd-cubed'}):
+    sys.exit('Use the native provider jobs for consolekit2 and bsd-cubed')
 
 
 def run(*args, **kwargs):
@@ -26,7 +28,7 @@ def read(*args):
 
 
 (out / 'provenance.txt').write_text('\n'.join([
-    read('uname', '-a'), read('freebsd-version', '-kru'), read('cc', '--version'),
+    read('uname', '-srm'), read('freebsd-version', '-kru'), read('cc', '--version'),
     read('git', 'rev-parse', 'HEAD'), read('git', '-C', ports, 'rev-parse', 'HEAD'),
     os.environ['CIRCLE_BUILD_URL'], sys.argv[1], '']))
 
