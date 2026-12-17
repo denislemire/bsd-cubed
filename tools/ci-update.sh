@@ -17,6 +17,10 @@ fetch -o "$key" "$base/bsd3.pub"
 test "$(sha256 -q "$key")" = cdddad39b11ec420acc7fec6d6d6056b84a2e9266005116abfea81a1957104b6
 printf 'BSD3: { url: "%s", priority: 10, signature_type: "PUBKEY", pubkey: "%s" }\n' "$base" "$key" > /usr/local/etc/pkg/repos/BSD3.conf
 printf 'FreeBSD-base: { enabled: no }\nFreeBSD-ports-kmods: { enabled: no }\n' > /usr/local/etc/pkg/repos/FreeBSD.conf
+# Use latest for both ABIs, including RELEASE images defaulting to quarterly.
+if [ "$MAJOR" = 15 ]; then
+    sed -i '' -E 's,/(quarterly|[0-9]{4}Q[1-4])",/latest",g' /etc/pkg/FreeBSD.conf
+fi
 export ASSUME_ALWAYS_YES=yes
 "$pkg" update -f
 "$pkg" install -Uy git python312 pkgconf meson ninja gettext-tools bison
