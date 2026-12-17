@@ -479,6 +479,7 @@ share/help/zh_CN/loupe/viewing-images.page
 share/icons/hicolor/scalable/apps/org.gnome.Loupe.svg
 share/icons/hicolor/symbolic/apps/org.gnome.Loupe-symbolic.svg
 share/locale/ar/LC_MESSAGES/loupe.mo
+share/locale/az/LC_MESSAGES/loupe.mo
 share/locale/be/LC_MESSAGES/loupe.mo
 share/locale/bg/LC_MESSAGES/loupe.mo
 share/locale/ca/LC_MESSAGES/loupe.mo
@@ -511,6 +512,7 @@ share/locale/ko/LC_MESSAGES/loupe.mo
 share/locale/kw/LC_MESSAGES/loupe.mo
 share/locale/lt/LC_MESSAGES/loupe.mo
 share/locale/lv/LC_MESSAGES/loupe.mo
+share/locale/mi/LC_MESSAGES/loupe.mo
 share/locale/nb/LC_MESSAGES/loupe.mo
 share/locale/ne/LC_MESSAGES/loupe.mo
 share/locale/nl/LC_MESSAGES/loupe.mo
