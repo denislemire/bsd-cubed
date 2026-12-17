@@ -1,6 +1,6 @@
 PORTNAME=	bsd3-gnome51-desktop
 DISTVERSION=	51.1
-PORTREVISION=	2
+PORTREVISION=	3
 CATEGORIES=	x11 gnome
 
 MAINTAINER=	denis@lemire.name
@@ -45,6 +45,7 @@ RUN_DEPENDS=	adwaita-icon-theme>=51.0:x11-themes/adwaita-icon-theme \
 		sushi>=51.2:x11-fm/sushi \
 		tecla>=51.0:x11/tecla \
 		webkit2-gtk_60>=2.54.3_1:www/webkit2-gtk@60 \
+		xdg-desktop-portal>=1.22.1_3:deskutils/xdg-desktop-portal \
 		xdg-desktop-portal-gnome>=51.0:x11/xdg-desktop-portal-gnome \
 		yelp>=49.2:x11/yelp
 

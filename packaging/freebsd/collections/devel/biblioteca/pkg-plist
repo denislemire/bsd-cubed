@@ -1,0 +1,10 @@
+bin/app.drey.Biblioteca
+bin/biblioteca
+share/app.drey.Biblioteca/app.drey.Biblioteca.src.gresource
+share/app.drey.Biblioteca/doc-index.json
+share/applications/app.drey.Biblioteca.desktop
+share/dbus-1/services/app.drey.Biblioteca.service
+share/icons/hicolor/scalable/apps/app.drey.Biblioteca.Devel.svg
+share/icons/hicolor/scalable/apps/app.drey.Biblioteca.svg
+share/icons/hicolor/symbolic/apps/app.drey.Biblioteca-symbolic.svg
+share/metainfo/app.drey.Biblioteca.metainfo.xml

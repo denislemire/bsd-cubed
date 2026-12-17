@@ -1,0 +1,14 @@
+--- data/meson.build.orig
++++ data/meson.build
+@@ -1,5 +1,4 @@
+ subdir('icons')
+-subdir('resources')
+ 
+ # Desktop file
+ desktop_conf = configuration_data()
+@@ -76,3 +75,5 @@
+     ],
+   )
+ endif
++
++subdir('resources')

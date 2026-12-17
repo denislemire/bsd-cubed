@@ -1,0 +1,35 @@
+bin/drum-machine
+share/applications/io.github.revisto.drum-machine.desktop
+%%DATADIR%%/data/drumkit/clap.wav
+%%DATADIR%%/data/drumkit/crash.wav
+%%DATADIR%%/data/drumkit/hihat-2.wav
+%%DATADIR%%/data/drumkit/hihat.wav
+%%DATADIR%%/data/drumkit/kick-2.wav
+%%DATADIR%%/data/drumkit/kick-3.wav
+%%DATADIR%%/data/drumkit/kick.wav
+%%DATADIR%%/data/drumkit/snare-2.wav
+%%DATADIR%%/data/drumkit/snare.wav
+%%DATADIR%%/data/drumkit/tom.wav
+%%DATADIR%%/data/presets/Boom Boom.mid
+%%DATADIR%%/data/presets/Chill.mid
+%%DATADIR%%/data/presets/Maybe Rock.mid
+%%DATADIR%%/data/presets/Night.mid
+%%DATADIR%%/data/presets/Shoot.mid
+%%DATADIR%%/data/presets/Slow.mid
+%%DATADIR%%/drum-machine.gresource
+%%DATADIR%%/drum_machine/__init__.py
+%%DATADIR%%/drum_machine/application.py
+%%DATADIR%%/drum_machine/config.py
+%%DATADIR%%/drum_machine/interfaces/player.py
+%%DATADIR%%/drum_machine/interfaces/sound.py
+%%DATADIR%%/drum_machine/main.py
+%%DATADIR%%/drum_machine/services/drum_machine_service.py
+%%DATADIR%%/drum_machine/services/preset_service.py
+%%DATADIR%%/drum_machine/services/sound_service.py
+%%DATADIR%%/drum_machine/services/ui_helper.py
+%%DATADIR%%/drum_machine/style-dark.css
+%%DATADIR%%/drum_machine/style.css
+%%DATADIR%%/drum_machine/window.py
+share/icons/hicolor/scalable/apps/io.github.revisto.drum-machine.svg
+share/icons/hicolor/symbolic/apps/io.github.revisto.drum-machine-symbolic.svg
+share/metainfo/io.github.revisto.drum-machine.metainfo.xml

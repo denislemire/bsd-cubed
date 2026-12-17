@@ -1,6 +1,6 @@
 PORTNAME=	gnome-shell
 PORTVERSION=	51.1
-PORTREVISION=	4
+PORTREVISION=	5
 CATEGORIES=	x11 gnome
 MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome
@@ -73,6 +73,7 @@ BSD3_SERIES?=	${.CURDIR}/../gnome51
 
 post-patch:
 	${PATCH} -F 0 -d ${WRKSRC} -p1 < ${BSD3_SERIES}/shell-native.patch
+	${PATCH} -F 0 -d ${WRKSRC} -p1 < ${FILESDIR}/gnome-shell-51.1-backlight-sync.patch
 	@${REINPLACE_CMD} -e "s,python3,${PYTHON_VERSION},g" \
 		${WRKSRC}/meson.build
 
