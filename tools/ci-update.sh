@@ -24,5 +24,11 @@ fi
 export ASSUME_ALWAYS_YES=yes
 "$pkg" update -f
 "$pkg" install -Uy git python312 pkgconf meson ninja gettext-tools bison
-sh tools/ci-ports-tree.sh /usr/ports 233a38c3718e2e2b6a03719ae1e886d56c4ef614
+# Binary Rust on both builders is still 1.99.1. Keep the previous
+# framework for the Rust targets until the package repositories catch up.
+revision=233a38c3718e2e2b6a03719ae1e886d56c4ef614
+case " $TARGETS " in
+    *" glycin "*|*" loupe "*) revision=a8538d16cf9235f4b9d04c18356a8e73167810b3 ;;
+esac
+sh tools/ci-ports-tree.sh /usr/ports "$revision"
 python3.12 tools/ci-update.py "$TARGETS"
