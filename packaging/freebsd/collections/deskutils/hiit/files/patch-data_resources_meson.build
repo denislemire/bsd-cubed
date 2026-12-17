@@ -1,0 +1,13 @@
+--- data/resources/meson.build.orig
++++ data/resources/meson.build
+@@ -22,8 +22,8 @@
+ resources = gnome.compile_resources ('hiit-resources',
+   resource_file,
+   c_name: 'hiit',
+-  dependencies: blueprints,
+-  source_dir: meson.build_root() / 'data'
++  dependencies: [blueprints, appdata_file],
++  source_dir: meson.project_build_root() / 'data'
+ )
+ 
+ subdir('icons')

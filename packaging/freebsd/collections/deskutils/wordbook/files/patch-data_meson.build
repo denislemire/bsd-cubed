@@ -1,0 +1,15 @@
+--- data/meson.build.orig
++++ data/meson.build
+@@ -3,10 +3,12 @@
+ 
+ if get_option('install_wn_db')
+   custom_target('wn-db',
++    input: 'english-wordnet-2025-plus.xml.gz',
+     output: 'wn-@0@.db.zst'.format(wn_version),
+     command: [
+       find_program('python3'),
+       join_paths(meson.project_source_root(), 'scripts', 'generate-wn-db.py'),
++      '--source-file', '@INPUT@',
+       '--output', '@OUTPUT@'
+     ],
+     install: true,

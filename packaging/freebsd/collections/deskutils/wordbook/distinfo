@@ -1,0 +1,11 @@
+TIMESTAMP = 1796008365
+SHA256 (wordbook/english-wordnet-2025-plus.xml.gz) = 31f4af16c54b532fd5484d4cc33aee588a31bb5b70683ae8197842fde5b586bc
+SIZE (wordbook/english-wordnet-2025-plus.xml.gz) = 12925887
+SHA256 (wordbook/LICENSE.md) = 672cc8b5663e8dc74c4b07a9dcf477193853575b119908fd3dc0aeeb60a9dbbb
+SIZE (wordbook/LICENSE.md) = 19863
+SHA256 (wordbook/WNDB_License.txt) = df30ec18fbabcdaf031b79ea026d3e6b959010cffe6dd7be9ac137822175b904
+SIZE (wordbook/WNDB_License.txt) = 1740
+SHA256 (wordbook/mufeedali-Wordbook-1.0.0_GH0.tar.gz) = 529065472166c2992afa289280849a0190c2506dee3fc5ed6646db277aa20a69
+SIZE (wordbook/mufeedali-Wordbook-1.0.0_GH0.tar.gz) = 693535
+SHA256 (wordbook/mufeedali-wn-9b51a749ff167a0b0ded55fc5b23448a0e21eb45_GH0.tar.gz) = 3e3627af1bd27229dcd85ad8d98d1fe45e7f41e8c1d051dfbc51659d05f96813
+SIZE (wordbook/mufeedali-wn-9b51a749ff167a0b0ded55fc5b23448a0e21eb45_GH0.tar.gz) = 167580

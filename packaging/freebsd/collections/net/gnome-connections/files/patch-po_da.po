@@ -1,0 +1,5 @@
+--- po/da.po.orig
++++ po/da.po
+@@ -30 +30 @@
+-msgstr "vnc;rdp;fjern;remote;desktop;;skrivebord;windows;support;hjælp;adgang;tilgang;tilgå;vis"
++msgstr "vnc;rdp;fjern;remote;desktop;skrivebord;windows;support;hjælp;adgang;tilgang;tilgå;vis"

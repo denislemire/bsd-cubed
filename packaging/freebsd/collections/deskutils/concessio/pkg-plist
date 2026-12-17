@@ -1,0 +1,12 @@
+bin/concessio
+share/applications/io.github.ronniedroid.concessio.desktop
+share/icons/hicolor/scalable/apps/io.github.ronniedroid.concessio.svg
+share/icons/hicolor/symbolic/apps/io.github.ronniedroid.concessio-symbolic.svg
+share/locale/ar/LC_MESSAGES/io.github.ronniedroid.concessio.mo
+share/locale/cs/LC_MESSAGES/io.github.ronniedroid.concessio.mo
+share/locale/it/LC_MESSAGES/io.github.ronniedroid.concessio.mo
+share/locale/nl/LC_MESSAGES/io.github.ronniedroid.concessio.mo
+share/locale/pl/LC_MESSAGES/io.github.ronniedroid.concessio.mo
+share/locale/pt_BR/LC_MESSAGES/io.github.ronniedroid.concessio.mo
+share/locale/ru/LC_MESSAGES/io.github.ronniedroid.concessio.mo
+share/metainfo/io.github.ronniedroid.concessio.metainfo.xml
