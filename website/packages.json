@@ -1755,6 +1755,13 @@
       "description": "Annotate screenshots",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "1.14.0",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update the screenshot editor to the upstream commit used by Flathub and use the FreeBSD paths for OCR. FreeBSD 15 and 16 builds and runtime checks pending."
+        },
+        {
           "version": "1.13.0_1",
           "date": "2026-12-17",
           "group": "signed",
