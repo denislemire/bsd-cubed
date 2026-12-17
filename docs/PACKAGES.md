@@ -1,6 +1,6 @@
 # GNOME 51 package catalog
 
-Compared on 2026-12-13 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/215e95e77a5d4bb4ce775bb510b02854b002c394). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
+Compared on 2026-12-17 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
 [FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/c912d3845a00bcc45444cf84cc8d4681d3439c26/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/c912d3845a00bcc45444cf84cc8d4681d3439c26/packaging/freebsd/gnome51/laptop.ports)
 
@@ -10,7 +10,7 @@ Compared on 2026-12-13 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 - **Add-on** — Separate signed repository. See the package history for supported FreeBSD versions.
 - **Collection** — Installed and checked for version on FreeBSD 16. Outside the signed desktop snapshot.
 - **Pending** — Build target only. No public package verified.
-- **Optional** — Optional package under development. Outside the desktop metapackage.
+- **Optional** — Separate from the desktop metapackage. Check the package history for availability.
 
 | Package history | BSD³ | Ports | Set | Purpose |
 |---|---|---|---|---|
@@ -43,6 +43,7 @@ Compared on 2026-12-13 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [drum-machine](https://bsd3.sh/packages/drum-machine/) | 1.0.0 | — | Available | Create and play drum beats |
 | [eartag](https://bsd3.sh/packages/eartag/) | 1.0.3 | — | Available | Edit audio file metadata |
 | [elastic](https://bsd3.sh/packages/elastic/) | 1.0.4 | — | Available | Design spring animations |
+| [electron45](https://bsd3.sh/packages/electron45/) | 45.8.1 | 45.7.0_1 | Optional | Electron 45 runtime for desktop applications on FreeBSD 16 amd64 |
 | [emblem](https://bsd3.sh/packages/emblem/) | 1.7.0 | — | Available | Generate project avatars |
 | [epiphany](https://bsd3.sh/packages/epiphany/) | 51.1 | 47.7_4 | Desktop | Extremely lightweight and simple web browser for GNOME |
 | [evolution](https://bsd3.sh/packages/evolution/) | 3.62.1 | 3.56.2_4 | Desktop | Integrated mail, calendar and address book distributed suite |
@@ -113,7 +114,7 @@ Compared on 2026-12-13 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [orca](https://bsd3.sh/packages/orca/) | 51.1 | 47.5_2 | Desktop | Scriptable screen reader |
 | [pangomm24](https://bsd3.sh/packages/pangomm24/) | 2.58.0 | 2.56.1 | Available | C++ bindings for Pango |
 | [paper-clip](https://bsd3.sh/packages/paper-clip/) | 5.5 | — | Available | Edit PDF metadata |
-| [papers](https://bsd3.sh/packages/papers/) | 51.1 | 48.9_7 | Desktop | View multipage documents |
+| [papers](https://bsd3.sh/packages/papers/) | 51.1 | 48.9_8 | Desktop | View multipage documents |
 | [polari](https://bsd3.sh/packages/polari/) | 50.0 | 46.0 | Available | Internet Relay Chat (IRC) client designed for GNOME |
 | [py312-gio-pyio](https://bsd3.sh/packages/py312-gio-pyio/) | 0.0.6 | — | Available | Use GIO files through Python file interfaces |
 | [py312-pykcs11](https://bsd3.sh/packages/py312-pykcs11/) | 1.5.21 | — | Available | Python bindings for PKCS11 modules |

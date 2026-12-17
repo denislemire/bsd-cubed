@@ -19,7 +19,7 @@ GROUPS = {
     'addon': ('Add-on', 'Separate signed repository. See the package history for supported FreeBSD versions.'),
     'collection': ('Collection', 'Installed and checked for version on FreeBSD 16. Outside the signed desktop snapshot.'),
     'pending': ('Pending', 'Build target only. No public package verified.'),
-    'optional': ('Optional', 'Optional package under development. Outside the desktop metapackage.'),
+    'optional': ('Optional', 'Separate from the desktop metapackage. Check the package history for availability.'),
 }
 
 
@@ -85,7 +85,12 @@ def generate(data):
             entries.append(f'<section><p class="eyebrow">{date} · {GROUPS[event["group"]][0]}</p>'
                            f'<h2>{escape(event["version"])}</h2><p>{escape(event["note"])}</p>{details}</section>')
         recipe = escape(package['recipe'])
-        if group == 'optional' or package.get('standalone'):
+        if group == 'optional' and 'builder_revision' in package:
+            rev = package['builder_revision']
+            if not re.fullmatch('[0-9a-f]{40}', rev):
+                raise ValueError(f'Expected a builder revision for {name}')
+            source = f'Separate build · <code>{origin}</code> · private builder revision <code>{rev}</code>'
+        elif group == 'optional' or package.get('standalone'):
             if package['recipe'] != name:
                 raise ValueError(f'Unexpected standalone recipe for {name}')
             makefile = ROOT / 'packaging/freebsd' / name / 'Makefile'
