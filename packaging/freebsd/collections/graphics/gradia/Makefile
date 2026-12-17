@@ -1,11 +1,10 @@
 PORTNAME=	gradia
-DISTVERSION=	1.13.0
-PORTREVISION=	1
+DISTVERSION=	1.14.0
 CATEGORIES=	graphics gnome
 USE_GITHUB=	yes
 GH_ACCOUNT=	AlexanderVanhee
 GH_PROJECT=	Gradia
-GH_TAGNAME=	v1.13.0
+GH_TAGNAME=	3ac3d8170233c835ea6b69f608a3d773c90950bb
 
 MAINTAINER=	denis@lemire.name
 COMMENT=	Annotate screenshots
@@ -29,6 +28,7 @@ GLIB_SCHEMAS=	be.alexandervanhee.gradia.gschema.xml
 MAKE_ENV+=	PYTHONDONTWRITEBYTECODE=1
 
 post-patch:
-	@${REINPLACE_CMD} -e "s|find_installation('python3')|find_installation('${PYTHON_CMD}')|g" ${WRKSRC}/meson.build
+	@${REINPLACE_CMD} -e "s|/app/|${LOCALBASE}/|g" \
+		-e "s|find_installation('python3')|find_installation('${PYTHON_CMD}')|g" ${WRKSRC}/meson.build
 
 .include <bsd.port.mk>
