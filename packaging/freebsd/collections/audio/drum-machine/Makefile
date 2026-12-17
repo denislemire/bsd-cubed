@@ -1,10 +1,10 @@
 PORTNAME=	drum-machine
-DISTVERSION=	1.0.0
+DISTVERSION=	2.2.0
 CATEGORIES=	audio gnome
 USE_GITHUB=	yes
 GH_ACCOUNT=	revisto
 GH_PROJECT=	drum-machine
-GH_TAGNAME=	v1.0.0
+GH_TAGNAME=	v2.2.0
 
 MAINTAINER=	denis@lemire.name
 COMMENT=	Create and play drum beats

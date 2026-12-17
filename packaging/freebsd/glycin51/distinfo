@@ -1,6 +1,6 @@
-TIMESTAMP = 1795478400
-SHA256 (gnome/glycin-2.2.3.tar.xz) = a767776442fce1fea7bda0178b4c443d241c33ac72e0ef83c6e06caeaaa7d9fa
-SIZE (gnome/glycin-2.2.3.tar.xz) = 7766192
+TIMESTAMP = 1797520601
+SHA256 (gnome/glycin-2.2.6.tar.xz) = 6a114aa1117ec2d7bd578c8cefd235d993304dedfd1a62575dc31be9a146b791
+SIZE (gnome/glycin-2.2.6.tar.xz) = 7768092
 SHA256 (gnome/rust/crates/adler2-2.0.1.crate) = 320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa
 SIZE (gnome/rust/crates/adler2-2.0.1.crate) = 13366
 SHA256 (gnome/rust/crates/ahash-0.8.12.crate) = 5a15f179cd60c4584b8a8c596927aadc462e27f2ca70c04e0071964a73ba7a75

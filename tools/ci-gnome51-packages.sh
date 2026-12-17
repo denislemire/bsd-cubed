@@ -143,7 +143,7 @@ schema_stage=$(make -C "$schema_port" PORTSDIR="$ports_root" \
     WRKDIRPREFIX="$work/build" -V STAGEDIR)
 schema_prefix=$(make -C "$schema_port" PORTSDIR="$ports_root" -V PREFIX)
 glib-compile-schemas --strict --dry-run "$schema_stage$schema_prefix/share/glib-2.0/schemas"
-[ "$(gjs -c 'print(imports.system.version)')" = 19001 ]
+[ "$(gjs -c 'print(imports.system.version)')" = 19002 ]
 gjs -c 'if (typeof imports.gi.GLib.get_monotonic_time() !== "number") imports.system.exit(1)'
 
 pkg install -y wayland-utils
@@ -156,7 +156,7 @@ cp "$work/runtime/"* "$runtime/"
 chown -R circleci "$runtime"
 status=0
 (cd "$runtime" && sudo -H -u circleci /usr/bin/env -i HOME=/home/circleci PATH="$PATH" \
-    timeout -k 5 90 dbus-run-session -- python3.12 ./check-shell.py ./native-window 51.1) || status=$?
+    timeout -k 5 90 dbus-run-session -- python3.12 ./check-shell.py ./native-window 51.2) || status=$?
 if [ -d "$runtime/dist/shell51" ]; then cp -R "$runtime/dist/shell51" "$out/runtime"; fi
 rm -rf "$runtime"
 [ "$status" -eq 0 ]

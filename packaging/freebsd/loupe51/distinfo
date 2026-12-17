@@ -1,6 +1,6 @@
-TIMESTAMP = 1795563583
-SHA256 (gnome/loupe-51.0.tar.xz) = 13fa9990565ef917902f777cfce091ab60adb8a114a9f6cca274dfc5c0aae661
-SIZE (gnome/loupe-51.0.tar.xz) = 413052
+TIMESTAMP = 1797520599
+SHA256 (gnome/loupe-51.2.tar.xz) = 64ae1f9b381227eada39cb659edf29656ff7e42348823391678fcc01cdac01b8
+SIZE (gnome/loupe-51.2.tar.xz) = 420160
 SHA256 (gnome/rust/crates/adler2-2.0.1.crate) = 320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa
 SIZE (gnome/rust/crates/adler2-2.0.1.crate) = 13366
 SHA256 (gnome/rust/crates/aho-corasick-1.1.5.crate) = c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba

@@ -1,5 +1,5 @@
 PORTNAME=	gnome-control-center
-DISTVERSION=	51.1
+DISTVERSION=	51.2.1
 CATEGORIES=	sysutils gnome
 MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome
@@ -13,7 +13,7 @@ LICENSE_COMB=	multi
 LICENSE_FILE_GPLv2+ =	${WRKSRC}/COPYING
 
 BUILD_DEPENDS=	blueprint-compiler>=0.19:devel/blueprint-compiler \
-		gnome-settings-daemon>=51.1:sysutils/gnome-settings-daemon \
+		gnome-settings-daemon>=51.2.1:sysutils/gnome-settings-daemon \
 		gsettings-desktop-schemas>=51.0:devel/gsettings-desktop-schemas \
 		tecla>0:x11/tecla
 BUILD_DEPENDS+=	accountsservice>=26.27.3:sysutils/accountsservice \
@@ -41,7 +41,7 @@ LIB_DEPENDS=	libwayland-client.so:graphics/wayland \
 		libgcr-4.so:security/gcr \
 		libgnutls.so:security/gnutls
 RUN_DEPENDS=	cantarell-fonts>=0:x11-fonts/cantarell-fonts \
-		gnome-settings-daemon>=51.1:sysutils/gnome-settings-daemon \
+		gnome-settings-daemon>=51.2.1:sysutils/gnome-settings-daemon \
 		gsettings-desktop-schemas>=51.0:devel/gsettings-desktop-schemas \
 		gnome-backgrounds>0:x11-themes/gnome-backgrounds \
 		tecla>0:x11/tecla \

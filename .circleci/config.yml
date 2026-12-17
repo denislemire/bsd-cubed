@@ -1,6 +1,9 @@
 version: 2.1
 
 parameters:
+  update-packages:
+    type: string
+    default: ""
   build-gnome51-packages:
     type: boolean
     default: false
@@ -8,6 +11,27 @@ parameters:
 # One disposable FreeBSD executor: bound peak RAM and preserve one coherent
 # candidate/source set. Hardware rollout and catalogue publication are separate.
 jobs:
+  update:
+    parameters:
+      major:
+        type: string
+      image:
+        type: string
+    machine:
+      image: << parameters.image >>
+    resource_class: freebsd.pkg-large-demand
+    environment:
+      MAJOR: << parameters.major >>
+      TARGETS: << pipeline.parameters.update-packages >>
+    steps:
+      - checkout
+      - run:
+          name: Build selected FreeBSD packages
+          no_output_timeout: 45m
+          command: sh tools/ci-update.sh
+      - store_artifacts:
+          path: dist/update
+          destination: update
   freebsd-build-test-package:
     environment:
       BSD3_USERSESSION: "yes"
@@ -137,9 +161,21 @@ jobs:
                   sh tools/publish-gnome51.sh
 
 workflows:
+  package-update:
+    when: << pipeline.parameters.update-packages >>
+    jobs:
+      - update:
+          name: update-15
+          major: "15"
+          image: freebsd-15.2
+      - update:
+          name: update-16
+          major: "16"
+          image: freebsd-16-current
   build:
     unless:
       or:
+        - << pipeline.parameters.update-packages >>
         - << pipeline.parameters.build-gnome51-packages >>
         - equal: [feat/gnome51-native, << pipeline.git.branch >>]
     jobs:

@@ -76,6 +76,13 @@
       "description": "Assistive Technology Service Provider Interface",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "2.62.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update at-spi2-core from 2.62.1 to 2.62.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "2.62.1",
           "date": "2026-12-17",
           "group": "signed",
@@ -278,6 +285,13 @@
       "stock": null,
       "description": "Native BSD³ GNOME 51 desktop session and applications",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "51.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update bsd3-gnome51-desktop from 51.1_3 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "51.1_3",
           "date": "2026-12-17",
@@ -552,6 +566,13 @@
       "description": "Create and play drum beats",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "2.2.0",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update drum-machine from 1.0.0 to 2.2.0 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "1.0.0",
           "date": "2026-12-17",
           "group": "signed",
@@ -636,6 +657,13 @@
       "description": "Extremely lightweight and simple web browser for GNOME",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "51.3",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update epiphany from 51.1 to 51.3 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "51.1",
           "date": "2026-12-17",
           "group": "desktop",
@@ -664,6 +692,13 @@
       "description": "Centralized access to appointments and contacts",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "3.62.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update evolution-data-server from 3.62.1 to 3.62.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "3.62.1",
           "date": "2026-12-17",
           "group": "signed",
@@ -684,6 +719,13 @@
       "stock": "3.56.2_4",
       "description": "Integrated mail, calendar and address book distributed suite",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "3.62.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update evolution from 3.62.1 to 3.62.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "3.62.1",
           "date": "2026-12-17",
@@ -769,6 +811,13 @@
       "description": "GNOME display manager with native FreeBSD seat and session support",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "51.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update gdm from 51.0_4 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "51.0_4",
           "date": "2026-12-17",
           "group": "desktop",
@@ -810,6 +859,13 @@
       "stock": "1.82.3",
       "description": "GNOME Javascript binding",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "1.90.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update gjs from 1.90.1 to 1.90.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "1.90.1",
           "date": "2026-12-17",
@@ -853,6 +909,13 @@
       "description": "Some useful routines of C programming (current stable version)",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "2.90.2,2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update glib from 2.90.1,2 to 2.90.2,2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "2.90.1,2",
           "date": "2026-12-17",
           "group": "signed",
@@ -873,6 +936,13 @@
       "stock": null,
       "description": "Image loading and metadata libraries for GNOME",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "2.2.6",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update glycin from 2.2.3_1 to 2.2.6 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "2.2.3_1",
           "date": "2026-12-17",
@@ -1105,6 +1175,13 @@
       "description": "Control center for the GNOME desktop",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "51.2.1",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update gnome-control-center from 51.1 to 51.2.1 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "51.1",
           "date": "2026-12-17",
           "group": "desktop",
@@ -1274,6 +1351,13 @@
       "description": "Map application for GNOME",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "51.3",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update gnome-maps from 51.2 to 51.3 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "51.2",
           "date": "2026-12-17",
           "group": "desktop",
@@ -1421,6 +1505,13 @@
       "description": "Next generation GNOME desktop shell",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "51.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update gnome-shell from 51.1_5 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "51.1_5",
           "date": "2026-12-17",
           "group": "desktop",
@@ -1526,6 +1617,13 @@
       "description": "GNOME user documentation",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "51.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update gnome-user-docs from 51.0 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "51.0",
           "date": "2026-12-17",
           "group": "desktop",
@@ -1609,6 +1707,13 @@
       "stock": "4.22.5_1",
       "description": "Gimp Toolkit for X11 GUI (current stable version)",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "4.24.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update gtk4 from 4.24.1_1 to 4.24.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "4.24.1_1",
           "date": "2026-12-17",
@@ -1694,6 +1799,13 @@
       "description": "Intelligent Input Bus for Unix-like systems",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "1.5.35",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update ibus from 1.5.34_2 to 1.5.35 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "1.5.34_2",
           "date": "2026-12-17",
           "group": "desktop",
@@ -1756,6 +1868,13 @@
       "stock": "0.4.0",
       "description": "cloudproviders integration API",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "0.4.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update libcloudproviders from 0.4.1 to 0.4.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "0.4.1",
           "date": "2026-12-17",
@@ -1820,6 +1939,13 @@
       "description": "GTK4 widget to display maps",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "1.7.1",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update libshumate from 1.7.0 to 1.7.1 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "1.7.0",
           "date": "2026-12-17",
           "group": "signed",
@@ -1840,6 +1966,13 @@
       "stock": "3.7.3_1",
       "description": "HTTP client/server library for GNOME",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "3.8.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update libsoup3 from 3.8.0 to 3.8.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "3.8.0",
           "date": "2026-12-17",
@@ -1883,6 +2016,13 @@
       "description": "GNOME image viewer",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "51.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update loupe from 51.0 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "51.0",
           "date": "2026-12-17",
           "group": "desktop",
@@ -1904,6 +2044,13 @@
       "description": "Window and compositing manager based on Clutter",
       "history": [
         {
+          "date": "2026-12-17",
+          "version": "51.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update mutter from 51.1_1 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
+        {
           "version": "51.1_1",
           "date": "2026-12-17",
           "group": "desktop",
@@ -1924,6 +2071,13 @@
       "stock": "47.6_2",
       "description": "File manager for the GNOME desktop",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "51.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update nautilus from 51.1 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "51.1",
           "date": "2026-12-17",
@@ -1966,6 +2120,13 @@
       "stock": "47.5_2",
       "description": "Scriptable screen reader",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "51.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update orca from 51.1 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "51.1",
           "date": "2026-12-17",
@@ -2134,6 +2295,13 @@
       "stock": null,
       "description": "Generate and solve Sudoku puzzles in Python",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "2.1.0",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update py312-sudoku-engine from 2.0.0 to 2.1.0 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -2344,6 +2512,13 @@
       "stock": "2.46.6_10",
       "description": "Opensource browser engine using the GTK 3 toolkit",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "2.54.5",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update webkit2-gtk_60 from 2.54.3_1 to 2.54.5 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "2.54.3_1",
           "date": "2026-12-17",
@@ -2581,6 +2756,13 @@
       "ref": "74c7d6937f35380161d92d44568811cc9c469f0f",
       "guide": "wallpaper",
       "history": [
+        {
+          "date": "2026-12-17",
+          "version": "1.22.2",
+          "group": "pending",
+          "section": "maintenance",
+          "note": "Update xdg-desktop-portal from 1.22.1_3 to 1.22.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+        },
         {
           "version": "1.22.1_3",
           "date": "2026-12-17",

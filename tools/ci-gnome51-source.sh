@@ -37,9 +37,9 @@ apply_patch()
     printf 'Applying %s to %s\n' "$2" "$1"
     (cd "$work/$1" && patch -F 0 -p1 <"$patches/$2")
 }
-apply_patch mutter-51.1 mutter-login.patch
-apply_patch mutter-51.1 mutter-freebsd.patch
-apply_patch gnome-shell-51.1 shell-native.patch
+apply_patch mutter-51.2 mutter-login.patch
+apply_patch mutter-51.2 mutter-freebsd.patch
+apply_patch gnome-shell-51.2 shell-native.patch
 apply_patch gnome-session-51.0 session-native.patch
 
 # Exercise the real upstream class and existing ConsoleKit fixture on a private bus.
