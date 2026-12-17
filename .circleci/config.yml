@@ -12,8 +12,7 @@ parameters:
     type: boolean
     default: false
 
-# One disposable FreeBSD executor: bound peak RAM and preserve one coherent
-# candidate/source set. Hardware rollout and catalogue publication are separate.
+# Each update job has its own disposable machine. Signing and promotion stay separate.
 jobs:
   update:
     parameters:
@@ -130,8 +129,9 @@ jobs:
     environment:
       BSD3_USERSESSION: "yes"
       PYTHON: /usr/local/bin/python3.12
-      BSD3_CI_PORTS_ROOT: /var/tmp/bsd3-ci-ports
-      PORTSDIR: /var/tmp/bsd3-ci-ports
+      # Flavor QA invokes make through env -i, which uses the default ports path.
+      BSD3_CI_PORTS_ROOT: /usr/ports
+      PORTSDIR: /usr/ports
     machine:
       image: freebsd-15.1:current
     resource_class: freebsd.medium
@@ -147,7 +147,7 @@ jobs:
           name: Prepare the pinned ports tree and native session providers
           no_output_timeout: 30m
           command: |
-            sh tools/ci-ports-tree.sh "$BSD3_CI_PORTS_ROOT" "$(cat packaging/freebsd/mutter49/PORTS_REVISION)"
+            sh tools/ci-ports-tree.sh "$BSD3_CI_PORTS_ROOT" "$(cat packaging/freebsd/gnome51/PORTS_REVISION)"
             sh tools/ci-consolekit.sh
             sh tools/ci-user-session.sh
             sh tools/ci-port.sh

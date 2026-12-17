@@ -26,7 +26,7 @@ export ASSUME_ALWAYS_YES=yes
 "$pkg" install -Uy git python312 pkgconf meson ninja gettext-tools bison
 # Binary Rust on both builders is still 1.99.1. Keep the previous
 # framework for the Rust targets until the package repositories catch up.
-revision=233a38c3718e2e2b6a03719ae1e886d56c4ef614
+revision=$(cat packaging/freebsd/gnome51/PORTS_REVISION)
 case " $TARGETS " in
     *" glycin "*|*" loupe "*) revision=a8538d16cf9235f4b9d04c18356a8e73167810b3 ;;
 esac
