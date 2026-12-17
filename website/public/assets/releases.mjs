@@ -1,6 +1,3 @@
-const state = document.querySelector('#release-state');
-const details = document.querySelector('#release-details');
-
 function addElement(parent, tag, content, className) {
   const element = document.createElement(tag);
   if (content) element.textContent = content;
@@ -9,15 +6,15 @@ function addElement(parent, tag, content, className) {
   return element;
 }
 
-function renderRelease(release) {
+function renderRelease(release, major, state, details) {
   if (!/^[a-f\d]{40}-[1-9]\d*$/.test(release.snapshot) ||
       !/^[a-f\d]{64}$/.test(release.keySha256) ||
-      !/^FreeBSD:15:amd64$/.test(release.abi) ||
+      release.abi !== `FreeBSD:${major}:amd64` ||
       typeof release.base !== 'string') {
     throw new Error('Unrecognized release manifest');
   }
-  const baseURL = `https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/${release.snapshot}`;
-  state.textContent = release.kind === 'laptop-preview' ? 'Signed desktop preview' : 'Signed snapshot';
+  const baseURL = `https://pkg.bsd3.sh/${release.abi}/gnome51/snapshots/${release.snapshot}`;
+  state.textContent = release.kind === 'laptop-preview' ? 'Signed laptop preview' : 'Signed snapshot';
   details.replaceChildren();
 
   const specs = addElement(details, 'dl', '', 'release-specs');
@@ -32,11 +29,12 @@ function renderRelease(release) {
   }
 
   if (release.kind === 'laptop-preview') {
-    addElement(details, 'p', 'The preview ships the standard GNOME-style greeter.');
+    addElement(details, 'p', 'This preview is based on the package versions running on the tested laptop. It uses the packaged GNOME-style greeter and leaves the laptop’s local theme and settings out.');
   }
   addElement(details, 'p', 'After booting the trial environment from the handbook, run this setup block as root. Keep your official FreeBSD latest repository enabled for dependencies.');
   const code = addElement(addElement(details, 'pre'), 'code');
   code.textContent = [
+    `test "$(pkg config ABI)" = '${release.abi}' &&`,
     'work=$(mktemp -d) &&',
     `  fetch -o "$work/bsd3.pub" ${baseURL}/bsd3.pub &&`,
     `  test "$(sha256 -q "$work/bsd3.pub")" = "${release.keySha256}" &&`,
@@ -62,12 +60,18 @@ function renderRelease(release) {
   }
 }
 
-try {
-  const response = await fetch('/api/releases', { headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error('Release service unavailable');
-  const { release } = await response.json();
-  if (release) renderRelease(release);
-} catch {
-  const message = document.querySelector('#release-message') ?? addElement(details, 'p');
-  message.textContent = 'Release information is temporarily unavailable. Try again shortly.';
+async function loadRelease(major) {
+  const state = document.querySelector(`#release-${major}-state`);
+  const details = document.querySelector(`#release-${major}-details`);
+  try {
+    const response = await fetch(`/api/releases?major=${major}`, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('Release service unavailable');
+    const { release } = await response.json();
+    if (release) renderRelease(release, major, state, details);
+  } catch {
+    const message = document.querySelector(`#release-${major}-message`) ?? addElement(details, 'p');
+    message.textContent = 'Release information is temporarily unavailable. Try again shortly.';
+  }
 }
+
+await Promise.all(['15', '16'].map(loadRelease));

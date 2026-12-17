@@ -22,6 +22,12 @@
     <p class="lead">What changed in the desktop preview, optional packages and ports under development.</p>
   </header>
   <div class="prose changes">
+    <section id="dual">
+      <p class="eyebrow"><time datetime="2026-12-17">17 December 2026</time> · FreeBSD 15.2-RELEASE and 16-CURRENT · amd64</p>
+      <h2>GNOME 51 desktop packages for both FreeBSD versions</h2>
+      <p>Choose the <a href="/releases/">signed snapshot for your ABI</a>. Each contains 121 packages. Desktop 51.1_3 pulls in the wallpaper fix for Files. The new glycin package records its library version so applications can find it at runtime.</p>
+      <p>Install <a href="/handbook/#airwave">Airwave</a>, <a href="/handbook/#wireguard">WireGuard Quick Settings</a> or <a href="/handbook/#gmarkdown">GMarkdown</a> separately from the same repository.</p>
+    </section>
     <section id="wallpaper">
       <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Published add-on · FreeBSD 16 amd64</p>
       <h2><a href="/packages/xdg-desktop-portal/">Restore Set Background in Files</a></h2>
@@ -31,10 +37,10 @@
       <p>Upgrade the frontend and log out and back in. See the <a href="/handbook/#wallpaper">wallpaper instructions</a>.</p>
     </section>
     <section id="gmarkdown">
-      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Pending · FreeBSD 15 and 16 amd64</p>
+      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Released 17 December · FreeBSD 15 and 16 amd64</p>
       <h2><a href="/packages/gmarkdown/">Read Markdown with GMarkdown</a></h2>
       <p>The optional <code>gmarkdown-0.1.0_2</code> port includes <a href="https://github.com/denislemire/gmarkdown/pull/1">GMarkdown PR #1</a>. Its <a href="/handbook/#gmarkdown">welcome page</a> follows the desktop theme and demonstrates the same formatting used for your documents.</p>
-      <p>Quit and reopen the app after upgrading. The port built on FreeBSD 16 amd64 and both themes were checked in an isolated session. FreeBSD 15 validation and public packages are pending.</p>
+      <p>Quit and reopen the app after upgrading. The port built on FreeBSD 16 amd64 and both themes were checked in an isolated session. Both signed snapshots include the package.</p>
     </section>
     <section id="epiphany49">
       <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Pending · FreeBSD 15 amd64</p>
@@ -42,16 +48,16 @@
       <p><code>epiphany-49.9.1_1</code> initializes cancellation support before asynchronous work starts. <a href="https://github.com/denislemire/bsd-cubed/pull/41">PR #41</a> tracks the startup failure in the GNOME 49 test session. This build is for validation only. GNOME 51 users keep Epiphany 51.1.</p>
     </section>
     <section id="bsd3ctl">
-      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Pending · FreeBSD 15 and 16 amd64</p>
+      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Released 17 December · FreeBSD 15 and 16 amd64</p>
       <h2><a href="/packages/bsd-cubed/">Inspect sessions with bsd3ctl</a></h2>
       <p><code>bsd-cubed-0.2.0.a3_10</code> adds four read-only commands in commit <code>4e5ab2e</code>. Run <code>bsd3ctl status</code> for a summary and <code>bsd3ctl doctor</code> to check the services. Use <code>bsd3ctl sessions</code> and <code>bsd3ctl seats</code> for details.</p>
-      <p>The client works with the previous daemon on FreeBSD 16. No daemon restart is needed to use the CLI. Allow a normal reboot to activate daemon changes. FreeBSD 15 testing and public release are pending.</p>
+      <p>The client works with the previous daemon on FreeBSD 16. No daemon restart is needed to use the CLI. Allow a normal reboot to activate daemon changes.</p>
     </section>
     <section id="bridge">
-      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Pending · FreeBSD 15 and 16 amd64</p>
+      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Released 17 December · FreeBSD 15 and 16 amd64</p>
       <h2><a href="/packages/bsd-cubed/">Session and device handling</a></h2>
       <p><code>bsd-cubed-0.2.0.a3_9</code> checks session membership before sending device descriptors and rejects ambiguous seats. Slow session enumeration no longer holds up controller requests. The <a href="/packages/consolekit2/">ConsoleKit 2.0.0_6</a> overlay retries VT operations when the console descriptor becomes unusable.</p>
-      <p><a href="/packages/bsd-cubed/">Bridge changelog</a> · FreeBSD 16 private-bus and bridge package checks passed. Stay on the signed preview pending FreeBSD 15 and live upgrade checks.</p>
+      <p><a href="/packages/bsd-cubed/">Bridge changelog</a> · FreeBSD 16 private-bus and bridge package checks passed.</p>
     </section>
     <section id="omnibook-hotkeys">
       <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Pending · FreeBSD 15 and 16 amd64</p>
@@ -60,16 +66,16 @@
       <p><a href="/packages/omnibook-hotkeys/#recipe">Port details and setup</a> · Local checks on FreeBSD 16. FreeBSD 15 and hardware qualification remain open.</p>
     </section>
     <section id="bsd3-wireguard">
-      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Pending · FreeBSD 15 and 16 amd64</p>
+      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Released 17 December · FreeBSD 15 and 16 amd64</p>
       <h2><a href="/packages/bsd3-wireguard/">WireGuard in Quick Settings</a></h2>
       <p><code>bsd3-wireguard-0.1.0</code> adds a GNOME 51 tile for the system wg0 profile. Review the example sudoers policy before enabling it. Wi-Fi automation requires Airwave and a home network name. Policy tests and an isolated Shell preview exclude live tunnel changes.</p>
-      <p><a href="/packages/bsd3-wireguard/#recipe">Port details and setup</a> · Local checks on FreeBSD 16. FreeBSD 15 and hardware qualification remain open.</p>
+      <p><a href="/packages/bsd3-wireguard/#recipe">Port details and setup</a> · Local checks on FreeBSD 16. Hardware qualification remains open.</p>
     </section>
     <section id="freebsd-airwave">
-      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Pending · FreeBSD 15 and 16 amd64</p>
+      <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Released 17 December · FreeBSD 15 and 16 amd64</p>
       <h2><a href="/packages/freebsd-airwave/">Airwave Wi-Fi controls for GNOME</a></h2>
       <p><code>freebsd-airwave-0.1.0.a4_2</code> packages the native GTK client, GNOME Shell tile and unprivileged service from Airwave 3df70f4. Configure the supplicant group before enabling the service.</p>
-      <p><a href="/packages/freebsd-airwave/#recipe">Port details and setup</a> · Local checks on FreeBSD 16. FreeBSD 15 and hardware qualification remain open.</p>
+      <p><a href="/packages/freebsd-airwave/#recipe">Port details and setup</a> · Local checks on FreeBSD 16. Hardware qualification remains open.</p>
     </section>
     <section id="gnome-disks">
       <p class="eyebrow"><time datetime="2026-12-12">12 December 2026</time> · Published add-on</p>
@@ -86,7 +92,7 @@ pkg install -n gnome-disk-utility</code></pre>
       <p>If the plan selects 46.1_1 and the dependency changes look right, run <code>pkg install gnome-disk-utility</code> and reopen Disks.</p>
     </section>
     <section id="junction">
-      <p class="eyebrow"><time datetime="2026-12-11">11 December 2026</time> · Pending publication</p>
+      <p class="eyebrow"><time datetime="2026-12-11">11 December 2026</time> · Released 17 December</p>
       <h2>Junction gets a distinct package name</h2>
       <p>The link chooser is now <code>gnome-junction-1.13</code> in the <a href="https://github.com/denislemire/bsd-cubed/commit/e86aafd">FreeBSD 15</a> and <a href="https://github.com/denislemire/bsd-cubed/commit/179e63d">FreeBSD 16</a> amd64 build plans. This lets it coexist with the Junction font.</p>
     </section>

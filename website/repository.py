@@ -13,10 +13,12 @@ import tempfile
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-ABI = 'FreeBSD:15:amd64'
+BASES = {
+    'FreeBSD:15:amd64': r'15[.]\d+-(?:STABLE|RELEASE(?:-p\d+)?)',
+    'FreeBSD:16:amd64': r'16[.]\d+-CURRENT',
+}
 ORIGIN = 'https://pkg.bsd3.sh'
 BUCKET = 'bsd3-packages'
-PREFIX = f'{ABI}/gnome51/snapshots'
 SNAPSHOT = re.compile(r'[0-9a-f]{40}-[1-9][0-9]*')
 SHA256 = re.compile(r'[0-9a-f]{64}')
 REQUIRED_PACKAGES = {'bsd3-gnome51-desktop', 'bsd-cubed', 'gdm', 'gnome-shell', 'mutter'}
@@ -49,15 +51,21 @@ def package_checksums(report):
     result = {}
     for line in report.read_text().splitlines():
         sha, name = line.split(maxsplit=1)
-        name = name.removeprefix('./')
+        name = name.removeprefix('./').removeprefix('All/')
         if not SHA256.fullmatch(sha) or not re.fullmatch(r'[A-Za-z0-9_.+,-]+\.pkg', name) or name in result:
             raise ValueError(f'Invalid package checksum row in {report.name}')
         result[name] = sha
     return result
 
 
-def snapshot_url(snapshot):
-    return f'{ORIGIN}/{PREFIX}/{snapshot}'
+def manifest_key(abi):
+    if abi not in BASES:
+        raise ValueError('Unsupported package ABI')
+    return 'releases.json' if abi == 'FreeBSD:15:amd64' else 'releases-16.json'
+
+
+def snapshot_url(snapshot, abi):
+    return f'{ORIGIN}/{abi}/gnome51/snapshots/{snapshot}'
 
 
 def repo_config(url, public_key):
@@ -70,7 +78,16 @@ def repo_config(url, public_key):
     )
 
 
-def verify_catalog(url, snapshot_dir):
+def verify_catalog(url, snapshot_dir, abi):
+    # Simulate the exact target userland in a private, fetch-only pkg database.
+    versions = set()
+    for package in (snapshot_dir / 'All').glob('*.pkg'):
+        annotations = run('pkg', 'query', '-F', str(package), '%At=%Av', capture_output=True)
+        for line in annotations.splitlines():
+            if line.startswith('FreeBSD_version='):
+                versions.add(int(line.split('=', 1)[1]))
+    if not versions or any(v // 100000 != int(abi.split(':')[1]) for v in versions):
+        raise ValueError('Missing or mismatched FreeBSD package version')
     with tempfile.TemporaryDirectory(prefix='bsd3-client-') as directory:
         client = Path(directory)
         repos = client / 'repos'
@@ -79,7 +96,8 @@ def verify_catalog(url, snapshot_dir):
         shutil.copyfile(snapshot_dir / 'bsd3.pub', public_key)
         (repos / 'BSD3.conf').write_text(repo_config(url, public_key))
         (client / 'db').mkdir()
-        pkg = ('pkg', '-o', 'INSTALL_AS_USER=yes', '-o', f'PKG_DBDIR={client / "db"}',
+        pkg = ('pkg', '-o', f'ABI={abi}', '-o', f'OSVERSION={max(versions)}',
+               '-o', 'INSTALL_AS_USER=yes', '-o', f'PKG_DBDIR={client / "db"}',
                '-o', f'PKG_CACHEDIR={client / "cache"}', '-R', str(repos))
         run(*pkg, 'update', '-fr', 'BSD3')
         names = set(run(*pkg, 'rquery', '-aU', '-r', 'BSD3', '%n', capture_output=True).splitlines())
@@ -107,8 +125,11 @@ def prepare(args):
     provenance = (ci / 'provenance.txt').read_text().splitlines()
     if not provenance or args.snapshot.split('-')[0] not in provenance:
         raise ValueError('The source revision does not match the recorded source provenance')
-    if not re.fullmatch(r'15\.\d+-STABLE', provenance[0]):
-        raise ValueError('Expected a FreeBSD 15-STABLE build')
+    abi = args.abi
+    if provenance[0].startswith('FreeBSD ') and len(provenance[0].split()) >= 3:
+        provenance[0] = provenance[0].split()[2]
+    if not re.fullmatch(BASES[abi], provenance[0]):
+        raise ValueError(f'Build base does not match {abi}')
 
     sources = regular_files(ci / 'sources')
     if not (ci / 'sources' / 'bsd-cubed-recipes.tar.gz').is_file() or len(sources) < 2:
@@ -128,8 +149,8 @@ def prepare(args):
             shutil.copyfile(path, target)
             if digest(target) != expected[path.name]:
                 raise ValueError(f'Input checksum mismatch: {path.name}')
-            name, version, abi = run('pkg', 'query', '-F', str(target), '%n %v %q', capture_output=True).split()
-            if abi not in {ABI, 'FreeBSD:15:*'} or name in names:
+            name, version, package_abi = run('pkg', 'query', '-F', str(target), '%n %v %q', capture_output=True).split()
+            if package_abi not in {abi, abi.removesuffix('amd64') + '*'} or name in names:
                 raise ValueError(f'Unexpected ABI or duplicate package: {path.name}')
             if name in {'bsd3-gnome51-desktop', 'gdm', 'gnome-shell', 'mutter'} and not version.startswith('51.'):
                 raise ValueError(f'Expected GNOME 51 package: {path.name}')
@@ -137,13 +158,13 @@ def prepare(args):
         if not REQUIRED_PACKAGES <= names:
             raise ValueError('The input lacks one or more GNOME 51 desktop packages')
 
-        run('pkg', 'repo', str(snapshot), f'rsa:{key}')
+        run('pkg', 'repo', '.', f'rsa:{key}', cwd=snapshot)
         if not all((snapshot / name).is_file() for name in CATALOG):
             raise ValueError('pkg did not generate the expected signed catalogs')
 
         public_key = snapshot / 'bsd3.pub'
         run('openssl', 'pkey', '-in', str(key), '-pubout', '-out', str(public_key))
-        (snapshot / 'BSD3.conf').write_text(repo_config(snapshot_url(args.snapshot), '/usr/local/etc/pkg/keys/bsd3.pub'))
+        (snapshot / 'BSD3.conf').write_text(repo_config(snapshot_url(args.snapshot, abi), '/usr/local/etc/pkg/keys/bsd3.pub'))
         for name in ('provenance.txt', 'SHA256SUMS'):
             shutil.copyfile(ci / name, snapshot / name)
 
@@ -153,16 +174,16 @@ def prepare(args):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
             relative = target.relative_to(snapshot).as_posix()
-            source_index.append({'file': relative, 'url': f'{snapshot_url(args.snapshot)}/{quote(relative)}', 'sha256': digest(target)})
+            source_index.append({'file': relative, 'url': f'{snapshot_url(args.snapshot, abi)}/{quote(relative)}', 'sha256': digest(target)})
         (snapshot / 'sources.json').write_text(json.dumps(source_index, indent=2) + '\n')
         (stage / 'releases.json').write_text(json.dumps({'release': {
-            'abi': ABI,
+            'abi': abi,
             'kind': args.kind,
             'base': provenance[0],
             'snapshot': args.snapshot,
             'keySha256': digest(public_key),
         }}, indent=2) + '\n')
-        verify_catalog(snapshot.as_uri(), snapshot)
+        verify_catalog(snapshot.as_uri(), snapshot, abi)
         stage.rename(args.output)
     print(f'Prepared signed snapshot at {args.output / args.snapshot}')
 
@@ -197,7 +218,9 @@ def publish(args):
     manifest = args.output / 'releases.json'
     release = json.loads(manifest.read_text())['release']
     identifier = release['snapshot']
-    if not SNAPSHOT.fullmatch(identifier) or release['abi'] != ABI:
+    abi = release['abi']
+    index = manifest_key(abi)
+    if not SNAPSHOT.fullmatch(identifier):
         raise ValueError('Invalid release manifest')
     snapshot = args.output / identifier
     paths = {path.relative_to(snapshot).as_posix(): path for path in regular_files(snapshot)}
@@ -206,7 +229,7 @@ def publish(args):
         raise ValueError('The staged snapshot is incomplete')
     if digest(snapshot / 'bsd3.pub') != release['keySha256']:
         raise ValueError('The staged public key does not match the release manifest')
-    if (snapshot / 'BSD3.conf').read_text() != repo_config(snapshot_url(identifier), '/usr/local/etc/pkg/keys/bsd3.pub'):
+    if (snapshot / 'BSD3.conf').read_text() != repo_config(snapshot_url(identifier, abi), '/usr/local/etc/pkg/keys/bsd3.pub'):
         raise ValueError('The staged package configuration does not match the snapshot')
     sources = json.loads((snapshot / 'sources.json').read_text())
     source_checksums = {}
@@ -221,11 +244,11 @@ def publish(args):
     for relative, expected_sha in checksums.items():
         if digest(paths[relative]) != expected_sha:
             raise ValueError(f'The staged object does not match its checksum: {relative}')
-    verify_catalog(snapshot.resolve().as_uri(), snapshot)
+    verify_catalog(snapshot.resolve().as_uri(), snapshot, abi)
 
-    previous = head(args.account, 'releases.json')
+    previous = head(args.account, index)
     for relative, path in paths.items():
-        key = f'{PREFIX}/{identifier}/{relative}'
+        key = f'{abi}/gnome51/snapshots/{identifier}/{relative}'
         sha = checksums.get(relative) or digest(path)
         content_type = 'application/json' if path.suffix == '.json' else 'application/octet-stream'
         result = put(args.account, path, key, 'public, max-age=31536000, immutable',
@@ -235,16 +258,16 @@ def publish(args):
             if not existing or existing['ContentLength'] != path.stat().st_size or existing.get('Metadata', {}).get('sha256') != sha:
                 raise ValueError(f'Could not upload immutable object {key}: {result.stderr.strip()}')
 
-    url = snapshot_url(identifier)
+    url = snapshot_url(identifier, abi)
     for name in ('bsd3.pub', 'BSD3.conf', 'sources.json', 'SHA256SUMS'):
         request = Request(f'{url}/{name}', headers={'User-Agent': 'BSD3 release verifier/1.0'})
         with urlopen(request, timeout=30) as response:
             if response.read() != (snapshot / name).read_bytes():
                 raise ValueError(f'Public snapshot verification failed for {name}')
-    verify_catalog(url, snapshot)
+    verify_catalog(url, snapshot, abi)
 
     condition = ('--if-match', previous['ETag']) if previous else ('--if-none-match', '*')
-    result = put(args.account, manifest, 'releases.json', 'no-store', condition, digest(manifest),
+    result = put(args.account, manifest, index, 'no-store', condition, digest(manifest),
                  content_type='application/json')
     if result.returncode:
         raise ValueError(f'Could not promote release manifest: {result.stderr.strip()}')
@@ -257,6 +280,7 @@ def main():
     stage = commands.add_parser('prepare')
     stage.add_argument('input', type=Path, help='package and source directory in dist/gnome51 format')
     stage.add_argument('output', type=Path, help='new output directory')
+    stage.add_argument('--abi', choices=BASES, default='FreeBSD:15:amd64')
     stage.add_argument('--snapshot', required=True, help='full Git revision and unique numeric build identifier')
     stage.add_argument('--kind', choices=('ci', 'laptop-preview'), default='ci')
     stage.add_argument('--signing-key', required=True, type=Path)

@@ -2,8 +2,9 @@
 
 `public/` contains the homepage, handbook, and releases page. Edit those
 files in this repository. The Worker in `src/worker.mjs` serves the
-release manifest from R2 at `/api/releases`. An empty bucket leaves the
-public release page in its pending state.
+release manifests from R2. The default `/api/releases` and `?major=15`
+read `releases.json`. The query `?major=16` reads `releases-16.json`.
+Run `node website/test-releases.mjs` from the project root to test routing.
 
 ## Deploy the site
 
@@ -40,8 +41,11 @@ identity across snapshots so installed clients can keep trusting it.
 
 ```sh
 python3.12 website/repository.py prepare /path/to/dist/gnome51 /path/to/staged-release \
-  --snapshot FULL_GIT_REVISION-CI_BUILD_NUMBER --signing-key /secure/path/repository.pem
+  --abi FreeBSD:15:amd64 --snapshot FULL_GIT_REVISION-CI_BUILD_NUMBER --signing-key /secure/path/repository.pem
 ```
+
+Prepare a separate output directory with `--abi FreeBSD:16:amd64` for
+the CURRENT build. The two manifests have independent promotion steps.
 
 Rehearse package selection in a clean matching FreeBSD environment
 with the stock dependency repository enabled. Qualify the package set

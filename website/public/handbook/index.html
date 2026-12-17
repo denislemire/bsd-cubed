@@ -24,9 +24,9 @@
     <article class="prose">
       <section id="compatibility"><h2>Compatibility</h2>
         <dl class="specs">
-          <div><dt>Signed desktop preview</dt><dd>FreeBSD 15.2-STABLE, amd64</dd></div>
+          <div><dt>Signed desktop preview</dt><dd>FreeBSD 15.2-RELEASE and 16-CURRENT, amd64</dd></div>
           <div><dt>Desktop</dt><dd>GNOME Shell and Mutter 51.1, GDM 51.0</dd></div>
-          <div><dt>Also running</dt><dd>FreeBSD 16-CURRENT amd64, separate build plan</dd></div>
+          <div><dt>Architecture</dt><dd>Use the snapshot matching the major version reported by <code>pkg config ABI</code></dd></div>
           <div><dt>Still open</dt><dd>Suspend and resume with a locked session, cameras and remote GDM login</dd></div>
         </dl>
         <p>The package ABI identifies the platform family. Use the tighter base compatibility notes on the <a href="/releases/">release page</a> when choosing a snapshot.</p>
@@ -43,7 +43,7 @@
         <p>GNOME Shell in GDM test mode with optional branding. The signed preview uses the standard greeter.</p>
       </section>
       <section id="prepare"><h2>Prepare FreeBSD</h2>
-        <p>Start from a working FreeBSD 15-STABLE amd64 console login. Verify your base and graphics support before changing the desktop. Run system configuration commands as root.</p>
+        <p>Start from a working FreeBSD 15.2-RELEASE or 16-CURRENT amd64 console login. Verify your base and graphics support before changing the desktop. Run system configuration commands as root.</p>
         <pre><code>freebsd-version -kru
 uname -m
 uname -K</code></pre>
@@ -59,7 +59,7 @@ reboot</code></pre>
       </section>
       <section id="install"><h2>Configure pkg and install</h2>
         <ol>
-          <li><p>On the <a href="/releases/#preview-title">GNOME 51 preview release</a>, copy the repository setup block. It fetches the preview’s public key, checks its SHA-256, and writes <code>/usr/local/etc/pkg/keys/bsd3.pub</code> and <code>/usr/local/etc/pkg/repos/BSD3.conf</code>. The configuration pins a signed snapshot.</p></li>
+          <li><p>On the <a href="/releases/">GNOME 51 preview release</a>, copy the repository setup block for your ABI. It fetches the preview’s public key, checks its SHA-256, and writes <code>/usr/local/etc/pkg/keys/bsd3.pub</code> and <code>/usr/local/etc/pkg/repos/BSD3.conf</code>. The configuration pins a signed snapshot.</p></li>
           <li><p>Keep the official FreeBSD ports repository enabled for dependencies and inspect its URL with <code>pkg -vv</code>. The preview was checked against <code>latest</code>. If yours points to <code>quarterly</code>, override the URL under the same repository name.</p>
             <details><summary>Example for the FreeBSD-ports repository</summary>
               <p>Save this in <code>/usr/local/etc/pkg/repos/FreeBSD-ports.conf</code>. Use your existing repository name if it differs.</p>
@@ -95,7 +95,7 @@ reboot</code></pre>
 gnome-shell --version</code></pre>
       </section>
       <section id="airwave"><h2>Wi-Fi with Airwave</h2>
-        <p><a href="/packages/freebsd-airwave/">freebsd-airwave</a> and <a href="/packages/bsd3-wireguard/">bsd3-wireguard</a> are optional ports awaiting publication. These steps assume the native packages are already installed. The desktop works without either one.</p>
+        <p><a href="/packages/freebsd-airwave/">freebsd-airwave</a> and <a href="/packages/bsd3-wireguard/">bsd3-wireguard</a> are available separately in both signed snapshots. After setting up the repository, run <code>pkg install freebsd-airwave</code> or <code>pkg install bsd3-wireguard</code> as root.</p>
         <p>Airwave uses the existing <code>wpa_supplicant</code> through an unprivileged service. The daemon checks D-Bus requests with PolicyKit. FreeBSD still handles addressing and DNS. Keep a console available and back up the supplicant configuration before changing it.</p>
         <p>As root, review any existing airwave account, then configure the service. Substitute the actual wireless interface.</p>
         <pre><code>/usr/local/libexec/airwave-setup-account
@@ -118,23 +118,12 @@ sysrc airwaved_enable=YES airwaved_interface=wlan0</code></pre>
         <p>A recent handshake means a peer exchanged keys in the last three minutes. It does not verify routing. Wi-Fi names can be imitated. This convenience feature provides no kill switch.</p>
       </section>
       <section id="wallpaper"><h2>Set a wallpaper in Files</h2>
-        <p>On FreeBSD 16 amd64, the <a href="/changelog/#wallpaper">BSD³ portal update</a> fixes a missing preview for local images. It replaces the portal frontend. Keep <code>xdg-desktop-portal-gnome</code> installed for the GNOME dialog.</p>
-        <p>For an existing FreeBSD 16 amd64 GNOME desktop, run this in a root shell. Check the signing key before installing the repository configuration. Stop if the fingerprint differs or the upgrade plan includes unexpected changes.</p>
-        <pre><code>repo=https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/collections/xdg-desktop-portal/snapshots/a1038ceead082a64a0f4212084ca2c851767f152-20261214050630
-key=$(mktemp)
-fetch -o "$key" "$repo/bsd3.pub"
-sha256 -q "$key"</code></pre>
-        <p>Expected SHA-256 <code>cdddad39b11ec420acc7fec6d6d6056b84a2e9266005116abfea81a1957104b6</code></p>
-        <pre><code>install -d /usr/local/etc/pkg/keys /usr/local/etc/pkg/repos
-install -m 0644 "$key" /usr/local/etc/pkg/keys/bsd3.pub
-fetch -o /usr/local/etc/pkg/repos/BSD3-Portal.conf "$repo/BSD3-Portal.conf"
-/usr/local/sbin/pkg update -r BSD3-Portal
-/usr/local/sbin/pkg install -n -r BSD3-Portal xdg-desktop-portal</code></pre>
-        <p>If the plan selects <code>1.22.1_3</code> and your dependencies are already installed, run <code>/usr/local/sbin/pkg install -r BSD3-Portal xdg-desktop-portal</code>.</p>
+        <p>Desktop <code>51.1_3</code> requires the patched <a href="/packages/xdg-desktop-portal/">xdg-desktop-portal</a> frontend and the GNOME backend on both FreeBSD versions. The frontend resolves the file descriptor that Files passes to the wallpaper dialog.</p>
+        <p>For an existing desktop, select the <a href="/releases/">new snapshot for your ABI</a> first. Review <code>pkg install -n bsd3-gnome51-desktop xdg-desktop-portal</code> and check that the frontend is at least <code>1.22.1_3</code>. Run the command without <code>-n</code> if the changes look right.</p>
         <p>After upgrading, log out and back in so the new portal starts. Right-click a local image in Files, choose <strong>Set as Background</strong> and confirm the preview.</p>
       </section>
       <section id="gmarkdown"><h2>Read Markdown with GMarkdown</h2>
-        <p><a href="/packages/gmarkdown/">GMarkdown</a> is an optional GNOME reader for Markdown files. The BSD³ package is pending publication. Once available, install it separately with <code>pkg install gmarkdown</code>.</p>
+        <p><a href="/packages/gmarkdown/">GMarkdown</a> is an optional GNOME reader for Markdown files. Install it separately with <code>pkg install gmarkdown</code>.</p>
         <img loading="lazy" src="/assets/gmarkdown.png" width="960" height="720" alt="GMarkdown in dark mode with keyboard shortcuts and a live preview tip">
         <p>Drop a README into the window or press <kbd>Ctrl+O</kbd>. Save in your editor to refresh the preview. Use <kbd>F9</kbd> for the outline and <kbd>Ctrl+Shift+P</kbd> to export a PDF.</p>
         <p>The introduction is a Markdown document. Edit <a href="https://github.com/denislemire/gmarkdown/blob/main/data/welcome.md">data/welcome.md</a> and rebuild the app to replace it.</p>

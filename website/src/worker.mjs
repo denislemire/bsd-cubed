@@ -12,7 +12,9 @@ export default {
     }
 
     try {
-      const manifest = await env.PACKAGES.get('releases.json');
+      const major = new URL(request.url).searchParams.get('major') ?? '15';
+      if (major !== '15' && major !== '16') return new Response(null, { status: 400, headers });
+      const manifest = await env.PACKAGES.get(major === '16' ? 'releases-16.json' : 'releases.json');
       const body = manifest ? manifest.body : '{"release":null}';
       return new Response(method === 'HEAD' ? null : body, {
         headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' },
