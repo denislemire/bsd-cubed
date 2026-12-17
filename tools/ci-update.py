@@ -57,14 +57,11 @@ def build_desktop(row):
     print(f'Checked {len(expected)} desktop providers')
 
 
-for row in rows:
+def build(row):
     name, version, origin, recipe, deps, stock, *opts = row
-    if name not in targets:
-        continue
     print(f'Building {name}-{version}', flush=True)
     if name == 'bsd3-gnome51-desktop':
-        build_desktop(row)
-        continue
+        return build_desktop(row)
     port = ports / origin
     source = recipes / recipe
     if name in ('glib', 'ibus'):
@@ -82,10 +79,42 @@ for row in rows:
     filename = f'{name}-{version}'
     if read(*make, '-V', 'PKGNAME') != filename:
         sys.exit(f'Unexpected PKGNAME for {name}')
-    run(*make, 'stage', 'check-plist', 'stage-qa', 'package')
+    log = out / (name + '.log')
+    with log.open('w') as stream:
+        cmd = [*make, 'stage', 'check-plist', 'stage-qa', 'package']
+        with sp.Popen(cmd, stdout=stream, stderr=sp.STDOUT) as proc:
+            while proc.poll() is None:
+                try:
+                    proc.wait(timeout=60)
+                except sp.TimeoutExpired:
+                    print(name, read('tail', '-1', log)[:140], flush=True)
+            if proc.returncode:
+                run('tail', '-60', log)
+                raise sp.CalledProcessError(proc.returncode, cmd)
+    log.unlink()
     path = out / 'All' / (filename + '.pkg')
     if read(pkg, 'query', '-F', path, '%n|%v|%o') != f'{name}|{version}|{origin}':
         sys.exit(f'Incorrect manifest for {name}')
     run(pkg, 'add', '-Af', path)
     run(pkg, 'lock', '-qy', name)
     run(*make, 'NOCLEANDEPENDS=yes', 'clean')
+
+# Preserve successful artifacts and report all independent failures.
+failed = set()
+for row in rows:
+    name = row[0]
+    if name not in targets:
+        continue
+    blocked = failed.intersection(row[4].split())
+    if blocked:
+        print(f'Skipping {name} after failure of {sorted(blocked)}', flush=True)
+        failed.add(name)
+        continue
+    try:
+        build(row)
+        print(f'Verified {name}-{row[1]}', flush=True)
+    except sp.CalledProcessError as exc:
+        failed.add(name)
+        print(f'Failed {name}: {exc}', flush=True)
+if failed:
+    sys.exit('Incomplete: ' + ' '.join(sorted(failed)))
