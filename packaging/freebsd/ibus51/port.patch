@@ -17,3 +17,22 @@
 +TIMESTAMP = 1797520602
 +SHA256 (ibus-1.5.35.tar.gz) = a4fe45deae5d751a3587a81deebe59e17962286f71af41675894fa2ab96f59f4
 +SIZE (ibus-1.5.35.tar.gz) = 4606046
+--- a/pkg-plist
++++ b/pkg-plist
+@@ -60,7 +60,7 @@
+ %%GTK4%%lib/gtk-4.0/4.0.0/immodules/libim-ibus.so
+ lib/libibus-1.0.so
+ lib/libibus-1.0.so.5
+-lib/libibus-1.0.so.5.0.534
++lib/libibus-1.0.so.5.0.535
+ libdata/pkgconfig/ibus-1.0.pc
+ %%GTK3%%%%EMOJI%%libexec/ibus-extension-gtk3
+ %%GTK3%%libexec/ibus-ui-gtk3
+@@ -382,6 +382,7 @@
+ %%NLS%%share/locale/kk/LC_MESSAGES/ibus10.mo
+ %%NLS%%share/locale/kn/LC_MESSAGES/ibus10.mo
+ %%NLS%%share/locale/ko/LC_MESSAGES/ibus10.mo
++%%NLS%%share/locale/lo/LC_MESSAGES/ibus10.mo
+ %%NLS%%share/locale/lv/LC_MESSAGES/ibus10.mo
+ %%NLS%%share/locale/ml/LC_MESSAGES/ibus10.mo
+ %%NLS%%share/locale/mn/LC_MESSAGES/ibus10.mo
