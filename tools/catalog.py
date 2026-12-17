@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'website/public'
 GIT = 'https://github.com/denislemire/bsd-cubed'
 GROUPS = {
-    'preview': ('Desktop', 'In the signed FreeBSD 15.2-STABLE amd64 preview.'),
+    'desktop': ('Desktop', 'The desktop metapackage, its direct dependencies and GDM for both amd64 releases.'),
+    'signed': ('Available', 'In both signed snapshots. Install separately or as a dependency.'),
+    'preview': ('Earlier preview', 'In the December 4 FreeBSD 15 preview.'),
     'addon': ('Add-on', 'Separate signed repository. See the package history for supported FreeBSD versions.'),
     'collection': ('Collection', 'Installed and checked for version on FreeBSD 16. Outside the signed desktop snapshot.'),
     'pending': ('Pending', 'Build target only. No public package verified.'),
@@ -29,7 +31,7 @@ def plan_entry(package):
 def generate(data):
     packages = data['packages']
     ports = data['ports']
-    snapshot = data['snapshot']
+    snapshots = data['snapshots']
     plans = ' · '.join(f'<a href="{GIT}/blob/{rev}/packaging/freebsd/gnome51/laptop.ports">FreeBSD {major}</a>'
                        for major, rev in data['sources'].items())
     shell = (WEB / 'changelog/index.html').read_text()
@@ -121,11 +123,12 @@ def generate(data):
     intro = ''.join(f'<li><strong>{title}</strong> — {note}</li>' for title, note in GROUPS.values())
     body = f'''<header class="page-heading"><p class="eyebrow">GNOME 51 · amd64</p>
 <h1>Packages</h1><p class="lead">Compare BSD³ with FreeBSD ports. Select a package for its changelog and source.</p></header>
-<div class="prose"><p>Build plans for {plans}. The <a href="/releases/">desktop preview</a> is one subset.</p>
+<div class="prose"><p>Build plans for {plans}. See <a href="/releases/">signed releases</a> for installation.</p>
 <details><summary>Package sets and version sources</summary><ul>{intro}</ul>
 <p>Compared with <a href="https://github.com/freebsd/freebsd-ports/tree/{ports}">ports on {data["as_of"]}</a>.
 A dash means no port at that origin. Matching versions can carry different patches.
-<a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/{snapshot}/SHA256SUMS">Desktop checksums</a></p></details></div>
+<a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/{snapshots["15"]}/SHA256SUMS">FreeBSD 15 checksums</a> ·
+<a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/{snapshots["16"]}/SHA256SUMS">FreeBSD 16 checksums</a></p></details></div>
 <div class="filters" hidden><label>Find <input type="search" placeholder="Name or purpose"></label>
 <label>Set <select id="set"><option value="">All packages</option>{choices}</select></label>
 <label>Compare <select id="change"><option value="">All versions</option><option value="different">All differences</option>
