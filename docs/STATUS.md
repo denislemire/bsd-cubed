@@ -1,16 +1,26 @@
 # What I have running
 
-Updated 13 December 2026. Dated notes in this directory are older lab
+Updated 17 December 2026. Dated notes in this directory are older lab
 scribbles. This page and the root README are the current story.
 
 ## GNOME 51 with GDM
 
 FreeBSD 16.0-CURRENT amd64 is running GDM 51.0_4, GNOME Shell 51.1_5,
-Mutter 51.1_1 and GNOME Session 51.0_1 with the _8 daemon,
+Mutter 51.1_1 and GNOME Session 51.0_1 with the 0.2.0.a3_10 daemon package,
 ConsoleKit 2.0.0_6 and Dinit 0.19.4. The maintainer reports reliable
 GDM login. Console switching and screen locking mostly work.
-Airwave 0.1.0.a4_1 is installed. The [catalog](PACKAGES.md) separates
+Airwave 0.1.0.a4_2 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
+
+### GNOME 51.2 upgrade trial, 17 December
+
+The running FreeBSD 16 environment `HPBSD-gnome51-ci-20261217`
+remains the normal boot choice. Its clone `HPBSD-gnome51.2-ci-20261217`
+received 27 upgrades from the [signed snapshot](https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/71c76221783cb7066c6ec426838166f380e85083-447/provenance.txt).
+The [build notes](GNOME51-UPDATE.md) record CI and toolchain details.
+Package locks and the custom GNOME Console build are preserved. The trial
+covers package checks before boot. GDM login, locking, VT switching and
+hardware on 51.2 still need interactive confirmation.
 
 ### Nautilus wallpaper, 13 December
 

@@ -2,8 +2,8 @@
   "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
   "as_of": "2026-12-17",
   "sources": {
-    "15": "c912d3845a00bcc45444cf84cc8d4681d3439c26",
-    "16": "c912d3845a00bcc45444cf84cc8d4681d3439c26"
+    "15": "71c76221783cb7066c6ec426838166f380e85083",
+    "16": "71c76221783cb7066c6ec426838166f380e85083"
   },
   "packages": {
     "accountsservice": {
@@ -78,9 +78,9 @@
         {
           "date": "2026-12-17",
           "version": "2.62.2",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update at-spi2-core from 2.62.1 to 2.62.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Fix a crash when an accessibility connection fails during startup. Add a Māori translation."
         },
         {
           "version": "2.62.1",
@@ -288,9 +288,9 @@
         {
           "date": "2026-12-17",
           "version": "51.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update bsd3-gnome51-desktop from 51.1_3 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Require GNOME Shell and Mutter 51.2, the updated WebKitGTK and the FreeBSD wallpaper portal. Electron and hardware-specific add-ons remain separate."
         },
         {
           "version": "51.1_3",
@@ -592,9 +592,9 @@
         {
           "date": "2026-12-17",
           "version": "2.2.0",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update drum-machine from 1.0.0 to 2.2.0 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Clear a pattern without losing custom samples, or restore all samples, tempo and volume to their defaults."
         },
         {
           "version": "1.0.0",
@@ -699,9 +699,9 @@
         {
           "date": "2026-12-17",
           "version": "51.3",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update epiphany from 51.1 to 51.3 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Fix crashes during autofill and language selection. Preserve escaped URLs in web apps and correct PIV client certificate selection."
         },
         {
           "version": "51.1",
@@ -734,9 +734,9 @@
         {
           "date": "2026-12-17",
           "version": "3.62.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update evolution from 3.62.1 to 3.62.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Avoid selecting incoming mail automatically. Fix weekly reminder intervals and a freeze when renaming a search folder source."
         },
         {
           "version": "3.62.1",
@@ -762,9 +762,9 @@
         {
           "date": "2026-12-17",
           "version": "3.62.2",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update evolution-data-server from 3.62.1 to 3.62.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Limit which local files calendar components can embed. Upgrade alongside Evolution."
         },
         {
           "version": "3.62.1",
@@ -877,9 +877,9 @@
         {
           "date": "2026-12-17",
           "version": "51.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update gdm from 51.0_4 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Upstream fixes an authentication bypass and a privilege escalation during reauthentication. FreeBSD exposure was not independently confirmed. Reboot to load the updated login manager."
         },
         {
           "version": "51.0_4",
@@ -926,9 +926,9 @@
         {
           "date": "2026-12-17",
           "version": "1.90.2",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update gjs from 1.90.1 to 1.90.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Fix handling of parallel coverage output and temporary directory cleanup in the JavaScript engine used by GNOME Shell."
         },
         {
           "version": "1.90.1",
@@ -954,9 +954,9 @@
         {
           "date": "2026-12-17",
           "version": "2.90.2,2",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update glib from 2.90.1,2 to 2.90.2,2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Include upstream security corrections, including a GRegex buffer fix and tighter D-Bus message handling. Restart applications to load the new library."
         },
         {
           "version": "2.90.1,2",
@@ -1003,9 +1003,9 @@
         {
           "date": "2026-12-17",
           "version": "2.2.6",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update glycin from 2.2.3_1 to 2.2.6 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Fix EXIF metadata reads and keep both FreeBSD library providers registered with pkg."
         },
         {
           "version": "2.2.3_1",
@@ -1266,9 +1266,9 @@
         {
           "date": "2026-12-17",
           "version": "51.2.1",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update gnome-control-center from 51.1 to 51.2.1 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Load parental controls asynchronously and keep the list of Settings panels available when that lookup fails."
         },
         {
           "version": "51.1",
@@ -1442,9 +1442,9 @@
         {
           "date": "2026-12-17",
           "version": "51.3",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update gnome-maps from 51.2 to 51.3 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Prioritize city labels more consistently and clear the location accuracy circle when the marker is hidden."
         },
         {
           "version": "51.2",
@@ -1575,9 +1575,9 @@
         {
           "date": "2026-12-17",
           "version": "51.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update gnome-shell from 51.1_5 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Remember keyboard backlight levels and avoid passing the space used to wake the lock screen into the password field. Start a new session after upgrading."
         },
         {
           "version": "51.1_5",
@@ -1708,9 +1708,9 @@
         {
           "date": "2026-12-17",
           "version": "51.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update gnome-user-docs from 51.0 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Refresh desktop help and include additional Bulgarian and Norwegian translations."
         },
         {
           "version": "51.0",
@@ -1757,9 +1757,9 @@
         {
           "date": "2026-12-17",
           "version": "1.14.0",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update the screenshot editor to the upstream commit used by Flathub and use the FreeBSD paths for OCR. FreeBSD 15 and 16 builds and runtime checks pending."
+          "note": "Use the GNOME 51 release pinned by Flathub and locate Tesseract and its language data under the FreeBSD prefix."
         },
         {
           "version": "1.13.0_1",
@@ -1806,9 +1806,9 @@
         {
           "date": "2026-12-17",
           "version": "4.24.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update gtk4 from 4.24.1_1 to 4.24.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Fix double-clicking partly visible files in list views. Restart open GTK applications after upgrading."
         },
         {
           "version": "4.24.1_1",
@@ -1897,9 +1897,9 @@
         {
           "date": "2026-12-17",
           "version": "1.5.35",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update ibus from 1.5.34_2 to 1.5.35 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Correct Wayland input serials and preedit cursor handling. Use the upstream GTK input-context recursion fix."
         },
         {
           "version": "1.5.34_2",
@@ -1967,9 +1967,9 @@
         {
           "date": "2026-12-17",
           "version": "0.4.2",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update libcloudproviders from 0.4.1 to 0.4.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Update the D-Bus interface prefix used by cloud file providers. Reopen Files after upgrading."
         },
         {
           "version": "0.4.1",
@@ -2037,9 +2037,9 @@
         {
           "date": "2026-12-17",
           "version": "1.7.1",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update libshumate from 1.7.0 to 1.7.1 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Fix crashes when swiping a moving map and when removing map sources. Restart Maps after upgrading."
         },
         {
           "version": "1.7.0",
@@ -2065,9 +2065,9 @@
         {
           "date": "2026-12-17",
           "version": "3.8.2",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update libsoup3 from 3.8.0 to 3.8.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Correct HSTS handling on redirects and TLS errors, and fix stalled HTTP/2 reads. Restart applications using the library."
         },
         {
           "version": "3.8.0",
@@ -2114,9 +2114,9 @@
         {
           "date": "2026-12-17",
           "version": "51.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update loupe from 51.0 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Restore image metadata loading with the updated glycin decoder and add Norwegian Nynorsk help."
         },
         {
           "version": "51.0",
@@ -2142,9 +2142,9 @@
         {
           "date": "2026-12-17",
           "version": "51.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update mutter from 51.1_1 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Improve capture frame rates and secondary GPU buffer updates. The new compositor takes effect at the next login."
         },
         {
           "version": "51.1_1",
@@ -2170,9 +2170,9 @@
         {
           "date": "2026-12-17",
           "version": "51.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update nautilus from 51.1 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Refresh Files translations. Install with the GTK and desktop portal updates for file activation and wallpaper handling."
         },
         {
           "version": "51.1",
@@ -2234,9 +2234,9 @@
         {
           "date": "2026-12-17",
           "version": "51.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update orca from 51.1 to 51.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Update screen reader extension loading and presenter settings. Restart Orca after upgrading."
         },
         {
           "version": "51.1",
@@ -2409,9 +2409,9 @@
         {
           "date": "2026-12-17",
           "version": "2.1.0",
-          "group": "pending",
+          "group": "signed",
           "section": "maintenance",
-          "note": "Update py312-sudoku-engine from 2.0.0 to 2.1.0 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Include the Hyper, Jigsaw and Killer puzzle engines in the Python library. Restart Sudoku to load it."
         },
         {
           "version": "2.0.0",
@@ -2626,9 +2626,9 @@
         {
           "date": "2026-12-17",
           "version": "2.54.5",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update webkit2-gtk_60 from 2.54.3_1 to 2.54.5 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Fix playback and rendering issues and include upstream BSD build corrections. Quit and reopen Web and other embedded browsers."
         },
         {
           "version": "2.54.3_1",
@@ -2698,9 +2698,9 @@
         {
           "date": "2026-12-17",
           "version": "1.22.2",
-          "group": "pending",
+          "group": "desktop",
           "section": "maintenance",
-          "note": "Update xdg-desktop-portal from 1.22.1_3 to 1.22.2 in the GNOME 51 maintenance build for FreeBSD 15 and 16 amd64. Awaiting native build and upgrade checks. Keep the current signed snapshot until publication."
+          "note": "Fix crashes and freezes when callers disconnect. Preserve native descriptor handling for Set as Background and recognize FreeBSD fusefs mounts."
         },
         {
           "version": "1.22.1_3",
@@ -2805,7 +2805,7 @@
     }
   },
   "snapshots": {
-    "15": "c912d3845a00bcc45444cf84cc8d4681d3439c26-3",
-    "16": "c912d3845a00bcc45444cf84cc8d4681d3439c26-2"
+    "15": "71c76221783cb7066c6ec426838166f380e85083-446",
+    "16": "71c76221783cb7066c6ec426838166f380e85083-447"
   }
 }

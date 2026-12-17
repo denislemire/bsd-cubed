@@ -23,9 +23,15 @@
   </header>
   <div class="prose changes">
     <section id="maintenance">
-      <p class="eyebrow"><time datetime="2026-12-17">17 December 2026</time> · FreeBSD 15.2-RELEASE and 16-CURRENT · amd64 · Pending</p>
+      <p class="eyebrow"><time datetime="2026-12-17">17 December 2026</time> · FreeBSD 15.2-RELEASE and 16-CURRENT · amd64 · Published</p>
       <h2>GNOME 51.2 maintenance builds</h2>
-      <p>The <a href="https://github.com/denislemire/bsd-cubed/tree/release/gnome51-dec17">candidate recipes</a> include fixes for portal disconnects, WebKit rendering and HTTP handling. Native builds and upgrade checks are pending. Keep your current signed repository.</p>
+      <p>Each signed snapshot updates 27 of 121 packages. GNOME Shell remembers the keyboard backlight level, Files opens partly visible items more reliably, and the desktop portal handles disconnects without freezing. The <a href="https://github.com/denislemire/bsd-cubed/tree/71c76221783cb7066c6ec426838166f380e85083/packaging/freebsd">FreeBSD recipes</a> retain the wallpaper fix.</p>
+      <p><a href="https://download.gnome.org/sources/gdm/51/gdm-51.2.news">GDM 51.2</a> addresses CVE-2026-132858 and CVE-2026-133445 upstream. <a href="https://download.gnome.org/sources/glib/2.90/glib-2.90.2.news">GLib 2.90.2</a> also includes security fixes. We have not established which issues affect FreeBSD.</p>
+      <p>Keep a boot environment for recovery. Use the <a href="/releases/">signed setup instructions</a> for your ABI to replace the pinned repository. Check <code>pkg lock -l</code> and review <code>pkg upgrade -n -r BSD3</code> before upgrading. Restore any locks you temporarily removed. Reboot to load the new GDM and desktop stack.</p>
+      <p>Both catalogues and the public package downloads were verified. The FreeBSD 16 portal passed PNG and AVIF descriptor checks on a private bus. Interactive login and hardware behavior still need testing.</p>
+      <p><a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/71c76221783cb7066c6ec426838166f380e85083-446/BSD3.conf">FreeBSD 15 configuration</a> · <a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/71c76221783cb7066c6ec426838166f380e85083-446/SHA256SUMS">Checksums</a> · <a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/71c76221783cb7066c6ec426838166f380e85083-446/provenance.txt">Build record</a></p>
+      <p><a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/71c76221783cb7066c6ec426838166f380e85083-447/BSD3.conf">FreeBSD 16 configuration</a> · <a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/71c76221783cb7066c6ec426838166f380e85083-447/SHA256SUMS">Checksums</a> · <a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/71c76221783cb7066c6ec426838166f380e85083-447/provenance.txt">Build record</a></p>
+      <details><summary>All 27 package versions</summary>
       <p><code>at-spi2-core-2.62.2</code>,
       <code>bsd3-gnome51-desktop-51.2</code>,
       <code>drum-machine-2.2.0</code>,
@@ -53,6 +59,7 @@
       <code>py312-sudoku-engine-2.1.0</code>,
       <code>webkit2-gtk_60-2.54.5</code>,
       <code>xdg-desktop-portal-1.22.2</code>.</p>
+      </details>
     </section>
     <section id="electron45">
       <p class="eyebrow"><time datetime="2026-12-17">17 December 2026</time> · FreeBSD 16-CURRENT amd64 · Optional</p>
@@ -63,8 +70,10 @@
     <section id="dual">
       <p class="eyebrow"><time datetime="2026-12-17">17 December 2026</time> · FreeBSD 15.2-RELEASE and 16-CURRENT · amd64</p>
       <h2>GNOME 51 desktop packages for both FreeBSD versions</h2>
-      <p>Choose the <a href="/releases/">signed snapshot for your ABI</a>. Each contains 121 packages. Desktop 51.1_3 pulls in the wallpaper fix for Files. The new glycin package records its library version so applications can find it at runtime.</p>
+      <p>The first two signed snapshots each contained 121 packages. Desktop 51.1_3 pulls in the wallpaper fix for Files. The new glycin package records its library version so applications can find it at runtime.</p>
       <p>Install <a href="/handbook/#airwave">Airwave</a>, <a href="/handbook/#wireguard">WireGuard Quick Settings</a> or <a href="/handbook/#gmarkdown">GMarkdown</a> separately from the same repository.</p>
+      <p><a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/c912d3845a00bcc45444cf84cc8d4681d3439c26-3/BSD3.conf">FreeBSD 15 configuration</a> · <a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/c912d3845a00bcc45444cf84cc8d4681d3439c26-3/SHA256SUMS">Checksums</a> · <a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/c912d3845a00bcc45444cf84cc8d4681d3439c26-3/provenance.txt">Build record</a></p>
+      <p><a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/c912d3845a00bcc45444cf84cc8d4681d3439c26-2/BSD3.conf">FreeBSD 16 configuration</a> · <a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/c912d3845a00bcc45444cf84cc8d4681d3439c26-2/SHA256SUMS">Checksums</a> · <a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/c912d3845a00bcc45444cf84cc8d4681d3439c26-2/provenance.txt">Build record</a></p>
     </section>
     <section id="wallpaper">
       <p class="eyebrow"><time datetime="2026-12-13">13 December 2026</time> · Published add-on · FreeBSD 16 amd64</p>

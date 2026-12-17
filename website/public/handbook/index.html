@@ -25,7 +25,7 @@
       <section id="compatibility"><h2>Compatibility</h2>
         <dl class="specs">
           <div><dt>Signed desktop preview</dt><dd>FreeBSD 15.2-RELEASE and 16-CURRENT, amd64</dd></div>
-          <div><dt>Desktop</dt><dd>GNOME Shell and Mutter 51.1, GDM 51.0</dd></div>
+          <div><dt>Desktop</dt><dd>GNOME Shell, Mutter and GDM 51.2</dd></div>
           <div><dt>Architecture</dt><dd>Use the snapshot matching the major version reported by <code>pkg config ABI</code></dd></div>
           <div><dt>Still open</dt><dd>Suspend and resume with a locked session, cameras and remote GDM login</dd></div>
         </dl>
@@ -118,8 +118,8 @@ sysrc airwaved_enable=YES airwaved_interface=wlan0</code></pre>
         <p>A recent handshake means a peer exchanged keys in the last three minutes. It does not verify routing. Wi-Fi names can be imitated. This convenience feature provides no kill switch.</p>
       </section>
       <section id="wallpaper"><h2>Set a wallpaper in Files</h2>
-        <p>Desktop <code>51.1_3</code> requires the patched <a href="/packages/xdg-desktop-portal/">xdg-desktop-portal</a> frontend and the GNOME backend on both FreeBSD versions. The frontend resolves the file descriptor that Files passes to the wallpaper dialog.</p>
-        <p>For an existing desktop, select the <a href="/releases/">new snapshot for your ABI</a> first. Review <code>pkg install -n bsd3-gnome51-desktop xdg-desktop-portal</code> and check that the frontend is at least <code>1.22.1_3</code>. Run the command without <code>-n</code> if the changes look right.</p>
+        <p>Desktop <code>51.2</code> requires the patched <a href="/packages/xdg-desktop-portal/">xdg-desktop-portal</a> frontend and the GNOME backend on both FreeBSD versions. The frontend resolves the file descriptor that Files passes to the wallpaper dialog.</p>
+        <p>For an existing desktop, select the <a href="/releases/">new snapshot for your ABI</a> first. Review <code>pkg install -n bsd3-gnome51-desktop xdg-desktop-portal</code> and check that the frontend is at least <code>1.22.2</code>. Run the command without <code>-n</code> if the changes look right.</p>
         <p>After upgrading, log out and back in so the new portal starts. Right-click a local image in Files, choose <strong>Set as Background</strong> and confirm the preview.</p>
       </section>
       <section id="gmarkdown"><h2>Read Markdown with GMarkdown</h2>
@@ -132,6 +132,7 @@ sysrc airwaved_enable=YES airwaved_interface=wlan0</code></pre>
         <p><a href="/packages/omnibook-hotkeys/">omnibook-hotkeys</a> is a separate port for HP OmniBook 5 SKU <code>B8MX7UA#ABL</code>. No metapackage pulls it in. Check <code>kenv smbios.system.sku</code> first. The package includes a PulseAudio LED listener and source for the kernel, keyboard light and GNOME changes. Follow the <a href="https://github.com/denislemire/omnibook-hotkeys">matched build instructions</a> in a test environment. Installation leaves the kernel and autostart untouched.</p>
       </section>
       <section id="upgrade"><h2>Upgrade and rollback</h2>
+        <p>Choose the <a href="/releases/">current configuration</a> for your ABI. Check <code>pkg lock -l</code> before upgrading. Leave customized packages locked. Refresh with <code>pkg update -fr BSD3</code> and preview with <code>pkg upgrade -nr BSD3</code>. Restore any locks temporarily removed for the upgrade and reboot after updating GDM.</p>
         <p>Keep the current repository snapshot and working boot environment. Test an upgrade in a new clone with the target snapshot’s configuration. Review the package plan first, especially the desktop, graphics and browser dependencies.</p>
         <p>To roll back, select your original boot environment in the loader menu or use <code>bectl activate</code> with its name and reboot. Back up important data separately. A boot environment can share home and other datasets with the trial.</p>
       </section>

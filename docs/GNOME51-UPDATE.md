@@ -1,0 +1,81 @@
+# GNOME 51.2 maintenance release
+
+## Building an individual port
+
+On a branch containing the updated recipe, update its version in
+`packaging/freebsd/gnome51/laptop.ports` and add pending release notes
+and package history. Trigger a CircleCI pipeline with these parameters.
+
+```json
+{"update-packages":"nautilus","update-abi":"both"}
+```
+
+Use exact package names separated by spaces. Select `15` or `16` for a
+single ABI retry. Each job uses a disposable `freebsd.pkg-large-demand`
+machine with the matching signed desktop snapshot and FreeBSD latest.
+Selected ports build in plan order. Include any providers that must change
+together. Build ConsoleKit and BSD³ in their native provider jobs.
+Standalone add-ons have their own recipes outside this plan.
+
+Collect the packages and provenance under the job's **Artifacts** tab.
+A failed batch can contain partial results. Check each port's completion,
+origin, ABI, version and source revision before accepting an artifact.
+Build the desktop metaport when its requirements change. The metaport
+checks declared dependencies against the plan, so also check its manifest
+against the finished repository.
+
+## Releasing a snapshot
+
+Signing and promotion are separate operator steps. Keep the repository
+key off CI. Verify the previous signed catalogue and package checksums.
+Replace only the approved packages. Include matching sources, checksums
+and per-job provenance. Run `website/repository.py prepare` for each ABI.
+Check the signed catalogue, solve the upgrade in an isolated package
+database and test the upgrade in a clone. Check public downloads before
+switching the release manifests. Update the CI baseline, website history,
+handbook and generated tables with the published snapshot IDs.
+
+## 17 December 2026
+
+The merge build failed on GLib flavor checks in job 405. Recursive make
+looked for `/usr/ports/Mk/bsd.port.mk` while the tree was elsewhere.
+The GNOME job now checks out its own pin at the default path. Separate
+VT job 402 returned EIO from `sd_pid_get_session(0)` after registration.
+ConsoleKit logged a failed environment lookup. Recovery passed. The cause
+of the lookup failure remains open. The targeted builds do not exercise
+that VT test or the complete clean build.
+
+The maintenance builds used FreeBSD 15.2-RELEASE and 16.0-CURRENT
+amd64 with Clang 21.1.8. The comparison and default build tree is
+`233a38c3718e2e2b6a03719ae1e886d56c4ef614`. Glycin and Loupe used
+`a8538d16cf9235f4b9d04c18356a8e73167810b3` for compatibility with
+packaged Rust 1.99.1. Check each snapshot's provenance for job-specific
+pins and patch revisions. The first attempts exposed changed shared
+library names, help translations, documentation and wheel manifests.
+Retries corrected these, the FreeBSD mount check and missing build
+dependencies. WebKit builds were restarted after checking the library
+version against upstream. The FreeBSD 16 portal passed private-bus
+PNG and AVIF tests including invalid descriptor cases.
+
+## CircleCI routing
+
+The setup workflow runs catalogue and routing checks on the shared EHWS
+runner. Documentation, site and routing changes continue to a Node test.
+Native changes retain the FreeBSD medium test job. No push automatically
+requests the AWS package machines. The separate legacy parameter
+`build-gnome51-packages` explicitly requests the older GNOME subset and
+publishes to the internal catalogue on main. Keep it false for updates.
+The release operator can use the repository skill `$bsd3-package-refresh`
+for a single port, a full refresh or a staged laptop upgrade.
+
+## Release checks
+
+Both live catalogues resolved the desktop and GDM with FreeBSD latest
+in an isolated fresh-install preview (469 packages each). For 16-CURRENT
+that preview required the laptop's 1600033 userland value because stock
+ports had moved ahead of the 1600031 builder. All 121 public packages per
+ABI matched their checksums. A cached 404 for the recipes archive cleared
+before the final readback. The FreeBSD 16 clone upgraded 27 packages with
+zero conflicts and retained the other 1,523 entries. Dependency, file,
+schema and selected dynamic linking checks passed. Schema compilation
+warned about deprecated paths. See [desktop status](STATUS.md) for limits.
