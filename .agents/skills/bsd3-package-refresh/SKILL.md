@@ -87,7 +87,11 @@ manifest. Record exceptions, ports pins and toolchains per job.
   `node website/test-releases.mjs`. Deploy and verify live links, filtered
   row striping and optional packages. Follow AGENTS.md for commits and PRs.
 * For a laptop trial record bectl list, package versions, locks, local
-  customizations and shared datasets. Clone with bectl create and mount
+  customizations and shared datasets. Before upgrading GDM compare
+  /usr/local/share/gdm/bsd3-services/gnome-shell with the packaged launcher.
+  Preserve any local greeter overlay by reapplying its environment setting
+  to the new command after verifying the new package. Check the graph with
+  dinitcheck and load the theme resources as the greeter account. Clone with bectl create and mount
   privately. Ensure /usr/local and /var/db/pkg belong to the clone.
   Use `/usr/local/sbin/pkg -c "$mount" -o HANDLE_RC_SCRIPTS=false` for all
   clone operations. Install the verified configuration, update BSD3 and
