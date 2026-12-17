@@ -1,0 +1,24 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-2-Clause
+# Disposable FreeBSD CircleCI machines only. Signing stays off the builder.
+set -eu
+test "${CIRCLECI:-}" = true && test "$(id -u)" = 0 || exit 77
+case "$MAJOR" in
+15) suffix=3 ;;
+16) suffix=2 ;;
+*) exit 64 ;;
+esac
+pkg=/usr/local/sbin/pkg
+test "$("$pkg" config ABI)" = "FreeBSD:$MAJOR:amd64"
+base=https://pkg.bsd3.sh/FreeBSD:$MAJOR:amd64/gnome51/snapshots/c912d3845a00bcc45444cf84cc8d4681d3439c26-$suffix
+mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys dist/update/All
+key=/usr/local/etc/pkg/keys/bsd3.pub
+fetch -o "$key" "$base/bsd3.pub"
+test "$(sha256 -q "$key")" = cdddad39b11ec420acc7fec6d6d6056b84a2e9266005116abfea81a1957104b6
+printf 'BSD3: { url: "%s", priority: 10, signature_type: "PUBKEY", pubkey: "%s" }\n' "$base" "$key" > /usr/local/etc/pkg/repos/BSD3.conf
+printf 'FreeBSD-base: { enabled: no }\nFreeBSD-ports-kmods: { enabled: no }\n' > /usr/local/etc/pkg/repos/FreeBSD.conf
+export ASSUME_ALWAYS_YES=yes
+"$pkg" update -f
+"$pkg" install -Uy git python312 pkgconf meson ninja gettext-tools bison
+sh tools/ci-ports-tree.sh /usr/ports 233a38c3718e2e2b6a03719ae1e886d56c4ef614
+python3.12 tools/ci-update.py "$TARGETS"
