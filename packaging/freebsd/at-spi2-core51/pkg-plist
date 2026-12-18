@@ -82,7 +82,7 @@ lib/libatk-1.0.so.0
 %%NO_ATKONLY%%lib/libatspi.so.0.0.1
 %%NO_ATKONLY%%%%PYTHON_SITELIBDIR%%/gi/overrides/Atspi.py
 %%NO_ATKONLY%%libdata/pkgconfig/atk-bridge-2.0.pc
-lib/libatk-1.0.so.0.26210.1
+lib/libatk-1.0.so.0.26211.1
 libdata/pkgconfig/atk.pc
 %%NO_ATKONLY%%libdata/pkgconfig/atspi-2.pc
 %%NO_ATKONLY%%libexec/at-spi-bus-launcher
@@ -150,6 +150,7 @@ share/locale/li/LC_MESSAGES/at-spi2-core.mo
 share/locale/lt/LC_MESSAGES/at-spi2-core.mo
 share/locale/lv/LC_MESSAGES/at-spi2-core.mo
 share/locale/mai/LC_MESSAGES/at-spi2-core.mo
+share/locale/mi/LC_MESSAGES/at-spi2-core.mo
 share/locale/mk/LC_MESSAGES/at-spi2-core.mo
 share/locale/ml/LC_MESSAGES/at-spi2-core.mo
 share/locale/mn/LC_MESSAGES/at-spi2-core.mo

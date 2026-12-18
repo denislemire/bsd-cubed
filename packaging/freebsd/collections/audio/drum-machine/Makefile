@@ -1,10 +1,10 @@
 PORTNAME=	drum-machine
-DISTVERSION=	1.0.0
+DISTVERSION=	2.2.0
 CATEGORIES=	audio gnome
 USE_GITHUB=	yes
 GH_ACCOUNT=	revisto
 GH_PROJECT=	drum-machine
-GH_TAGNAME=	v1.0.0
+GH_TAGNAME=	v2.2.0
 
 MAINTAINER=	denis@lemire.name
 COMMENT=	Create and play drum beats
@@ -13,7 +13,9 @@ WWW=		https://apps.gnome.org/DrumMachine/
 LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}game>0:devel/py-game@${PY_FLAVOR} \
+BUILD_DEPENDS=	blueprint-compiler>0:devel/blueprint-compiler
+RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}numpy>0:math/py-numpy@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}game>0:devel/py-game@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}mido>0:multimedia/py-mido@${PY_FLAVOR}
 
 USES=		desktop-file-utils gettext gnome meson pkgconfig python

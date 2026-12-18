@@ -129,5 +129,6 @@ pre code { overflow-wrap: normal; }
 .catalog th, .catalog td { padding: .8rem .6rem; border-bottom: 1px solid var(--border); }
 .catalog small { display: block; color: var(--muted); font-weight: normal; }
 .catalog td { white-space: nowrap; font: .92rem var(--mono); }
-.catalog tr:hover { background: var(--surface); }
+.catalog tbody tr:nth-child(even of :not([hidden])) { background: #14232f; }
+.catalog tbody tr:is(:hover, :focus-within):not([hidden]) { background: #1b343f; }
 .page-heading h1 { overflow-wrap: anywhere; }

@@ -5,6 +5,11 @@ Based on deskutils/xdg-desktop-portal 1.22.1_2 at FreeBSD ports
 `files/patch-src_xdp-app-info.c` to the port. Upstream code retains its
 license. The unmodified GNOME backend still owns the preview and settings.
 
+For 1.22.2, retry interrupted stat and statfs calls without the glibc
+TEMP_FAILURE_RETRY macro. Detect FreeBSD fusefs mounts by their filesystem
+name, including subtype suffixes. Keep upstream checks for a live mount
+owned by another portal instance.
+
 Nautilus uses libportal to submit native images as open descriptors.
 On FreeBSD the frontend could not read the Linux /proc/self/fd link, so
 the request failed before the preview. Resolve the vnode with F_KINFO,

@@ -1,5 +1,5 @@
 PORTNAME=	gnome-maps
-DISTVERSION=	51.2
+DISTVERSION=	51.3
 CATEGORIES=	deskutils gnome
 MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome
@@ -13,7 +13,8 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 
 PORTSCOUT=	limit:^51\.
 
-BUILD_DEPENDS=	libshumate>=1.6.alpha:x11-toolkits/libshumate \
+BUILD_DEPENDS=	blueprint-compiler>=0.19:devel/blueprint-compiler \
+		libshumate>=1.6.alpha:x11-toolkits/libshumate \
 		geoclue>=0:net/geoclue
 LIB_DEPENDS=	libgeocode-glib-2.so:net/geocode-glib2 \
 		libgjs.so:lang/gjs \

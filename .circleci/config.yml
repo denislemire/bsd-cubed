@@ -1,167 +1,45 @@
 version: 2.1
 
 parameters:
+  update-abi:
+    type: enum
+    enum: ["both", "15", "16"]
+    default: "both"
+  update-packages:
+    type: string
+    default: ""
   build-gnome51-packages:
     type: boolean
     default: false
 
-# One disposable FreeBSD executor: bound peak RAM and preserve one coherent
-# candidate/source set. Hardware rollout and catalogue publication are separate.
-jobs:
-  freebsd-build-test-package:
-    environment:
-      BSD3_USERSESSION: "yes"
-      PYTHON: /usr/local/bin/python3.12
-      # Optional lab DNS used only to resolve the private package catalogue.
-      # Set BSD3_CI_DNS in the executor/project environment; do not commit RFC1918 addresses.
-      BSD3_CI_PORTS_ROOT: /var/tmp/bsd3-ci-ports
-      PORTSDIR: /var/tmp/bsd3-ci-ports
-    machine:
-      image: freebsd-15.1:current
-    resource_class: freebsd.medium
-    steps:
-      - checkout
-      - run:
-          name: Install build and ports validation dependencies
-          command: |
-            set -eu
-            export PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
-            sudo /usr/local/sbin/pkg install -y git pkgconf glib dbus consolekit2 python312 expat gmake gnome-desktop bind-tools curl
-            python3.12 -c 'from xml.parsers import expat; expat.ParserCreate().Parse("<probe/>", True)'
-      - run:
-          name: Record native process-environment kernel capability
-          command: sh tools/test-native-process-environment.sh
-      - run:
-          name: Prepare one pinned framework for serial candidate consumers
-          command: sh tools/ci-ports-tree.sh "$BSD3_CI_PORTS_ROOT" "$(cat packaging/freebsd/mutter49/PORTS_REVISION)"
-      - run:
-          name: Rebuild ConsoleKit with native FreeBSD device semantics
-          no_output_timeout: 20m
-          command: sh tools/ci-consolekit.sh
-      - run:
-          name: Native Dinit, user-session SDK and real GNOME49 protocol tests
-          no_output_timeout: 20m
-          command: sh tools/ci-user-session.sh
-      - run:
-          name: Native build, private-bus tests and ports stage QA
-          no_output_timeout: 20m
-          command: sh tools/ci-freebsd.sh
-      - run:
-          name: Native service lifecycle and dedicated account policy
-          command: sh tools/ci-service.sh
-      - run:
-          name: Real ConsoleKit session, kernel revocation and VT switch regression
-          command: sh tools/test-native-consolekit.sh
-      - run:
-          name: Rebuild Mutter port with native backend and BSD3 provider
-          no_output_timeout: 30m
-          command: sh tools/ci-mutter.sh
-      - run:
-          name: Real ConsoleKit GNOME session, Wayland window and logout
-          command: sh tools/ci-gnome.sh
-      - run:
-          name: Real SDDM registration and bounded GNOME trial recovery
-          no_output_timeout: 10m
-          command: sh tools/ci-sddm.sh
-      - run:
-          name: Build native GDM port and verify seat and VT boundaries
-          no_output_timeout: 30m
-          command: sh tools/ci-gdm.sh
-      - run:
-          name: Build GNOME49 runtime dependencies and test actual GJS
-          no_output_timeout: 30m
-          command: sh tools/ci-gnome49-runtime.sh
-      - run:
-          name: Install this candidate's tested runtime dependency packages
-          command: sh tools/ci-install-runtime49.sh
-      - run:
-          name: Build GNOME49 compositor and test real Wayland window rendering
-          no_output_timeout: 30m
-          command: sh tools/ci-mutter49.sh
-      - run:
-          name: Build Shell49 and verify native rendering and capability boundaries
-          no_output_timeout: 30m
-          command: sh tools/ci-shell49.sh
-      - run:
-          name: Build GNOME49 session and verify real CK, settings, apps and logout
-          no_output_timeout: 30m
-          command: sh tools/ci-gnome49.sh
-      - run:
-          name: Build remaining GNOME49 apps and verify the complete native session
-          no_output_timeout: 30m
-          command: sh tools/ci-ecosystem49.sh
-      - store_artifacts:
-          path: dist
-          destination: freebsd
+setup: true
+orbs:
+  continuation: circleci/continuation@2
 
-  freebsd-gnome51-packages:
-    parameters:
-      publish:
-        type: boolean
-        default: false
+jobs:
+  plan:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: denislemire/ehws
     environment:
-      BSD3_USERSESSION: "yes"
-      PYTHON: /usr/local/bin/python3.12
-      BSD3_CI_PORTS_ROOT: /var/tmp/bsd3-ci-ports
-      PORTSDIR: /var/tmp/bsd3-ci-ports
-    machine:
-      image: freebsd-15.1:current
-    resource_class: freebsd.medium
+      TARGETS: << pipeline.parameters.update-packages >>
+      FULL_BUILD: "<< pipeline.parameters.build-gnome51-packages >>"
+      BASE_REVISION: << pipeline.git.base_revision >>
     steps:
       - checkout
       - run:
-          name: Check GNOME 51 patches and stage the native Session build
+          name: Check catalogue and select jobs
           command: |
-            sudo pkg install -y git curl dbus glib pkgconf meson ninja gettext-tools gnome-desktop python312 expat gmake bind-tools consolekit2
-            python3.12 -c 'from xml.parsers import expat; expat.ParserCreate().Parse("<probe/>", True)'
-            sh tools/ci-gnome51-source.sh
-      - run:
-          name: Prepare the pinned ports tree and native session providers
-          no_output_timeout: 30m
-          command: |
-            sh tools/ci-ports-tree.sh "$BSD3_CI_PORTS_ROOT" "$(cat packaging/freebsd/mutter49/PORTS_REVISION)"
-            sh tools/ci-consolekit.sh
-            sh tools/ci-user-session.sh
-            sh tools/ci-port.sh
-      - run:
-          name: Build and verify GNOME 51 packages
-          no_output_timeout: 30m
-          command: sh tools/ci-gnome51-packages.sh
-      - when:
-          condition: << parameters.publish >>
-          steps:
-            - run:
-                name: Publish verified FreeBSD GNOME packages to the internal catalogue
-                command: |
-                  pkg install -y py312-awscli
-                  sh tools/publish-gnome51.sh
+            python3 tools/catalog.py --check
+            python3 tools/test-ci-plan.py
+            python3 tools/ci_plan.py > /tmp/bsd3-plan.json
+            cat /tmp/bsd3-plan.json
+      - continuation/continue:
+          circleci_domain: circle.ehws.generic.business
+          configuration_path: .circleci/continue-config.yml
+          parameters: /tmp/bsd3-plan.json
 
 workflows:
-  build:
-    unless:
-      or:
-        - << pipeline.parameters.build-gnome51-packages >>
-        - equal: [feat/gnome51-native, << pipeline.git.branch >>]
+  route:
     jobs:
-      - freebsd-build-test-package:
-          serial-group: denislemire/ehws-freebsd-heavy
-  gnome51-packages:
-    when:
-      or:
-        - equal: [main, << pipeline.git.branch >>]
-        - << pipeline.parameters.build-gnome51-packages >>
-        - equal: [feat/gnome51-native, << pipeline.git.branch >>]
-    jobs:
-      - freebsd-gnome51-packages:
-          filters:
-            branches:
-              ignore: main
-          serial-group: denislemire/ehws-freebsd-heavy
-      - freebsd-gnome51-packages:
-          name: freebsd-gnome51-build-and-publish
-          publish: true
-          context: ehws-freebsd-packages
-          filters:
-            branches:
-              only: main
-          serial-group: denislemire/ehws-freebsd-heavy
+      - plan

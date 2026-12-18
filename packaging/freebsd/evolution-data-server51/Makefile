@@ -1,5 +1,5 @@
 PORTNAME=	evolution-data-server
-DISTVERSION=	3.62.1
+DISTVERSION=	3.62.2
 CATEGORIES=	databases gnome
 MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome

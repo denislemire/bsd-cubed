@@ -1,6 +1,5 @@
 PORTNAME=	mutter
-PORTVERSION=	51.1
-PORTREVISION=	1
+PORTVERSION=	51.2
 CATEGORIES=	x11-wm
 MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome
@@ -81,6 +80,6 @@ BSD3_SERIES?=	${.CURDIR}/../gnome51
 post-patch:
 	${PATCH} -F 0 -d ${WRKSRC} -p1 < ${BSD3_SERIES}/mutter-login.patch
 	${PATCH} -F 0 -d ${WRKSRC} -p1 < ${BSD3_SERIES}/mutter-freebsd.patch
-	${PATCH} -F 0 -d ${WRKSRC} -p1 < ${FILESDIR}/mutter-51.1-freebsd-backlight.patch
+	${PATCH} -F 0 -d ${WRKSRC} -p1 < ${FILESDIR}/mutter-51.2-freebsd-backlight.patch
 
 .include <bsd.port.mk>

@@ -9,10 +9,12 @@ is no systemd in this tree.
 
 BSD³ also maintains [GNOME 51 packages](docs/PACKAGES.md) for FreeBSD
 15 and 16 amd64. The [installation handbook](https://bsd3.sh/handbook/)
-covers the signed FreeBSD 15.2-STABLE desktop preview. Check the
+covers the signed FreeBSD 15.2-RELEASE and 16-CURRENT previews.
+See the [maintenance build notes](docs/GNOME51-UPDATE.md) for targeted
+CircleCI updates and the GNOME 51.2 release. Check the
 [release manifest](https://bsd3.sh/releases/) before choosing a snapshot.
-FreeBSD 16-CURRENT runs Shell 51.1 with GDM 51.0. Login and logout work.
-Console switching and password unlock after idle mostly work.
+The FreeBSD 16-CURRENT laptop now runs Shell, Mutter and GDM 51.2.
+Login worked. See [desktop status](docs/STATUS.md) for remaining checks.
 
 [![GNOME 51.1 Settings and Quick Settings on FreeBSD 16-CURRENT](website/public/assets/desktop.png)](https://bsd3.sh/)
 

@@ -1,5 +1,5 @@
 PORTNAME=	gnome-control-center
-DISTVERSION=	51.1
+DISTVERSION=	51.2.1
 CATEGORIES=	sysutils gnome
 MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome
@@ -12,7 +12,8 @@ LICENSE=	GPLv2+ GPLv3+ LGPL20+ LGPL3+
 LICENSE_COMB=	multi
 LICENSE_FILE_GPLv2+ =	${WRKSRC}/COPYING
 
-BUILD_DEPENDS=	blueprint-compiler>=0.19:devel/blueprint-compiler \
+BUILD_DEPENDS=	evdev-proto>0:devel/evdev-proto \
+		blueprint-compiler>=0.19:devel/blueprint-compiler \
 		gnome-settings-daemon>=51.1:sysutils/gnome-settings-daemon \
 		gsettings-desktop-schemas>=51.0:devel/gsettings-desktop-schemas \
 		tecla>0:x11/tecla
