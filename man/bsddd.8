@@ -1,10 +1,10 @@
 .\" SPDX-License-Identifier: BSD-2-Clause
-.Dd December 13, 2026
+.Dd December 18, 2026
 .Dt BSDDD 8
 .Os
 .Sh NAME
 .Nm bsddd
-.Nd experimental BSD desktop session compatibility daemon
+.Nd provide login1 session, seat and device services through ConsoleKit2
 .Sh SYNOPSIS
 .Nm
 .Fl Fl probe
@@ -14,236 +14,333 @@
 .Nm
 .Fl Fl check-owner Ar pid
 .Sh DESCRIPTION
-BSD cubed is a BSD-licensed desktop compatibility project for
+.Nm
+implements a subset of
+.Li org.freedesktop.login1
+on the system D-Bus for desktop clients on
 .Fx .
-This version supplies session discovery and controller lifetime
-management through ConsoleKit2.
-It does not yet enable a native GNOME Wayland login.
+The BSD³ GNOME 51 Wayland desktop uses it with GDM and Mutter.
+ConsoleKit2 tracks sessions and seats, controls devices and performs
+virtual terminal (VT) switches.
+.Nm
+does not create sessions, implement the login1 User interface or manage
+per-user services.
 .Pp
-The
-.Fl Fl probe
-option queries the existing ConsoleKit service without acquiring a bus name.
-It requires neither root nor a desktop session.
-.Pp
-The
-.Fl Fl foreground
-option runs a partial
-.Dq org.freedesktop.login1
-service on the system bus compiled into GLib.
-.Ev DBUS_SYSTEM_BUS_ADDRESS
-is ignored.
-The rc.d script also clears that variable; the daemon does not depend on it.
-It does not replace or queue behind an existing owner.
-Bus policy must explicitly permit the caller to own that name.
+Choose one of the following modes.
+.Bl -tag -width "--check-owner pid"
+.It Fl Fl probe
+Print the ConsoleKit session count and each session's ID, type and state
+without acquiring the login1 name.
+A failed type or state lookup prints an error in that field.
+Neither root privileges nor a running desktop are required.
+.It Fl Fl foreground
+Run the service in the foreground.
+Bus policy must allow the process to own the login1 name.
+.Nm
+neither replaces an existing owner nor queues behind it.
+.It Fl Fl check-owner Ar pid
+Verify that the login1 name belongs to the specified positive process ID.
+This read-only check fails if the bus cannot verify ownership.
+.El
+.Ss Service configuration
 The
 .Fx
-port installs a disabled-by-default rc.d service and a policy
-permitting the dedicated
-.Sy _bsddd
-account to own the name.
-The service uses daemon(8) and rc.subr.
-Enable it only for controlled integration until device/VT behavior is verified.
+port installs a disabled-by-default
+.Pa rc.d
+service.
+Set
+.Va bsddd_enable Ns = Ns Qq YES
+in
+.Xr rc.conf 5
+to enable it at boot.
+The script uses
+.Xr daemon 8
+to run
+.Nm
+as
+.Sy _bsddd .
+Both startup and status checks verify the process in the PID file
+and its ownership of the login1 name.
 .Pp
-The
-.Fl Fl check-owner
-option checks that the bus name belongs to the specified positive process ID.
-It is read-only and fails if identity cannot be verified.
-Service readiness does not assert that a session or desktop is usable.
+Do not restart
+.Nm
+while a compositor holds device leases.
+Stopping the daemon closes its controller connections and can interrupt
+the desktop.
+After an upgrade, plan a reboot or stop the graphical sessions and greeter
+before restarting the service.
+.Ss Session and seat discovery
+The Manager at
+.Pa /org/freedesktop/login1
+provides
+.Ic ListSessions ,
+.Ic GetSession ,
+.Ic GetSessionByPID ,
+.Ic ListSeats
+and
+.Ic GetSeat .
+A PID of zero selects the calling process.
+Up to four discovery requests run concurrently, each with a three-second
+budget for backend calls.
+Additional requests return
+.Li LimitsExceeded .
 .Pp
-The service implements GetSession, GetSessionByPID, ListSessions,
-and the read-only session properties Id, Active, Type, Class and State.
-Up to four Manager discovery requests run concurrently, each with a
-three-second budget for backend calls.
-Additional requests return LimitsExceeded.
-TakeControl requires the original D-Bus peer to own and belong to the session.
-The peer is identified with
-.Li GetConnectionCredentials .
+Session objects expose the read-only properties
+.Cm Id ,
+.Cm Seat ,
+.Cm Active ,
+.Cm Type ,
+.Cm Class
+and
+.Cm State .
+.Cm Seat
+pairs the canonical ConsoleKit seat name with its login1 object path.
+A session without a seat returns an empty name and the path
+.Pa / .
+For controlled sessions,
+.Nm
+relays changes to
+.Cm Active
+through
+.Ic PropertiesChanged .
+.Pp
+Seat objects expose the read-only properties
+.Cm Id ,
+.Cm CanTTY
+and
+.Cm CanGraphical .
+.Cm CanTTY
+reflects the ConsoleKit seat's
+.Ic CanActivateSessions
+reply.
+Use the names and paths returned by
+.Ic ListSeats
+instead of deriving names from ConsoleKit object paths.
+.Ss Session control
+.Ic TakeControl
+requires the original D-Bus peer to own and belong to the session.
+Forced takeover is unsupported.
+.Nm
+identifies the peer with
+.Ic GetConnectionCredentials .
 When the bus supplies
 .Li ProcessFD ,
-that descriptor pins the process and a recycled PID cannot pass.
-When the bus supplies only
+the descriptor pins the process during the membership check.
+With only
 .Li UnixUserID
 and
 .Li ProcessID ,
-a residual window remains: the PID can be reused before ConsoleKit reports
-the session.
-Missing credentials fail closed.
-ReleaseControl is restricted to that controlling connection.
-Each controller uses a separate backend connection, which is closed on client
-disconnect, session removal, backend restart, release failure or daemon
-shutdown.
-Forced takeover is unsupported.
+the PID can be reused before ConsoleKit reports the session.
+Missing credentials prevent control.
 .Pp
-Experimental TakeDevice, ReleaseDevice, PauseDeviceComplete and unicast
-pause/resume notifications preserve backend device descriptors.
-The daemon verifies membership before and after acquisition and before
-forwarding a replacement descriptor on resume.
-TakeDevice forwards a lease only for a character device whose devfs name,
-from
-.Xr devname 3 ,
-is a DRM node
+Only the controlling connection may call
+.Ic ReleaseControl
+or manage the session's devices.
+Each controller has a separate ConsoleKit connection.
+.Nm
+closes it on release, client disconnect, session removal, backend restart,
+release failure or daemon shutdown.
+.Pp
+The Seat method
+.Ic SwitchTo
+requires the active controller of a session on that seat.
+The seat must resolve unambiguously.
+VT numbers start at one.
+ConsoleKit and the kernel validate the target VT.
+.Ss Device leases
+.Ic TakeDevice
+returns a ConsoleKit file descriptor and a flag indicating whether the
+device is paused.
+.Nm
+checks membership before and after acquisition.
+A controller may hold up to 256 devices.
+.Ic ReleaseDevice
+relinquishes a lease.
+.Pp
+.Nm
+does not open devices itself.
+It accepts only character devices whose
+.Xr devname 3
+matches a DRM node
 .Pq Li drm/N , Li dri/cardN , Li dri/renderDN , Li dri/controlDN , or Li dri/controlN
 or an evdev node
 .Pq Li input/eventN .
 .Fx
-major numbers are assigned when the device attaches, so they are not
-a device class and are not consulted.
+assigns major numbers at attach time, so they cannot identify a device class.
 Unresolved names, the synthetic
 .Li #C
-fallback, and every other devfs name are denied.
-The daemon does not open the device itself.
-These tests do not prove real DRM or input revocation, or VT switching.
+fallback and all other names are denied.
 .Pp
-The partial Seat interface forwards SwitchTo only for the active controlling
-connection belonging to that seat.
-ConsoleKit and the kernel validate the target
-VT; physical console switching and recovery remain unverified.
-.Pp
-Selected Manager power methods and
+Only the controller receives
+.Ic PauseDevice
+and
+.Ic ResumeDevice .
+Acknowledge a
+.Dq pause
+request with
+.Ic PauseDeviceComplete .
+A
+.Dq force
+notification pauses the device without acknowledgement and
+.Dq gone
+ends the lease.
+Before forwarding a replacement descriptor on resume,
+.Nm
+rechecks controller authorization.
+Malformed descriptor bundles or invalid pause and resume ordering can
+terminate control.
+.Ss Power and inhibition
+The Manager supports
+.Ic Suspend ,
+.Ic Hibernate ,
+.Ic HybridSleep ,
+.Ic PowerOff ,
+.Ic Reboot
+and
+.Ic Inhibit .
+At most 32 power requests, including capability queries and
 .Ic Inhibit
-are accepted only for the original D-Bus peer.
-The methods are
+calls, may be outstanding.
+Further requests return
+.Li LimitsExceeded .
+.Pp
+Bus policy allows any user to send requests.
+Before forwarding one to ConsoleKit,
+.Nm
+checks the original sender's bus credentials and requires all of the
+following.
+.Bl -bullet -compact
+.It
+The bus reports the sender's PID and nonzero UID.
+The sender uses a connection other than the
+daemon's own.
+.It
+The process belongs to an active local ConsoleKit session owned by that UID.
+.It
+The user belongs to the configured power group.
+.It
+PolicyKit authorizes the requested action without user interaction.
+The
+.Ic CheckAuthorization
+subject has kind
+.Dq system-bus-name
+and identifies the sender by its unique bus name.
+.El
+.Pp
+A challenge or failed check prevents the action.
+ConsoleKit sees the daemon's connection when performing the operation.
+The installed PolicyKit rule allows only active local non-root members of
+.Sy operator .
+Changing the daemon's group leaves this independent check in place.
+Keep the rule and the daemon's group aligned.
+.Pp
+The service script passes
+.Va bsddd_power_group
+as
+.Fl Fl power-group Ar name ,
+defaulting to
+.Sy operator
+when unset or empty.
+An explicit group name must contain 1 to 32 ASCII letters, digits,
+underscores, periods or hyphens.
+The default for direct invocation is also
+.Sy operator .
+Alternatively,
+.Fl Fl power-group-file Ar path
+takes an absolute path of at most 512 bytes.
+Each group check reads exactly one newline-terminated line of the form
+.Ql power_group="name" .
+A missing or malformed file prevents authorization.
+.Pp
 .Ic CanSuspend ,
 .Ic CanHibernate ,
 .Ic CanHybridSleep ,
 .Ic CanPowerOff ,
-.Ic CanReboot ,
-.Ic CanSuspendThenHibernate ,
-.Ic Suspend ,
-.Ic Hibernate ,
-.Ic HybridSleep ,
-.Ic PowerOff ,
-.Ic Reboot
+.Ic CanReboot
 and
-.Ic Inhibit .
-Bus policy lets any user send to the name; that is not authorization.
-.Pp
-The peer must satisfy every one of the following.
-The system bus must report the peer's uid and process id.
-Uid 0 is refused, as is a call on the daemon's own bus connection.
-PolicyKit would treat uid 0 as authorized; this daemon does not.
-The process must own an active, local ConsoleKit session.
-The uid must be a member of the power group.
-PolicyKit
-.Ic CheckAuthorization
-must return authorized for subject kind
-.Dq system-bus-name ,
-using that peer's unique name and with user interaction disabled.
-A challenge, a missing authority, a bad subject, or any lookup error is a
-denial.
-.Pp
-The default power group is
-.Sy operator ,
-the
-.Fx
-group historically permitted to shut the system down.
-Set
-.Va bsddd_power_group
-in
-.Xr rc.conf 5
-to another single group name.
-The rc.d script passes it as
-.Fl Fl power-group .
-An empty or illegal name prevents the service from starting.
-.Fl Fl power-group-file
-re-reads one line of the form
-.Ql power_group="name"
-on each call and fails closed when the file is missing or malformed.
-It is not combined with
-.Fl Fl power-group .
-.Pp
-.Ic Can*
-answers reflect that caller.
-A denied caller receives
-.Dq no ,
-including for
-.Ic CanSuspendThenHibernate ,
-even when ConsoleKit would report
-.Dq na
-or
-.Dq yes
-to root.
-An authorized caller receives
-.Dq yes
-or
-.Dq na
-from ConsoleKit's capability reply.
-.Dq challenge
-and any other capability reply become
+.Ic CanSuspendThenHibernate
+report capabilities for the caller.
+A policy denial returns
 .Dq no .
-If the authority or the capability lookup fails, the call returns an access
-error
-rather than
-.Dq yes .
-.Ic SuspendThenHibernate
-is not implemented and stays
-.Dq na
-for an authorized caller.
-.Pp
-Only after the decision is allow does the daemon ask ConsoleKit to perform
-.Ic Suspend ,
-.Ic Hibernate ,
-.Ic HybridSleep ,
-.Ic PowerOff ,
-.Ic Reboot
-or
-.Ic Inhibit .
-ConsoleKit then sees this daemon's connection, so that call is actuation, not
-the caller's authorization.
-.Ic PrepareForSleep
+For authorized callers,
+.Nm
+passes through
+.Dq yes
 and
-.Ic PrepareForShutdown
-relay the corresponding ConsoleKit signals, including transitions initiated
-outside BSD³.
+.Dq na
+and maps other ConsoleKit replies, including
+.Dq challenge ,
+to
+.Dq no .
+.Ic CanSuspendThenHibernate
+always returns
+.Dq na
+for an authorized caller because the corresponding action is unsupported.
+Unavailable authorization or a failed capability lookup returns
+.Li AccessDenied .
+.Pp
 .Ic Inhibit
-accepts modes
+accepts
 .Dq block
 and
 .Dq delay
-and uses the same decision with action
-.Dq org.freedesktop.login1.inhibit .
-The inhibitor is held on the daemon's ConsoleKit connection, so only one login1
-inhibitor is available at a time.
-A successful reply is not verified hardware suspend or power-off.
-.Pp
-The port installs a PolicyKit action file whose defaults are
-.Dq no ,
-and a rule for those same action ids.
-The rule returns yes only for a local, active member of the
-.Sy operator
-group.
-Root is no, and every other subject is no, so a remote or inactive
-operator is not authorized for any PolicyKit client.
-Keep the group in that rule aligned with
-.Va bsddd_power_group .
-If they name different groups, the call stays denied.
-.Pp
-It does not implement session creation, a complete Seat/User model,
-interactive PolicyKit prompts, or a user service manager.
-Consumers must not interpret the presence of the bus name
-as full logind support.
+and requires the
+.Li org.freedesktop.login1.inhibit
+action.
+The shared ConsoleKit connection permits one login1 inhibitor at a time.
+.Ic PrepareForSleep
+and
+.Ic PrepareForShutdown
+relay ConsoleKit transitions, including those initiated outside BSD³.
 .Sh ENVIRONMENT
 .Nm
 ignores
 .Ev DBUS_SYSTEM_BUS_ADDRESS
-and does not use any other variable to choose its bus.
-Private protocol tests isolate the default system bus socket.
-They do not teach the daemon an alternate address.
+in all modes and uses the system bus address compiled into GLib.
 .Sh FILES
-.Bl -tag -width "/usr/local/share/polkit-1/rules.d/org.bsd3.login1.rules"
+.Bl -tag -width Ds
+.It Pa /var/run/bsddd.pid
+Service process ID.
+.It Pa /usr/local/etc/rc.d/bsddd
+Service script.
+.It Pa /usr/local/etc/dbus-1/system.d/org.bsd3.login1.conf
+System bus policy for login1 ownership and access.
 .It Pa /usr/local/share/polkit-1/actions/org.bsd3.login1.policy
-Action definitions for the login1 power and inhibit ids.
-Defaults deny every subject.
+Power and inhibitor action definitions with deny-by-default policy.
 .It Pa /usr/local/share/polkit-1/rules.d/org.bsd3.login1.rules
-Only local, active operators qualify.
-The rule denies root and all other subjects.
+PolicyKit rule for the default power group.
 .El
 .Sh EXIT STATUS
 .Ex -std
 A usage error returns 64.
+.Sh EXAMPLES
+Check the local service and inspect sessions and seats without taking control.
+.Bd -literal -offset indent
+service bsddd status
+unset DBUS_SYSTEM_BUS_ADDRESS
+bsd3ctl doctor
+bsd3ctl status
+bsd3ctl sessions
+bsd3ctl seats
+.Ed
+.Pp
+Unlike
+.Nm ,
+.Xr bsd3ctl 1
+honors the bus address override and can query any login1 implementation.
+If login1 is unavailable, query ConsoleKit directly with
+.Cm bsddd Fl Fl probe .
+An empty session list is valid.
 .Sh SEE ALSO
+.Xr bsd3-session 1 ,
 .Xr bsd3ctl 1 ,
+.Xr devname 3 ,
 .Xr rc.conf 5 ,
-.Xr daemon 8
+.Xr daemon 8 ,
+.Xr service 8
 .Sh AUTHORS
 .An Denis Lemire Aq Mt denis@lemire.name
+.Sh CAVEATS
+Successful discovery and name ownership do not establish desktop readiness.
+Verify device revocation, VT switching and recovery, screen locking and
+suspend on the target system.
