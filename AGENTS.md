@@ -38,6 +38,14 @@
 - Console true-color and btop work belong in a separate repository. This
   project handles session and device integration, not terminal color rendering.
 
+## Package targets
+
+Build every package, including standalone additions and revisions, for
+FreeBSD 15 and 16 on both amd64 and aarch64. Require matching names,
+versions, origins and source revisions across all four signed snapshots
+before promotion. Retry failures individually and keep the previous
+release live until the complete set passes.
+
 ## Package changelog
 
 For every new package or revision, update the BSD³ changelog

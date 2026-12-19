@@ -11,6 +11,8 @@ LICENSE=	BSD2CLAUSE
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
 LIB_DEPENDS=	libadwaita-1.so:x11-toolkits/libadwaita \
+		libgraphene-1.0.so:graphics/graphene \
+		libvulkan.so:graphics/vulkan-loader \
 		libjson-c.so:devel/json-c
 RUN_DEPENDS=	gnome-shell>=47:x11/gnome-shell \
 		dbus-daemon:devel/dbus polkit>0:sysutils/polkit
@@ -21,7 +23,7 @@ USES=		gnome pkgconfig python:3.12,build ssl
 USE_GITHUB=	yes
 GH_ACCOUNT=	denislemire
 GH_TAGNAME=	3df70f49e3090563183624b4bf352ec045cb4449
-USE_GNOME=	glib20 gtk40
+USE_GNOME=	cairo gdkpixbuf glib20 gtk40
 MAKE_ARGS=	DEBUGFLAGS= PYTHON=${PYTHON_CMD}
 TEST_TARGET=	test
 

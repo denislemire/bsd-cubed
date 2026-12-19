@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
-"""Build selected laptop.ports rows against a signed desktop snapshot."""
+"""Build selected ports or a full desktop and standalone set."""
 from pathlib import Path
 import os
 import shutil
@@ -11,11 +11,12 @@ ports = Path('/usr/ports')
 recipes = repo / 'packaging/freebsd'
 out = repo / 'dist/update'
 pkg = '/usr/local/sbin/pkg'
-rows = [line.split('|') for line in (recipes / 'gnome51/laptop.ports').read_text().splitlines()]
-targets = set(sys.argv[1].split())
+rows = [line.split('|') for plan in ('laptop.ports', 'standalone.ports')
+        for line in (recipes / 'gnome51' / plan).read_text().splitlines()]
+targets = {r[0] for r in rows} if sys.argv[1] == '--all' else set(sys.argv[1].split())
 if not targets or targets - {r[0] for r in rows}:
-    sys.exit('Specify package names from laptop.ports')
-if targets.intersection({'consolekit2', 'bsd-cubed'}):
+    sys.exit('Specify package names from the desktop or standalone plan')
+if targets.intersection({'consolekit2', 'bsd-cubed'}) and not os.getenv('BSD3_PORTS_TEST_USER'):
     sys.exit('Use the native provider jobs for consolekit2 and bsd-cubed')
 
 
@@ -29,8 +30,8 @@ def read(*args):
 
 (out / 'provenance.txt').write_text('\n'.join([
     read('uname', '-srm'), read('freebsd-version', '-kru'), read('cc', '--version'),
-    read('git', 'rev-parse', 'HEAD'), read('git', '-C', ports, 'rev-parse', 'HEAD'),
-    os.environ['CIRCLE_BUILD_URL'], sys.argv[1], '']))
+    os.getenv('BSD3_REVISION') or read('git', 'rev-parse', 'HEAD'), read('git', '-C', ports, 'rev-parse', 'HEAD'),
+    os.getenv('CIRCLE_BUILD_URL', read(pkg, 'config', 'ABI')), sys.argv[1], '']))
 
 
 def build_desktop(row):
@@ -66,7 +67,17 @@ def build(row):
         return build_desktop(row)
     port = ports / origin
     source = recipes / recipe
-    if name in ('glib', 'ibus'):
+    if name == 'bsd-cubed':
+        run(pkg, 'install', '-UyA', 'sudo', 'dbus', 'polkit', 'pkgconf', 'python312')
+        run('env', 'BSD3_USERSESSION=yes', 'sh', 'tools/ci-port.sh')
+        path = shutil.copy2(repo / 'dist/packages/All' / f'{name}-{version}.pkg', out / 'All')
+        return install(row, path)
+    if name == 'consolekit2':
+        with (source / 'native-port.patch').open() as patch:
+            run('patch', '-F0', '-d', port, stdin=patch)
+        for file in source.glob('patch-*'):
+            shutil.copy2(file, port / 'files')
+    elif name in ('glib', 'ibus'):
         run('patch', '-F0', '-p1', '-d', port, '-i', source / 'port.patch')
     else:
         if port.exists():
@@ -77,13 +88,29 @@ def build(row):
         run(pkg, 'install', '-UyA', *missing)
     make = ['make', '-C', port, 'BATCH=yes', 'USE_PACKAGE_DEPENDS_ONLY=yes',
             f'PACKAGES={out}', f'BSD3_SOURCE={repo}/src', f'BSD3_SERIES={recipes}/gnome51',
-            'MAKE_JOBS_NUMBER=32', *opts]
+            f'MAKE_JOBS_NUMBER={min(os.cpu_count() or 1, 32)}', *opts]
+    if os.getenv('BSD3_REVISION') and read(pkg, 'config', 'ABI') == 'FreeBSD:16:aarch64':
+        # The stock ARM GStreamer plugins still track 1.28.9.
+        if 'gstreamer1' in stock.split() and read(
+                pkg, 'query', '%v', 'gstreamer1') == '1.28.9':
+            make.append('_GST1_VERSION=1.28.9')
     filename = f'{name}-{version}'
     if read(*make, '-V', 'PKGNAME') != filename:
         sys.exit(f'Unexpected PKGNAME for {name}')
     log = out / (name + '.log')
     with log.open('w') as stream:
-        cmd = [*make, 'stage', 'check-plist', 'stage-qa', 'package']
+        if name == 'freebsd-airwave':
+            # The daemon rejects root. Keep the test bus and simulated
+            # supplicant under the disposable builder's unprivileged account.
+            actor = os.environ['BSD3_PORTS_TEST_USER']
+            run(*make, 'stage', stdout=stream, stderr=sp.STDOUT)
+            work = Path(read(*make, '-V', 'WRKDIR')).resolve()
+            if not work.is_relative_to(port) or work == port or read('id', '-u', actor) == '0':
+                sys.exit('Expected a private port work directory and ordinary test account')
+            run('chown', '-R', actor, work)
+            run('sudo', '-H', '-u', actor, *make, 'test', stdout=stream, stderr=sp.STDOUT)
+        tests = ['test'] if name == 'bsd3-wireguard' else []
+        cmd = [*make, 'stage', *tests, 'check-plist', 'stage-qa', 'package']
         with sp.Popen(cmd, stdout=stream, stderr=sp.STDOUT) as proc:
             while proc.poll() is None:
                 try:
@@ -95,11 +122,17 @@ def build(row):
                 raise sp.CalledProcessError(proc.returncode, cmd)
     log.unlink()
     path = out / 'All' / (filename + '.pkg')
+    install(row, path)
+    run(*make, 'NOCLEANDEPENDS=yes', 'clean')
+
+
+def install(row, path):
+    name, version, origin = row[:3]
     if read(pkg, 'query', '-F', path, '%n|%v|%o') != f'{name}|{version}|{origin}':
         sys.exit(f'Incorrect manifest for {name}')
     run(pkg, 'add', '-Af', path)
     run(pkg, 'lock', '-qy', name)
-    run(*make, 'NOCLEANDEPENDS=yes', 'clean')
+
 
 # Preserve successful artifacts and report all independent failures.
 failed = set()

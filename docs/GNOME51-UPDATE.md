@@ -1,5 +1,23 @@
 # GNOME 51.2 maintenance release
 
+## Release builds
+
+Build the complete desktop and standalone plans from one committed tree
+for FreeBSD 15 and 16, each on amd64 and aarch64. Run
+`python3.12 tools/build-matrix.py` from a clean checkout. Configure SSH
+aliases `bsd3-15-amd64`, `bsd3-16-amd64`, `bsd3-15-aarch64` and
+`bsd3-16-aarch64` for four fresh, disposable root SSH targets. Check
+their host keys first. These hosts must have no existing ports checkout.
+The script installs build tools, configures latest, creates a test user,
+builds the pinned ports in dependency order and collects each successful
+job in `dist/matrix/<revision>/<major>-<arch>/`. Keep credentials and
+the signing key off all four machines. Preserve distfiles and the exact
+recipe archive for signing before terminating the builders.
+
+Check all four logs and inventories before release. The existing CircleCI
+jobs cover selected amd64 rebuilds and diagnostics only. The legacy subset
+job does not produce a public release.
+
 ## Building an individual port
 
 On a branch containing the updated recipe, update its version in
