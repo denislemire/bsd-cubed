@@ -4,8 +4,8 @@ Compared on 2026-12-19 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 
 [FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/e50d3275dee223ba0dd9a845658ed8e23647d71e/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/e50d3275dee223ba0dd9a845658ed8e23647d71e/packaging/freebsd/gnome51/laptop.ports)
 
-- **Desktop** — The desktop metapackage, its direct dependencies and GDM for both amd64 releases.
-- **Available** — In both signed snapshots. Install separately or as a dependency.
+- **Desktop** — The desktop metapackage, its direct dependencies and GDM for both releases on amd64 and aarch64.
+- **Available** — In all four signed snapshots. Install separately or as a dependency.
 - **Earlier preview** — In the December 4 FreeBSD 15 preview.
 - **Add-on** — Separate signed repository. See the package history for supported FreeBSD versions.
 - **Collection** — Installed and checked for version on FreeBSD 16. Outside the signed desktop snapshot.

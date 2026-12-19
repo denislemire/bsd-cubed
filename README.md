@@ -8,7 +8,7 @@ to ConsoleKit, PAM, devfs and rc. It is a subset, not a logind clone. There
 is no systemd in this tree.
 
 BSD³ also maintains [GNOME 51 packages](docs/PACKAGES.md) for FreeBSD
-15 and 16 amd64. The [installation handbook](https://bsd3.sh/handbook/)
+15 and 16 on amd64 and aarch64. The [installation handbook](https://bsd3.sh/handbook/)
 covers the signed FreeBSD 15.2-RELEASE and 16-CURRENT previews.
 See the [maintenance build notes](docs/GNOME51-UPDATE.md) for targeted
 CircleCI updates and the GNOME 51.2 release. Check the

@@ -12,8 +12,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 GIT = 'https://github.com/denislemire/bsd-cubed'
 GROUPS = {
-    'desktop': ('Desktop', 'The desktop metapackage, its direct dependencies and GDM for both amd64 releases.'),
-    'signed': ('Available', 'In both signed snapshots. Install separately or as a dependency.'),
+    'desktop': ('Desktop', 'The desktop metapackage, its direct dependencies and GDM for both releases on amd64 and aarch64.'),
+    'signed': ('Available', 'In all four signed snapshots. Install separately or as a dependency.'),
     'preview': ('Earlier preview', 'In the December 4 FreeBSD 15 preview.'),
     'addon': ('Add-on', 'Separate signed repository. See the package history for supported FreeBSD versions.'),
     'collection': ('Collection', 'Installed and checked for version on FreeBSD 16. Outside the signed desktop snapshot.'),
@@ -127,14 +127,16 @@ def generate(data, web=None):
             yield web / 'packages' / name / 'index.html', page(name, body)
     choices = ''.join(f'<option value="{key}">{info[0]}</option>' for key, info in GROUPS.items())
     intro = ''.join(f'<li><strong>{title}</strong> — {note}</li>' for title, note in GROUPS.values())
-    body = f'''<header class="page-heading"><p class="eyebrow">GNOME 51 · amd64</p>
+    body = f'''<header class="page-heading"><p class="eyebrow">GNOME 51 · amd64 and aarch64</p>
 <h1>Packages</h1><p class="lead">Compare BSD³ with FreeBSD ports. Select a package for its changelog and source.</p></header>
 <div class="prose"><p>Build plans for {plans}. See <a href="/releases/">signed releases</a> for installation.</p>
 <details><summary>Package sets and version sources</summary><ul>{intro}</ul>
 <p>Compared with <a href="https://github.com/freebsd/freebsd-ports/tree/{ports}">ports on {data["as_of"]}</a>.
 A dash means no port at that origin. Matching versions can carry different patches.
-<a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/{snapshots["15"]}/SHA256SUMS">FreeBSD 15 checksums</a> ·
-<a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/{snapshots["16"]}/SHA256SUMS">FreeBSD 16 checksums</a></p></details></div>
+<a href="https://pkg.bsd3.sh/FreeBSD:15:amd64/gnome51/snapshots/{snapshots["15"]}/SHA256SUMS">FreeBSD 15 amd64 checksums</a> ·
+<a href="https://pkg.bsd3.sh/FreeBSD:16:amd64/gnome51/snapshots/{snapshots["16"]}/SHA256SUMS">FreeBSD 16 amd64 checksums</a> ·
+<a href="https://pkg.bsd3.sh/FreeBSD:15:aarch64/gnome51/snapshots/{data["arm_snapshots"]["15"]}/SHA256SUMS">FreeBSD 15 ARM checksums</a> ·
+<a href="https://pkg.bsd3.sh/FreeBSD:16:aarch64/gnome51/snapshots/{data["arm_snapshots"]["16"]}/SHA256SUMS">FreeBSD 16 ARM checksums</a></p></details></div>
 <div class="filters" hidden><label>Find <input type="search" placeholder="Name or purpose"></label>
 <label>Set <select id="set"><option value="">All packages</option>{choices}</select></label>
 <label>Compare <select id="change"><option value="">All versions</option><option value="different">All differences</option>

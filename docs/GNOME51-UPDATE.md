@@ -53,6 +53,33 @@ database and test the upgrade in a clone. Check public downloads before
 switching the release manifests. Update the CI baseline, website history,
 handbook and generated tables with the published snapshot IDs.
 
+## 19 December 2026
+
+Native aarch64 builds on two disposable Graviton VMs used 15.2-RELEASE
+and 16.0-CURRENT with Clang 21.1.8. The 121 packages per release match
+the signed amd64 names, origins and versions from 17 December. The ARM
+source archives include each build's overlay patch and Cargo framework.
+The builds started from 71c76221783cb7066c6ec426838166f380e85083.
+The four-host command captures the fixes from the individual retries.
+The first release used the two existing amd64 snapshots and two new
+ARM snapshots. The combined command has not run on all four hosts yet.
+
+GLib tests failed an implicit character conversion. WebKit needed
+FreeBSD instruction cache handling and ELF relocations in its ARM64
+assembler. JavaScriptCore passed an arithmetic smoke test on both VMs.
+Three Python recipes listed the same files twice. Graphs needed to load
+ctypes before SciPy to select the base libgcc_s. On 16, the mirror had
+older Automake, GStreamer and Babel packages. We built Automake from
+the pinned tree and matched the installed GStreamer version and Babel
+package name. Airwave rejected tests run as root. The unprivileged
+private-bus tests passed. Stage QA identified missing library declarations
+in Airwave, and gmarkdown required cmark-gfm.
+
+The release checks cover signed catalogue downloads, matching checksums
+and clean dependency plans against FreeBSD latest. No physical ARM login,
+graphics, Wi-Fi or upgrade trial was performed. See the
+[ARM release notes](https://bsd3.sh/changelog/#arm64).
+
 ## 17 December 2026
 
 The merge build failed on GLib flavor checks in job 405. Recursive make
