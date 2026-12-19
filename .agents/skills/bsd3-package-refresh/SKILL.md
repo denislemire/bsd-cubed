@@ -3,7 +3,7 @@ name: bsd3-package-refresh
 description: Audit BSD³ FreeBSD packages against upstream releases and ports, refresh a single port or rebuild the desktop set in CircleCI, publish signed Cloudflare snapshots, and test pkg upgrades in a boot environment.
 ---
 
-Work from the repository root. Read AGENTS.md and website/README.md.
+Work from the repository root. Read AGENTS.md and ../bsd-cubed-website/README.md.
 Distinguish an audit, a rebuild, publication and a laptop trial. Act only
 within the requested scope. Treat a reboot as a separate disruptive action
 and honor explicit timing instructions.
@@ -12,7 +12,7 @@ and honor explicit timing instructions.
 
 * Check remote main and the release branch. Preserve local edits. Resolve
   each supported ABI through https://bsd3.sh/api/releases?major=15 and
-  the equivalent endpoint for 16. Compare with website/packages.json and
+  the equivalent endpoint for 16. Compare with docs/packages.json and
   tools/ci-update.sh. Resolve discrepancies before choosing build inputs.
 * Use isolated pkg databases and caches with the matching ABI and OSVERSION.
   Verify the key against the existing trusted fingerprint, update the signed
@@ -69,7 +69,7 @@ manifest. Record exceptions, ports pins and toolchains per job.
   provenance.txt and sources including bsd-cubed-recipes.tar.gz and
   matching upstream archives. For incremental releases preserve unchanged
   verified packages byte for byte. Keep signing keys outside CI and staging.
-* Follow website/README.md for website/repository.py prepare. Use unique
+* Follow ../bsd-cubed-website/README.md for ../bsd-cubed-website/repository.py prepare. Use unique
   immutable snapshot IDs. Test fresh installation plans with FreeBSD latest
   and BSD3 enabled using `pkg install -n bsd3-gnome51-desktop gdm`. Test
   upgrades against a private copy of the previous package database.
@@ -82,9 +82,9 @@ manifest. Record exceptions, ports pins and toolchains per job.
   Stop on a changed baseline, signature failure or unexplained mismatch.
   Verify both live API responses. Keep prior snapshots available for rollback.
 * Update the CI baseline, histories, release links and handbook. Regenerate
-  with `python3.12 tools/catalog.py`, then run `python3.12 tools/catalog.py
+  with `python3.12 tools/catalog.py --website ../bsd-cubed-website`, then run `python3.12 tools/catalog.py --website ../bsd-cubed-website
   --check --plan packaging/freebsd/gnome51/laptop.ports` and
-  `node website/test-releases.mjs`. Deploy and verify live links, filtered
+  `node ../bsd-cubed-website/test-releases.mjs`. Deploy and verify live links, filtered
   row striping and optional packages. Follow AGENTS.md for commits and PRs.
 * For a laptop trial record bectl list, package versions, locks, local
   customizations and shared datasets. Before upgrading GDM compare

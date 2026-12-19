@@ -20,13 +20,13 @@ parameters:
 
 # Each update job has its own disposable machine. Signing and promotion stay separate.
 jobs:
-  check-site:
+  check-catalog:
     docker:
-      - image: cimg/node:22.14
+      - image: cimg/python:3.12
     resource_class: denislemire/ehws
     steps:
       - checkout
-      - run: node website/test-releases.mjs
+      - run: python3 tools/catalog.py --check --plan packaging/freebsd/gnome51/laptop.ports
   update:
     parameters:
       major:
@@ -178,10 +178,10 @@ jobs:
                   sh tools/publish-gnome51.sh
 
 workflows:
-  site:
+  catalog:
     when: << pipeline.parameters.checks-only >>
     jobs:
-      - check-site
+      - check-catalog
   package-update-15:
     when:
       and:

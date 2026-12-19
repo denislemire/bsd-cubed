@@ -16,10 +16,10 @@ CircleCI updates and the GNOME 51.2 release. Check the
 The FreeBSD 16-CURRENT laptop now runs Shell, Mutter and GDM 51.2.
 Login worked. See [desktop status](docs/STATUS.md) for remaining checks.
 
-[![GNOME 51.1 Settings and Quick Settings on FreeBSD 16-CURRENT](website/public/assets/desktop.png)](https://bsd3.sh/)
+[![GNOME 51.1 Settings and Quick Settings on FreeBSD 16-CURRENT](https://bsd3.sh/assets/desktop.png)](https://bsd3.sh/)
 
 Captured in an isolated session with sample Wi-Fi names. See the
-[GDM greeter](website/public/assets/gdm.png) in test mode and setup for the
+[GDM greeter](https://bsd3.sh/assets/gdm.png) in test mode and setup for the
 optional [Airwave](https://bsd3.sh/handbook/#airwave),
 [WireGuard](https://bsd3.sh/handbook/#wireguard) and
 [GMarkdown](https://bsd3.sh/handbook/#gmarkdown) ports.
@@ -102,4 +102,8 @@ and locked suspend require separate integration checks.
 
 Patches welcome. Please keep machine-identifying logs and credentials private.
 
-The [website and package repository](website/README.md) are maintained here.
+The [website and package publisher](https://github.com/denislemire/bsd-cubed-website) live in a separate repository.
+Building BSD³ requires only this checkout. For catalog updates, clone
+[bsd-cubed-website](https://github.com/denislemire/bsd-cubed-website) alongside it and run
+`python3.12 tools/catalog.py --website ../bsd-cubed-website` here.
+Run the same command with `--check` to verify both repositories.

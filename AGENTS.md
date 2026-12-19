@@ -40,10 +40,10 @@
 
 ## Package changelog
 
-For every new package or revision, update the BSD³ changelog at
-`website/public/changelog/index.html` in the same change. If a build
-branch lacks the website, open a companion change against the website
-branch and link it from the package PR. Group related builds by date,
+For every new package or revision, update the BSD³ changelog
+in [bsd-cubed-website](https://github.com/denislemire/bsd-cubed-website) at
+`public/changelog/index.html`. Clone it at `../bsd-cubed-website`,
+open a companion change there and link it from the package PR. Group related builds by date,
 newest first. Include the package version, FreeBSD ABI, user-visible
 effect, source commit or PR, and any upgrade steps or testing limits.
 Mark unpublished work as pending. Before marking a build published,
@@ -51,11 +51,12 @@ verify the signed catalogue and fetch the exact package through the
 public URL. Link its repository configuration and checksums, deploy
 the updated page, and verify https://bsd3.sh/changelog/ and its links.
 
-Each port must maintain its own newest-first history in `website/packages.json`.
+Each port must maintain its own newest-first history in `docs/packages.json`.
 For every new port, version, revision or change in availability, record the
 date, exact package version, set, user-visible change, source and upgrade or
 testing notes. Preserve older entries. Refresh the stock comparison from
 the same pinned FreeBSD ports tree for all rows, including flavor and epoch.
-Run `python3.12 tools/catalog.py`, commit the generated package pages and
-`docs/PACKAGES.md`, then run `python3.12 tools/catalog.py --check`.
+Run `python3.12 tools/catalog.py --website ../bsd-cubed-website`, commit
+the generated pages there and `docs/PACKAGES.md` here, then run
+`python3.12 tools/catalog.py --website ../bsd-cubed-website --check`.
 Keep hardware-specific add-ons outside every desktop metapackage.

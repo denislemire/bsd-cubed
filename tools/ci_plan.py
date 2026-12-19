@@ -16,7 +16,7 @@ def route(targets, full, paths, available):
         return {'native-tests': False}
     if full:
         return {'native-tests': False}
-    if any(not path.startswith(('docs/', 'website/', '.agents/', '.circleci/'))
+    if any(not path.startswith(('docs/', '.agents/', '.circleci/'))
            and path not in {'tools/ci_plan.py', 'tools/test-ci-plan.py'}
            and not path.endswith('.md') for path in paths):
         return {'native-tests': True}

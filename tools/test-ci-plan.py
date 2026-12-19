@@ -5,7 +5,7 @@ from ci_plan import route
 
 class Routing(unittest.TestCase):
     def test_routine(self):
-        for path in ['website/packages.json', 'docs/STATUS.md', '.agents/skills/example/SKILL.md']:
+        for path in ['docs/packages.json', 'docs/STATUS.md', '.agents/skills/example/SKILL.md']:
             self.assertEqual(route('', False, [path], set()), {'checks-only': True})
         for path in ['src/main.c', 'tests/native.c', 'packaging/freebsd/gdm51/Makefile']:
             self.assertEqual(route('', False, ['README.md', path], set()), {'native-tests': True})

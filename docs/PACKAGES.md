@@ -2,7 +2,7 @@
 
 Compared on 2026-12-17 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
-[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/71c76221783cb7066c6ec426838166f380e85083/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/71c76221783cb7066c6ec426838166f380e85083/packaging/freebsd/gnome51/laptop.ports)
+[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/e50d3275dee223ba0dd9a845658ed8e23647d71e/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/e50d3275dee223ba0dd9a845658ed8e23647d71e/packaging/freebsd/gnome51/laptop.ports)
 
 - **Desktop** — The desktop metapackage, its direct dependencies and GDM for both amd64 releases.
 - **Available** — In both signed snapshots. Install separately or as a dependency.

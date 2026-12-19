@@ -17,11 +17,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('revision', help='full ports commit ID')
     parser.add_argument('--ports', type=Path, default=Path('/usr/ports'))
-    parser.add_argument('--write', action='store_true', help='update website/packages.json')
+    parser.add_argument('--write', action='store_true', help='update docs/packages.json')
     args = parser.parse_args()
     root = args.ports.resolve()
     git = ['git', '-C', root]
-    catalog = Path('website/packages.json')
+    catalog = Path('docs/packages.json')
     data = json.loads(catalog.read_text())
 
     def verify():

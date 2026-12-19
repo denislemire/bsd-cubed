@@ -10,7 +10,6 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-WEB = ROOT / 'website/public'
 GIT = 'https://github.com/denislemire/bsd-cubed'
 GROUPS = {
     'desktop': ('Desktop', 'The desktop metapackage, its direct dependencies and GDM for both amd64 releases.'),
@@ -28,22 +27,23 @@ def plan_entry(package):
     return next((e for e in history if e['group'] != 'pending'), history[0])
 
 
-def generate(data):
+def generate(data, web=None):
     packages = data['packages']
     ports = data['ports']
     snapshots = data['snapshots']
     plans = ' · '.join(f'<a href="{GIT}/blob/{rev}/packaging/freebsd/gnome51/laptop.ports">FreeBSD {major}</a>'
                        for major, rev in data['sources'].items())
-    shell = (WEB / 'changelog/index.html').read_text()
-    head = shell.split('<main')[0].replace(' aria-current="page"', '').replace(
-        'href="/packages/"', 'href="/packages/" aria-current="page"')
-    head = re.sub('<meta name="description".*', '', head)
-    footer = '<footer' + shell.split('<footer', 1)[1]
+    if web:
+        shell = (web / 'changelog/index.html').read_text()
+        head = shell.split('<main')[0].replace(' aria-current="page"', '').replace(
+            'href="/packages/"', 'href="/packages/" aria-current="page"')
+        head = re.sub('<meta name="description".*', '', head)
+        footer = '<footer' + shell.split('<footer', 1)[1]
 
-    def page(title, body, script=''):
-        return (re.sub('<title>.*</title>', f'<title>{escape(title)} · BSD³</title>', head)
-                + '<main id="main" class="wrap document">\n' + body
-                + '\n</main>\n' + script + footer)
+        def page(title, body, script=''):
+            return (re.sub('<title>.*</title>', f'<title>{escape(title)} · BSD³</title>', head)
+                    + '<main id="main" class="wrap document">\n' + body
+                    + '\n</main>\n' + script + footer)
 
     md = ['# GNOME 51 package catalog', '',
           f'Compared on {data["as_of"]} with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/{ports}). '
@@ -123,7 +123,8 @@ def generate(data):
 <p><code>{origin}</code> · FreeBSD ports — {compare} ({data["as_of"]})</p>
 <p>{source}</p><h2>Changelog</h2>
 {''.join(entries)}</div>'''
-        yield WEB / 'packages' / name / 'index.html', page(name, body)
+        if web:
+            yield web / 'packages' / name / 'index.html', page(name, body)
     choices = ''.join(f'<option value="{key}">{info[0]}</option>' for key, info in GROUPS.items())
     intro = ''.join(f'<li><strong>{title}</strong> — {note}</li>' for title, note in GROUPS.values())
     body = f'''<header class="page-heading"><p class="eyebrow">GNOME 51 · amd64</p>
@@ -144,7 +145,8 @@ A dash means no port at that origin. Matching versions can carry different patch
 <tbody>
 {chr(10).join(rows)}
 </tbody></table></div>'''
-    yield WEB / 'packages/index.html', page('Packages', body, '<script type="module" src="/assets/packages.mjs"></script>\n')
+    if web:
+        yield web / 'packages/index.html', page('Packages', body, '<script type="module" src="/assets/packages.mjs"></script>\n')
     yield ROOT / 'docs/PACKAGES.md', '\n'.join(md) + '\n'
 
 
@@ -152,8 +154,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--plan', type=Path, action='append', default=[])
+    parser.add_argument('--website', type=Path, help='also generate or check HTML in this website checkout')
     args = parser.parse_args()
-    data = json.loads((WEB.parent / 'packages.json').read_text())
+    web = args.website / 'public' if args.website else None
+    data = json.loads((ROOT / 'docs/packages.json').read_text())
     for manifest in args.plan:
         actual = [line.split('|')[:4] for line in manifest.read_text().splitlines()]
         expected = [[name, plan_entry(p)['version'], p['origin'], p['recipe']]
@@ -161,8 +165,8 @@ def main():
                     and not p.get('standalone')]
         if sorted(actual) != sorted(expected):
             sys.exit(f'Catalog differs from {manifest}')
-    outputs = dict(generate(data))
-    stale = set((WEB / 'packages').glob('*/index.html')) - outputs.keys()
+    outputs = dict(generate(data, web))
+    stale = set((web / 'packages').glob('*/index.html')) - outputs.keys() if web else set()
     for path, content in outputs.items():
         if args.check:
             if not path.exists() or path.read_text() != content:
@@ -171,7 +175,7 @@ def main():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content)
     if stale:
-        sys.exit('Stale package pages: ' + ', '.join(str(p.relative_to(ROOT)) for p in stale))
+        sys.exit('Stale package pages: ' + ', '.join(str(p) for p in stale))
 
 
 if __name__ == '__main__':

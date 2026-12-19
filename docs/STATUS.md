@@ -39,7 +39,7 @@ PNG and AVIF previews under headless Mutter. FreeBSD 15 remains untested.
 The signed local FreeBSD 16 amd64 package `gmarkdown-0.1.0_2` replaced
 `0.1.0_1`. Its source is [GMarkdown 99ed3b4](https://github.com/denislemire/gmarkdown/commit/99ed3b43a2acefbd913f92ef95a4d9b41f597aa7).
 The installed file checks passed. In a private Xvfb session the installed
-app matched the [dark welcome page](../website/public/assets/gmarkdown.png).
+app matched the [dark welcome page](https://bsd3.sh/assets/gmarkdown.png).
 The source build also rendered the light theme and a README. The isolated
 test used GTK's simple input method after IBus recursed during startup.
 Existing desktop windows were left open. Public packages remain pending.

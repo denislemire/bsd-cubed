@@ -29,7 +29,7 @@ against the finished repository.
 Signing and promotion are separate operator steps. Keep the repository
 key off CI. Verify the previous signed catalogue and package checksums.
 Replace only the approved packages. Include matching sources, checksums
-and per-job provenance. Run `website/repository.py prepare` for each ABI.
+and per-job provenance. Run `../bsd-cubed-website/repository.py prepare` for each ABI.
 Check the signed catalogue, solve the upgrade in an isolated package
 database and test the upgrade in a clone. Check public downloads before
 switching the release manifests. Update the CI baseline, website history,
