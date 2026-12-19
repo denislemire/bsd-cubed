@@ -83,6 +83,12 @@ def build(row):
         if port.exists():
             port.rename(ports / ('.stock-' + name))
         shutil.copytree(source, port)
+    # The FreeBSD 16 ARM mirror still has the pre-rename py312-Babel.
+    if name == 'valuta':
+        available = read(pkg, 'rquery', '-aU', '%n').splitlines()
+        if 'py312-babel' not in available and 'py312-Babel' in available:
+            stock = stock.replace('py312-babel', 'py312-Babel')
+            opts.append('BABEL_PKGNAME=Babel')
     missing = sorted(set((stock + ' ' + deps).split()) - set(read(pkg, 'query', '-a', '%n').splitlines()))
     if missing:
         run(pkg, 'install', '-UyA', *missing)
