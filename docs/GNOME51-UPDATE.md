@@ -53,6 +53,22 @@ database and test the upgrade in a clone. Check public downloads before
 switching the release manifests. Update the CI baseline, website history,
 handbook and generated tables with the published snapshot IDs.
 
+## 20 December 2026
+
+GDM 51.2_1 is the only changed package in each 121-package snapshot.
+The [four builds](https://github.com/denislemire/bsd-cubed/tree/b0add92d46d60ddd48757cc0494dd7578708f5e9)
+used the same source and ports pin. CircleCI jobs 493 and 494 built
+amd64. Two disposable Graviton hosts built aarch64 against the previous
+signed ARM snapshots and FreeBSD latest. The graphics regression test
+ran on the patched source in all four jobs. The first staging attempt
+used paths with colons that pkg could not open as file URLs. Staging
+with hyphenated paths passed signature and fetch verification.
+
+The FreeBSD 16 amd64 dependency plan used userland 1600033 to match
+FreeBSD latest. A copy of the laptop package database selected only
+GDM for upgrade. See the [release notes](https://bsd3.sh/changelog/#gdm-graphics)
+for the installation instructions and limits of the login trial.
+
 ## 19 December 2026
 
 Native aarch64 builds on two disposable Graviton VMs used 15.2-RELEASE
