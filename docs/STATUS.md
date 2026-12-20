@@ -1,6 +1,6 @@
 # What I have running
 
-Updated 17 December 2026. Dated notes in this directory are older lab
+Updated 20 December 2026. Dated notes in this directory are older lab
 scribbles. This page and the root README are the current story.
 
 ## GNOME 51 with GDM
@@ -11,6 +11,16 @@ ConsoleKit 2.0.0_6 and Dinit 0.19.4. The maintainer logged in after the upgrade.
 Console switching and locking still need confirmation on 51.2.
 Airwave 0.1.0.a4_2 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
+
+### Local GDM greeter trial, 20 December
+
+The laptop now runs an unsigned local build of GDM 51.2 at the same
+package version. It checks FreeBSD DRM primary nodes before waiting for
+udev and keeps the graphics retry pending across text VT switches.
+After a clean logout and service restart the greeter registered on VT9
+within five seconds. ConsoleKit then reported an active user session on
+VT10. Repeated logout and login, late driver startup and cold boot
+remain unverified. The local greeter theme override was preserved.
 
 ### GNOME 51.2 upgrade trial, 17 December
 

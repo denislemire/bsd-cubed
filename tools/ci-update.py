@@ -126,6 +126,9 @@ def build(row):
             if proc.returncode:
                 run('tail', '-60', log)
                 raise sp.CalledProcessError(proc.returncode, cmd)
+    if name == 'gdm':
+        src = Path(read(*make, '-V', 'WRKSRC'))
+        run(sys.executable, 'tests/test-gdm51-graphics.py', src / 'daemon/gdm-local-display-factory.c')
     log.unlink()
     path = out / 'All' / (filename + '.pkg')
     install(row, path)

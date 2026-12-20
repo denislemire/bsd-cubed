@@ -1,6 +1,6 @@
 --- daemon/gdm-local-display-factory.c.orig
 +++ daemon/gdm-local-display-factory.c
-@@ -32,7 +32,11 @@
+@@ -32,7 +32,13 @@
  #include <gudev/gudev.h>
  #endif
  
@@ -9,11 +9,13 @@
 +#include <bsd3/vt.h>
 +#include <sys/consio.h>
 +#include <sys/ioctl.h>
++#include <sys/stat.h>
++#include <string.h>
 +#include <fcntl.h>
  
  #include "gdm-common.h"
  #include "gdm-manager.h"
-@@ -65,6 +69,9 @@
+@@ -65,6 +71,9 @@
  
          /* FIXME: this needs to be per seat? */
          guint            num_failures;
@@ -23,10 +25,11 @@
  
          guint            seat_new_id;
          guint            seat_removed_id;
-@@ -253,6 +260,30 @@
+@@ -252,10 +261,34 @@
+ 
          factory->wait_to_finish_timeout_id = 0;
  
-         return G_SOURCE_REMOVE;
++        return G_SOURCE_REMOVE;
 +}
 +
 +static gboolean
@@ -42,19 +45,22 @@
 +            g_strcmp0 (session_class, "user") == 0)
 +                return G_SOURCE_REMOVE;
 +        ensure_display_for_seat (factory, "seat0");
-+        return G_SOURCE_REMOVE;
-+}
-+
-+static void
+         return G_SOURCE_REMOVE;
+ }
+ 
+ static void
 +queue_local_greeter (GdmLocalDisplayFactory *factory)
 +{
 +        /* The previous display still owns its account until stop completes. */
 +        if (!factory->retry_source)
 +                factory->retry_source = g_timeout_add_seconds (3, retry_local_greeter, factory);
- }
- 
- static void
-@@ -279,7 +310,7 @@
++}
++
++static void
+ on_display_status_changed (GdmDisplay             *display,
+                            GParamSpec             *arg1,
+                            GdmLocalDisplayFactory *factory)
+@@ -279,7 +312,7 @@
                        "session-id", &session_id,
                        NULL);
  
@@ -63,7 +69,7 @@
  
          status = gdm_display_get_status (display);
  
-@@ -298,7 +329,7 @@
+@@ -298,7 +331,7 @@
                          /* reset num failures */
                          factory->num_failures = 0;
  
@@ -72,7 +78,7 @@
                  }
                  break;
          case GDM_DISPLAY_FAILED:
-@@ -313,7 +344,7 @@
+@@ -313,7 +346,7 @@
                          if (factory->num_failures > MAX_DISPLAY_FAILURES)
                                  g_warning ("GdmLocalDisplayFactory: maximum number of display failures reached. Giving up.");
                          else
@@ -81,17 +87,66 @@
                  }
                  break;
          case GDM_DISPLAY_UNMANAGED:
-@@ -542,6 +573,9 @@
-         int ret;
+@@ -385,7 +418,35 @@
+ }
+ 
+ #ifdef HAVE_UDEV
++/* FreeBSD devfs exposes DRM primary nodes without Linux seat tags.
++ * Follow cardN symlinks, ignoring render nodes and stale links.
++ * The seat capability check still decides whether to start the greeter. */
+ static gboolean
++has_drm_card (const char *directory)
++{
++        g_autoptr (GDir) dir = g_dir_open (directory, 0, NULL);
++        const char *name;
++
++        if (dir == NULL)
++                return FALSE;
++
++        while ((name = g_dir_read_name (dir)) != NULL) {
++                g_autofree char *path = NULL;
++                struct stat st;
++
++                if (!g_str_has_prefix (name, "card") || name[4] == '\0' ||
++                    name[4 + strspn (name + 4, "0123456789")] != '\0')
++                        continue;
++
++                path = g_build_filename (directory, name, NULL);
++                if (stat (path, &st) == 0 && S_ISCHR (st.st_mode))
++                        return TRUE;
++        }
++
++        return FALSE;
++}
++
++static gboolean
+ udev_is_settled (GdmLocalDisplayFactory *factory)
+ {
+         g_autoptr (GUdevEnumerator) enumerator = NULL;
+@@ -410,6 +471,12 @@
+                 return TRUE;
+         }
+ 
++        if (has_drm_card ("/dev/dri")) {
++                g_debug ("GdmLocalDisplayFactory: FreeBSD DRM card available");
++                g_clear_signal_handler (&factory->uevent_handler_id, factory->gudev_client);
++                return TRUE;
++        }
++
+         g_debug ("GdmLocalDisplayFactory: Checking if udev has settled enough to support graphics.");
+ 
+         enumerator = g_udev_enumerator_new (factory->gudev_client);
+@@ -537,6 +604,9 @@
  
          g_debug ("GdmLocalDisplayFactory: display for seat %s requested", seat_id);
-+
+ 
 +        if (g_strcmp0 (seat_id, "seat0") != 0)
 +                return;
- 
++
          /* If we already have a login window, switch to it */
          if (gdm_get_login_window_session_id (seat_id, &login_session_id)) {
-@@ -583,7 +617,7 @@
+                 GdmDisplay *display;
+@@ -577,7 +647,7 @@
  
          g_clear_handle_id (&factory->seat0_graphics_check_timeout_id, g_source_remove);
  
@@ -100,7 +155,7 @@
  
          if (ret < 0) {
                  g_critical ("Failed to query CanGraphical information for seat %s", seat_id);
-@@ -611,6 +645,16 @@
+@@ -605,6 +675,16 @@
                  return;
          }
  
@@ -117,7 +172,7 @@
          g_debug ("GdmLocalDisplayFactory: Adding display on seat %s", seat_id);
  
          display = gdm_local_display_new ();
-@@ -764,7 +808,7 @@
+@@ -758,7 +838,7 @@
          if (!changed)
                  return;
  
@@ -126,7 +181,7 @@
          if (ret < 0)
                  return;
  
-@@ -838,61 +882,20 @@
+@@ -832,61 +912,20 @@
  }
  
  static gboolean
@@ -197,7 +252,25 @@
          /* don't do anything if we're on the same VT we were before */
          if (new_vt == factory->active_vt) {
                  g_debug ("GdmLocalDisplayFactory: VT changed to the same VT, ignoring");
-@@ -1062,16 +1065,8 @@
+@@ -936,8 +975,6 @@
+         if (factory->active_vt != login_window_vt) {
+                 GdmDisplay *display;
+ 
+-                g_clear_handle_id (&factory->seat0_graphics_check_timeout_id, g_source_remove);
+-
+                 display = gdm_display_store_find (store,
+                                                   lookup_by_tty,
+                                                   (gpointer) tty_of_active_vt);
+@@ -948,6 +985,8 @@
+                         g_object_get (display, "session-registered", &registered, NULL);
+ 
+                         if (registered) {
++                                /* A text VT switch must not discard the only pending GPU retry. */
++                                g_clear_handle_id (&factory->seat0_graphics_check_timeout_id, g_source_remove);
+                                 g_debug ("GdmLocalDisplayFactory: switched to registered user session, so reaping login screen in %d seconds",
+                                          WAIT_TO_FINISH_TIMEOUT);
+                                 if (factory->wait_to_finish_timeout_id != 0) {
+@@ -1056,16 +1095,8 @@
                                                         factory);
  #endif
  
@@ -216,7 +289,7 @@
  }
  
  static void
-@@ -1103,6 +1098,7 @@
+@@ -1097,6 +1128,7 @@
                                                        factory->seat_attention_key);
                  factory->seat_attention_key = 0;
          }
