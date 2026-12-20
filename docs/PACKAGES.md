@@ -2,7 +2,7 @@
 
 Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
-[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/7cac3c4a7116418ebf81f9d128a7913e5165349d/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/7cac3c4a7116418ebf81f9d128a7913e5165349d/packaging/freebsd/gnome51/laptop.ports)
+[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/e42b0db9ec8b71806c0bacad86eca74708b857ee/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/e42b0db9ec8b71806c0bacad86eca74708b857ee/packaging/freebsd/gnome51/laptop.ports)
 
 - **Desktop** — The desktop metapackage, its direct dependencies and GDM for both releases on amd64 and aarch64.
 - **Available** — In all four signed snapshots. Install separately or as a dependency.
@@ -50,7 +50,7 @@ Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [evolution-data-server](https://bsd3.sh/packages/evolution-data-server/) | 3.62.2 | 3.56.2_5 | Available | Centralized access to appointments and contacts |
 | [folks](https://bsd3.sh/packages/folks/) | 0.15.12_1 | 0.15.12 | Available | Library to aggregates people from multiple sources |
 | [forge-sparks](https://bsd3.sh/packages/forge-sparks/) | 1.0.1 | — | Available | Read Git forge notifications |
-| [freebsd-airwave](https://bsd3.sh/packages/freebsd-airwave/) | 0.1.0.a4_2 | — | Available | Airwave Wi-Fi controls for GNOME |
+| [freebsd-airwave](https://bsd3.sh/packages/freebsd-airwave/) | 0.1.0.a4_3 | — | Available | Airwave Wi-Fi controls for GNOME |
 | [gcr](https://bsd3.sh/packages/gcr/) | 4.4.1 | 4.4.0.1 | Available | Library for bits of crypto UI and parsing |
 | [gdm](https://bsd3.sh/packages/gdm/) | 51.2_1 | 47.0_2 | Desktop | GNOME display manager with native FreeBSD seat and session support |
 | [git-commit](https://bsd3.sh/packages/git-commit/) | 4.6 | — | Available | Write Git commit messages |
@@ -81,8 +81,8 @@ Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [gnome-music](https://bsd3.sh/packages/gnome-music/) | 51.0 | 47.1 | Available | GNOME music playing application |
 | [gnome-online-accounts](https://bsd3.sh/packages/gnome-online-accounts/) | 3.58.1 | 3.54.11 | Desktop | Interface provider to access the user&#x27;s online accounts |
 | [gnome-qr](https://bsd3.sh/packages/gnome-qr/) | 51.0 | — | Available | GNOME QR code library and introspection data for GNOME Shell |
-| [gnome-session](https://bsd3.sh/packages/gnome-session/) | 51.0_1 | 47.0.1 | Desktop | GNOME 51 session with native BSD3/ConsoleKit service lifecycle |
-| [gnome-settings-daemon](https://bsd3.sh/packages/gnome-settings-daemon/) | 51.1_1 | 47.2_1 | Desktop | GNOME settings daemon |
+| [gnome-session](https://bsd3.sh/packages/gnome-session/) | 51.0_2 | 47.0.1 | Desktop | GNOME 51 session with native BSD3/ConsoleKit service lifecycle |
+| [gnome-settings-daemon](https://bsd3.sh/packages/gnome-settings-daemon/) | 51.1_2 | 47.2_1 | Desktop | GNOME settings daemon |
 | [gnome-shell](https://bsd3.sh/packages/gnome-shell/) | 51.2 | 47.10_1 | Desktop | Next generation GNOME desktop shell |
 | [gnome-shell-extensions](https://bsd3.sh/packages/gnome-shell-extensions/) | 51.0 | 47.6_1 | Desktop | GNOME desktop shell extensions |
 | [gnome-software](https://bsd3.sh/packages/gnome-software/) | 51.1 | — | Available | Browse and install applications with GNOME |
