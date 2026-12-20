@@ -2,8 +2,8 @@
   "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
   "as_of": "2026-12-20",
   "sources": {
-    "15": "b0add92d46d60ddd48757cc0494dd7578708f5e9",
-    "16": "b0add92d46d60ddd48757cc0494dd7578708f5e9"
+    "15": "7cac3c4a7116418ebf81f9d128a7913e5165349d",
+    "16": "7cac3c4a7116418ebf81f9d128a7913e5165349d"
   },
   "packages": {
     "accountsservice": {
@@ -2103,12 +2103,12 @@
         {
           "date": "2026-12-20",
           "version": "51.1_1",
-          "group": "pending",
+          "group": "desktop",
           "section": "keyring-login",
-          "note": "Restores FreeBSD peer credentials so GNOME can reuse the keyring daemon started at login. A FreeBSD 16 amd64 login succeeded. Wait for signed packages before upgrading.",
+          "note": "Restores FreeBSD peer credentials so GNOME can reuse the keyring daemon started at login. Upgrade gnome-keyring and sign out fully. Automatic unlock needs a login keyring with a matching password. The FreeBSD 16 amd64 login trial also included a separate keyring migration.",
           "source": {
-            "15": "6f7bcd8a2c61d1b8459b53a80c24bec0bced74d3",
-            "16": "6f7bcd8a2c61d1b8459b53a80c24bec0bced74d3"
+            "15": "7cac3c4a7116418ebf81f9d128a7913e5165349d",
+            "16": "7cac3c4a7116418ebf81f9d128a7913e5165349d"
           }
         },
         {
@@ -4158,11 +4158,11 @@
     }
   },
   "snapshots": {
-    "15": "b0add92d46d60ddd48757cc0494dd7578708f5e9-493",
-    "16": "b0add92d46d60ddd48757cc0494dd7578708f5e9-494"
+    "15": "7cac3c4a7116418ebf81f9d128a7913e5165349d-509",
+    "16": "7cac3c4a7116418ebf81f9d128a7913e5165349d-510"
   },
   "arm_snapshots": {
-    "15": "b0add92d46d60ddd48757cc0494dd7578708f5e9-2026122015",
-    "16": "b0add92d46d60ddd48757cc0494dd7578708f5e9-2026122016"
+    "15": "7cac3c4a7116418ebf81f9d128a7913e5165349d-202612201315",
+    "16": "7cac3c4a7116418ebf81f9d128a7913e5165349d-202612201316"
   }
 }
