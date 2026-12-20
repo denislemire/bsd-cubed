@@ -107,6 +107,10 @@ for origin in devel/glib20 devel/dconf x11-toolkits/gtk40 textproc/ibus x11-tool
     kill "$progress" 2>/dev/null || :
     wait "$progress" 2>/dev/null || :
     if grep '^Error:' "$out/$name-build.log"; then exit 1; fi
+    if [ "$name" = gdm ]; then
+        src=$(make -C "$port" PORTSDIR="$ports_root" WRKDIRPREFIX="$work/build" -V WRKSRC)
+        python3.12 tests/test-gdm51-graphics.py "$src/daemon/gdm-local-display-factory.c"
+    fi
     if [ "$name" = gmarkdown ]; then
         make -C "$port" PORTSDIR="$ports_root" BATCH=yes DEVELOPER=yes \
             DISTDIR="$work/distfiles" WRKDIRPREFIX="$work/build" test

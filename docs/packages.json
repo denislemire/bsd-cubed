@@ -1,6 +1,6 @@
 {
   "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
-  "as_of": "2026-12-19",
+  "as_of": "2026-12-20",
   "sources": {
     "15": "e50d3275dee223ba0dd9a845658ed8e23647d71e",
     "16": "e50d3275dee223ba0dd9a845658ed8e23647d71e"
@@ -1281,6 +1281,17 @@
       "stock": "47.0_2",
       "description": "GNOME display manager with native FreeBSD seat and session support",
       "history": [
+        {
+          "date": "2026-12-20",
+          "version": "51.2_1",
+          "group": "pending",
+          "section": "gdm-graphics",
+          "note": "GDM recognizes FreeBSD DRM cards sooner and keeps retrying if you switch to a text console during startup. A local FreeBSD 16 amd64 trial reached the greeter and logged in. Wait for signed builds before upgrading.",
+          "source": {
+            "15": "66ce73b4eabb0516e4224cb701c69c06cbe2392d",
+            "16": "66ce73b4eabb0516e4224cb701c69c06cbe2392d"
+          }
+        },
         {
           "date": "2026-12-19",
           "version": "51.2",
