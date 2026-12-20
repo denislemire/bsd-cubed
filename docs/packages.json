@@ -2291,6 +2291,17 @@
       "history": [
         {
           "date": "2026-12-20",
+          "version": "51.0_3",
+          "group": "pending",
+          "section": "resume-menu",
+          "note": "GNOME rechecks the active ConsoleKit session after wake so Restart, Suspend and Power Off can return. Sign out fully and back in after upgrading. Tested with simulated wake and timeout events.",
+          "source": {
+            "15": "0fc42d394d715d4a7dd5ad9b24186fa23748502a",
+            "16": "0fc42d394d715d4a7dd5ad9b24186fa23748502a"
+          }
+        },
+        {
+          "date": "2026-12-20",
           "version": "51.0_2",
           "group": "desktop",
           "section": "suspend-airwave",
