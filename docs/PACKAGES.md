@@ -2,7 +2,7 @@
 
 Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
-[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/e42b0db9ec8b71806c0bacad86eca74708b857ee/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/e42b0db9ec8b71806c0bacad86eca74708b857ee/packaging/freebsd/gnome51/laptop.ports)
+[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b/packaging/freebsd/gnome51/laptop.ports)
 
 - **Desktop** — The desktop metapackage, its direct dependencies and GDM for both releases on amd64 and aarch64.
 - **Available** — In all four signed snapshots. Install separately or as a dependency.
@@ -81,7 +81,7 @@ Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [gnome-music](https://bsd3.sh/packages/gnome-music/) | 51.0 | 47.1 | Available | GNOME music playing application |
 | [gnome-online-accounts](https://bsd3.sh/packages/gnome-online-accounts/) | 3.58.1 | 3.54.11 | Desktop | Interface provider to access the user&#x27;s online accounts |
 | [gnome-qr](https://bsd3.sh/packages/gnome-qr/) | 51.0 | — | Available | GNOME QR code library and introspection data for GNOME Shell |
-| [gnome-session](https://bsd3.sh/packages/gnome-session/) | 51.0_2 | 47.0.1 | Desktop | GNOME 51 session with native BSD3/ConsoleKit service lifecycle |
+| [gnome-session](https://bsd3.sh/packages/gnome-session/) | 51.0_3 | 47.0.1 | Desktop | GNOME 51 session with native BSD3/ConsoleKit service lifecycle |
 | [gnome-settings-daemon](https://bsd3.sh/packages/gnome-settings-daemon/) | 51.1_2 | 47.2_1 | Desktop | GNOME settings daemon |
 | [gnome-shell](https://bsd3.sh/packages/gnome-shell/) | 51.2 | 47.10_1 | Desktop | Next generation GNOME desktop shell |
 | [gnome-shell-extensions](https://bsd3.sh/packages/gnome-shell-extensions/) | 51.0 | 47.6_1 | Desktop | GNOME desktop shell extensions |

@@ -12,6 +12,16 @@ Console switching and locking still need confirmation on 51.2.
 Airwave 0.1.0.a4_2 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
 
+### Power menu recovery, 20 December
+
+After wake, GNOME reported the session inactive while ConsoleKit
+reported the same session active. A private bus reproduced the mismatch
+when the final activity notification was missing. The patched session
+service rechecks activity after resume and on power requests. Tests
+covered timeout recovery and permanent session removal. The FreeBSD 16
+amd64 laptop booted the local trial and reported Restart, Suspend and
+Power Off available. A hardware wake test with this revision is pending.
+
 ### Suspend and AirWave trial, 20 December
 
 A FreeBSD 16 amd64 test environment returned from an attended S0 idle

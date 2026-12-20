@@ -53,6 +53,16 @@ database and test the upgrade in a clone. Check public downloads before
 switching the release manifests. Update the CI baseline, website history,
 handbook and generated tables with the published snapshot IDs.
 
+## GNOME Session 51.0_3, 20 December 2026
+
+Only gnome-session changed. The GNOME 51 port compiles the adapter
+from the [release source](https://github.com/denislemire/bsd-cubed/tree/34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b).
+CircleCI jobs 541 and 542 built amd64. Native Graviton builders used
+the same recipe and ports revision for aarch64. The other 120 package
+checksums matched each preceding snapshot. Fresh and upgrade plans
+selected 51.0_3 for all four targets. See the
+[changelog](https://bsd3.sh/changelog/#resume-menu) for upgrade steps.
+
 ## Suspend and AirWave, 20 December 2026
 
 [Release source](https://github.com/denislemire/bsd-cubed/tree/e42b0db9ec8b71806c0bacad86eca74708b857ee)
