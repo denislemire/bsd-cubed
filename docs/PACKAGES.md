@@ -2,7 +2,7 @@
 
 Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
-[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/b0add92d46d60ddd48757cc0494dd7578708f5e9/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/b0add92d46d60ddd48757cc0494dd7578708f5e9/packaging/freebsd/gnome51/laptop.ports)
+[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/7cac3c4a7116418ebf81f9d128a7913e5165349d/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/7cac3c4a7116418ebf81f9d128a7913e5165349d/packaging/freebsd/gnome51/laptop.ports)
 
 - **Desktop** — The desktop metapackage, its direct dependencies and GDM for both releases on amd64 and aarch64.
 - **Available** — In all four signed snapshots. Install separately or as a dependency.
@@ -76,7 +76,7 @@ Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [gnome-font-viewer](https://bsd3.sh/packages/gnome-font-viewer/) | 50.0 | 47.0_1 | Desktop | GNOME font viewer utility |
 | [gnome-graphs](https://bsd3.sh/packages/gnome-graphs/) | 2.0.10 | — | Available | Plot and manipulate data |
 | [gnome-junction](https://bsd3.sh/packages/gnome-junction/) | 1.13 | — | Available | Choose an application to open a link |
-| [gnome-keyring](https://bsd3.sh/packages/gnome-keyring/) | 51.1 | 48.0_2 | Desktop | Program that keeps passwords and other secrets |
+| [gnome-keyring](https://bsd3.sh/packages/gnome-keyring/) | 51.1_1 | 48.0_2 | Desktop | Program that keeps passwords and other secrets |
 | [gnome-maps](https://bsd3.sh/packages/gnome-maps/) | 51.3 | 47.9_1 | Desktop | Map application for GNOME |
 | [gnome-music](https://bsd3.sh/packages/gnome-music/) | 51.0 | 47.1 | Available | GNOME music playing application |
 | [gnome-online-accounts](https://bsd3.sh/packages/gnome-online-accounts/) | 3.58.1 | 3.54.11 | Desktop | Interface provider to access the user&#x27;s online accounts |

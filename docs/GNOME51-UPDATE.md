@@ -53,6 +53,23 @@ database and test the upgrade in a clone. Check public downloads before
 switching the release manifests. Update the CI baseline, website history,
 handbook and generated tables with the published snapshot IDs.
 
+## GNOME Keyring 51.1_1, 20 December 2026
+
+Signed builds for FreeBSD 15 and 16 on amd64 and aarch64 restore the
+FreeBSD credential exchange between the PAM login daemon and the desktop.
+Test a full logout and login. Only the login collection with a matching
+password unlocks automatically. No user files are renamed by the package.
+
+CircleCI jobs 509 and 510 built amd64. Disposable Graviton hosts built
+aarch64 from the [same revision](https://github.com/denislemire/bsd-cubed/tree/7cac3c4a7116418ebf81f9d128a7913e5165349d).
+Both the daemon and PAM module import sendmsg on all four targets.
+The other 120 package checksums match the preceding signed snapshots.
+Fresh installs and upgrades selected 51.1_1. Fetching the desktop and
+standalone packages found zero conflicts on all four targets.
+The packaged FreeBSD 16 amd64 daemon passed a private D-Bus test with
+a disposable encrypted keyring. The laptop login trial also included
+a separate collection migration. Other targets need graphical testing.
+
 ## 20 December 2026
 
 GDM 51.2_1 is the only changed package in each 121-package snapshot.
