@@ -2101,6 +2101,17 @@
       "description": "Program that keeps passwords and other secrets",
       "history": [
         {
+          "date": "2026-12-20",
+          "version": "51.1_1",
+          "group": "pending",
+          "section": "keyring-login",
+          "note": "Restores FreeBSD peer credentials so GNOME can reuse the keyring daemon started at login. A FreeBSD 16 amd64 login succeeded. Wait for signed packages before upgrading.",
+          "source": {
+            "15": "6f7bcd8a2c61d1b8459b53a80c24bec0bced74d3",
+            "16": "6f7bcd8a2c61d1b8459b53a80c24bec0bced74d3"
+          }
+        },
+        {
           "date": "2026-12-19",
           "version": "51.1",
           "group": "desktop",

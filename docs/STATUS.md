@@ -12,6 +12,14 @@ Console switching and locking still need confirmation on 51.2.
 Airwave 0.1.0.a4_2 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
 
+### Keyring login trial, 20 December
+
+A FreeBSD 16 amd64 boot environment with a corrected GNOME Keyring 51.1
+daemon and PAM module completed a GDM login. The Secret Service reported
+an unlocked login collection and a live control socket. The test account
+also needed a separate collection migration. The port leaves existing
+keyring files alone.
+
 ### Local GDM greeter trial, 20 December
 
 The laptop now runs an unsigned local build of GDM 51.2 at the same

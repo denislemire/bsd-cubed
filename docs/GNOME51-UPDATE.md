@@ -53,6 +53,13 @@ database and test the upgrade in a clone. Check public downloads before
 switching the release manifests. Update the CI baseline, website history,
 handbook and generated tables with the published snapshot IDs.
 
+## GNOME Keyring 51.1_1, 20 December 2026
+
+Pending builds for FreeBSD 15 and 16 on amd64 and aarch64 restore the
+FreeBSD credential exchange between the PAM login daemon and the desktop.
+Test a full logout and login. Only the login collection with a matching
+password unlocks automatically. No user files are renamed by the package.
+
 ## 20 December 2026
 
 GDM 51.2_1 is the only changed package in each 121-package snapshot.
