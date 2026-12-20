@@ -10,7 +10,7 @@ def route(targets, full, paths, available):
     if targets:
         names = targets.split()
         if full or not names or set(names) - available:
-            raise ValueError('Use either a full build or names from laptop.ports')
+            raise ValueError('Use either a full build or names from the desktop and standalone plans')
         if {'bsd-cubed', 'consolekit2'}.intersection(names):
             raise ValueError('Use the native provider jobs')
         return {'native-tests': False}
@@ -39,6 +39,6 @@ def changed_paths():
 
 if __name__ == '__main__':
     plan = Path('packaging/freebsd/gnome51/laptop.ports')
-    names = {row.split('|')[0] for row in plan.read_text().splitlines()}
+    names = {row.split('|')[0] for p in (plan, plan.with_name('standalone.ports')) for row in p.read_text().splitlines()}
     print(json.dumps(route(os.getenv('TARGETS', ''), os.getenv('FULL_BUILD') == 'true',
                            changed_paths(), names)))

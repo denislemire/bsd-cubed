@@ -1215,6 +1215,17 @@
       "description": "Airwave Wi-Fi controls for GNOME",
       "history": [
         {
+          "date": "2026-12-20",
+          "version": "0.1.0.a4_3",
+          "group": "pending",
+          "section": "suspend-airwave",
+          "note": "The AirWave service can ask Polkit to check the caller’s Wi-Fi permissions again. Reopen Quick Settings. No network reset is needed.",
+          "source": {
+            "15": "5414596a0320b4399abf1d5fae6a2be94062333f",
+            "16": "5414596a0320b4399abf1d5fae6a2be94062333f"
+          }
+        },
+        {
           "date": "2026-12-19",
           "version": "0.1.0.a4_2",
           "group": "signed",
@@ -2279,6 +2290,17 @@
       "description": "GNOME 51 session with native BSD3/ConsoleKit service lifecycle",
       "history": [
         {
+          "date": "2026-12-20",
+          "version": "51.0_2",
+          "group": "pending",
+          "section": "suspend-airwave",
+          "note": "GNOME shows Suspend when ConsoleKit allows it. Sign out fully and back in. Hardware wake support varies.",
+          "source": {
+            "15": "5414596a0320b4399abf1d5fae6a2be94062333f",
+            "16": "5414596a0320b4399abf1d5fae6a2be94062333f"
+          }
+        },
+        {
           "date": "2026-12-19",
           "version": "51.0_1",
           "group": "desktop",
@@ -2310,6 +2332,17 @@
       "stock": "47.2_1",
       "description": "GNOME settings daemon",
       "history": [
+        {
+          "date": "2026-12-20",
+          "version": "51.1_2",
+          "group": "pending",
+          "section": "suspend-airwave",
+          "note": "Idle suspend uses ConsoleKit without a password prompt. Existing battery and AC timers are unchanged. Sign out fully and back in.",
+          "source": {
+            "15": "5414596a0320b4399abf1d5fae6a2be94062333f",
+            "16": "5414596a0320b4399abf1d5fae6a2be94062333f"
+          }
+        },
         {
           "date": "2026-12-19",
           "version": "51.1_1",
