@@ -126,6 +126,13 @@ def build(row):
             if proc.returncode:
                 run('tail', '-60', log)
                 raise sp.CalledProcessError(proc.returncode, cmd)
+    if name == 'gnome-keyring':
+        stage = Path(read(*make, '-V', 'STAGEDIR'))
+        for file in ('bin/gnome-keyring-daemon', 'lib/pam_gnome_keyring.so'):
+            symbols = read('nm', '-D', stage / 'usr/local' / file)
+            if not any(line.split('@')[0].endswith(' U sendmsg') for line in symbols.splitlines()):
+                sys.exit(f'Missing FreeBSD credential sender in {file}')
+        print('Verified FreeBSD credential sender in daemon and PAM module', flush=True)
     if name == 'gdm':
         src = Path(read(*make, '-V', 'WRKSRC'))
         run(sys.executable, 'tests/test-gdm51-graphics.py', src / 'daemon/gdm-local-display-factory.c')
