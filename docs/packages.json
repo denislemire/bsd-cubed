@@ -2,8 +2,8 @@
   "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
   "as_of": "2026-12-20",
   "sources": {
-    "15": "e42b0db9ec8b71806c0bacad86eca74708b857ee",
-    "16": "e42b0db9ec8b71806c0bacad86eca74708b857ee"
+    "15": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b",
+    "16": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b"
   },
   "packages": {
     "accountsservice": {
@@ -2292,12 +2292,12 @@
         {
           "date": "2026-12-20",
           "version": "51.0_3",
-          "group": "pending",
+          "group": "desktop",
           "section": "resume-menu",
           "note": "GNOME rechecks the active ConsoleKit session after wake so Restart, Suspend and Power Off can return. Sign out fully and back in after upgrading. Tested with simulated wake and timeout events.",
           "source": {
-            "15": "0fc42d394d715d4a7dd5ad9b24186fa23748502a",
-            "16": "0fc42d394d715d4a7dd5ad9b24186fa23748502a"
+            "15": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b",
+            "16": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b"
           }
         },
         {
@@ -4202,11 +4202,11 @@
     }
   },
   "snapshots": {
-    "15": "e42b0db9ec8b71806c0bacad86eca74708b857ee-529",
-    "16": "e42b0db9ec8b71806c0bacad86eca74708b857ee-530"
+    "15": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b-541",
+    "16": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b-542"
   },
   "arm_snapshots": {
-    "15": "e42b0db9ec8b71806c0bacad86eca74708b857ee-202612201415",
-    "16": "e42b0db9ec8b71806c0bacad86eca74708b857ee-202612201416"
+    "15": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b-20261220143015",
+    "16": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b-20261220143016"
   }
 }
