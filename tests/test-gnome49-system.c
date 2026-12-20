@@ -151,6 +151,24 @@ test_native_system(void)
 	emit_active(TRUE);
 	state(s, TRUE);
 #ifdef BSD3_GSM_SYSTEM_CLASS
+	/* VT changes can race resume. Do not rely on a final ActiveChanged. */
+	emit_active(FALSE);
+	state(s, FALSE);
+	g_assert_cmpint(gsm_system_can_shutdown(s), ==, GSM_ACTION_UNAVAILABLE);
+	mode("local");
+	g_variant_unref(control("EmitWake", NULL, "()"));
+	state(s, TRUE);
+	mode("inactive");
+	g_assert_cmpint(gsm_system_can_suspend(s), ==, GSM_ACTION_UNAVAILABLE);
+	state(s, FALSE);
+	mode("local");
+	g_assert_cmpint(gsm_system_can_restart(s), ==, GSM_ACTION_AVAILABLE);
+	state(s, TRUE);
+	mode("active-timeout");
+	g_assert_cmpint(gsm_system_can_shutdown(s), ==, GSM_ACTION_UNAVAILABLE);
+	state(s, FALSE);
+	mode("system");
+	state(s, TRUE);
 	g_assert_cmpint(
 	    gsm_system_get_session_class(s), ==, GSM_SESSION_CLASS_USER);
 	g_assert_cmpint(gsm_system_can_shutdown(s), ==, GSM_ACTION_AVAILABLE);
@@ -215,6 +233,10 @@ test_native_system(void)
 	r = control("EmitSystemRemoved", NULL, "()");
 	g_variant_unref(r);
 	state(s, FALSE);
+#ifdef BSD3_GSM_SYSTEM_CLASS
+	g_variant_unref(control("EmitWake", NULL, "()"));
+	g_assert_cmpint(gsm_system_can_shutdown(s), ==, GSM_ACTION_UNAVAILABLE);
+#endif
 	g_assert_false(gsm_bsd3_system_idle_checked(s, FALSE, &error));
 	g_assert_error(error, G_IO_ERROR, G_IO_ERROR_NOT_CONNECTED);
 	g_clear_error(&error);

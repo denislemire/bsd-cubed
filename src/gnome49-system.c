@@ -25,7 +25,7 @@ typedef struct {
 	gulong closed_watch;
 	gboolean active, valid;
 #ifdef BSD3_GSM_SYSTEM_CLASS
-	guint shutdown_watch;
+	guint shutdown_watch, sleep_watch, retry_source;
 	gboolean preparing;
 	GsmInhibitorFlag saved_flags;
 #endif
@@ -90,11 +90,23 @@ bus_closed(GDBusConnection *bus, gboolean remote, GError *error, gpointer data)
 static gboolean
 refresh_active(GsmBsd3System *s, GError **error)
 {
+	g_autoptr(GError) failure = NULL;
 	GVariant *reply = request(s, s->path, SESSION, "IsActive", NULL,
-	    G_VARIANT_TYPE("(b)"), error);
+	    G_VARIANT_TYPE("(b)"), &failure);
 	gboolean active;
 	if (!reply) {
-		invalidate(s);
+#ifdef BSD3_GSM_SYSTEM_CLASS
+		/* A timeout during VT recovery is not a session removal.
+		 * Deny actions until the pinned session confirms activity. */
+		if (g_error_matches(failure, G_IO_ERROR, G_IO_ERROR_TIMED_OUT) ||
+		    g_error_matches(failure, G_DBUS_ERROR, G_DBUS_ERROR_NO_REPLY) ||
+		    g_error_matches(failure, G_DBUS_ERROR, G_DBUS_ERROR_TIMED_OUT) ||
+		    g_error_matches(failure, G_DBUS_ERROR, G_DBUS_ERROR_TIMEOUT))
+			set_active(s, FALSE);
+		else
+#endif
+			invalidate(s);
+		g_propagate_error(error, g_steal_pointer(&failure));
 		return FALSE;
 	}
 	g_variant_get(reply, "(b)", &active);
@@ -102,6 +114,25 @@ refresh_active(GsmBsd3System *s, GError **error)
 	set_active(s, active);
 	return TRUE;
 }
+#ifdef BSD3_GSM_SYSTEM_CLASS
+static gboolean
+retry_activity(gpointer data)
+{
+	GsmBsd3System *s = data;
+	s->retry_source = 0;
+	if (s->valid)
+		refresh_active(s, NULL);
+	return G_SOURCE_REMOVE;
+}
+
+static void
+schedule_refresh(GsmBsd3System *s)
+{
+	if (!s->retry_source)
+		s->retry_source = g_timeout_add(1000, retry_activity, s);
+}
+#endif
+
 static void
 changed(GDBusConnection *bus, const char *sender, const char *path,
     const char *iface, const char *signal, GVariant *args, gpointer data)
@@ -126,8 +157,24 @@ changed(GDBusConnection *bus, const char *sender, const char *path,
 		if (!strcmp(removed, s->path))
 			invalidate(s);
 	} else if (s->valid) {
+#ifdef BSD3_GSM_SYSTEM_CLASS
+		if (!strcmp(signal, "PrepareForSleep")) {
+			gboolean sleeping;
+			if (!g_variant_is_of_type(args, G_VARIANT_TYPE("(b)")))
+				return;
+			g_variant_get(args, "(b)", &sleeping);
+			if (sleeping)
+				return;
+			/* The seat may reactivate after the resume notification. */
+			schedule_refresh(s);
+		}
+#endif
 		/* Re-read current state rather than applying a queued older snapshot. */
 		if (!refresh_active(s, &error)) {
+#ifdef BSD3_GSM_SYSTEM_CLASS
+			if (s->valid)
+				schedule_refresh(s);
+#endif
 			g_warning("ConsoleKit active-state refresh failed: %s",
 			    error->message);
 			g_error_free(error);
@@ -161,6 +208,10 @@ finalize(GObject *object)
 {
 	GsmBsd3System *s = (GsmBsd3System *)object;
 #ifdef BSD3_GSM_SYSTEM_CLASS
+	if (s->retry_source)
+		g_source_remove(s->retry_source);
+	if (s->sleep_watch)
+		g_dbus_connection_signal_unsubscribe(s->bus, s->sleep_watch);
 	if (s->shutdown_watch)
 		g_dbus_connection_signal_unsubscribe(s->bus, s->shutdown_watch);
 #endif
@@ -343,11 +394,21 @@ inhibit(GsmSystem *s, GsmInhibitorFlag flags)
 	}
 }
 #ifdef BSD3_GSM_SYSTEM_CLASS
+static gboolean
+power_session_active(GsmBsd3System *s)
+{
+	if (!connected(s, NULL))
+		return FALSE;
+	if (!refresh_active(s, NULL) && s->valid)
+		schedule_refresh(s);
+	return s->valid && s->active;
+}
+
 static GsmActionAvailability
 power_available(GsmSystem *system, const char *method)
 {
 	GsmBsd3System *s = (GsmBsd3System *)system;
-	if (!connected(s, NULL) || !s->active)
+	if (!power_session_active(s))
 		return GSM_ACTION_UNAVAILABLE;
 	g_autoptr(GVariant) reply = request(s, ROOT "/Manager", MANAGER, method,
 	    NULL, G_VARIANT_TYPE("(s)"), NULL);
@@ -463,7 +524,7 @@ prepare(GsmSystem *system, gboolean restart)
 {
 	GsmBsd3System *s = (GsmBsd3System *)system;
 	g_autoptr(GError) error = NULL;
-	if (!connected(s, NULL) || !s->active || s->preparing) {
+	if (!power_session_active(s) || s->preparing) {
 		g_signal_emit_by_name(s, "shutdown-prepared", FALSE);
 		return;
 	}
@@ -628,6 +689,10 @@ gsm_bsd3_system_new_for_connection(
 		    "Native session is not registered as Wayland");
 		goto fail;
 	}
+#ifdef BSD3_GSM_SYSTEM_CLASS
+	s->sleep_watch = g_dbus_connection_signal_subscribe(bus, s->owner,
+	    MANAGER, "PrepareForSleep", ROOT "/Manager", NULL, 0, changed, s, NULL);
+#endif
 	s->active_watch = g_dbus_connection_signal_subscribe(bus, s->owner,
 	    SESSION, "ActiveChanged", s->path, NULL, 0, changed, s, NULL);
 	s->removed_watch =

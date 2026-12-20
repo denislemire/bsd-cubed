@@ -84,6 +84,7 @@ static const char xml[] =
  "<method name='EmitSystemRemoved'/>"
  "<method name='EmitPause'><arg type='u' direction='in'/><arg type='u' direction='in'/><arg type='s' direction='in'/></method>"
  "<method name='EmitResume'><arg type='u' direction='in'/><arg type='u' direction='in'/></method>"
+ "<method name='EmitWake'/>"
  "<method name='EmitActive'><arg type='b' direction='in'/></method>"
  "<method name='GetDeviceCounters'><arg type='u' direction='out'/><arg type='u' direction='out'/></method>"
  "<method name='GetCounters'><arg type='u' direction='out'/><arg type='u' direction='out'/><arg type='u' direction='out'/></method>"
@@ -261,6 +262,10 @@ method(GDBusConnection *bus, const char *sender, const char *path,
 			reply = g_variant_new("()");
 		} else if (strcmp(name, "EmitPause") == 0 || strcmp(name, "EmitResume") == 0) {
 			emit_device(bus, name, args);
+			reply = g_variant_new("()");
+		} else if (strcmp(name, "EmitWake") == 0) {
+			g_dbus_connection_emit_signal(bus, NULL, ROOT "/Manager",
+			    CK ".Manager", "PrepareForSleep", g_variant_new("(b)", FALSE), NULL);
 			reply = g_variant_new("()");
 		} else if (strcmp(name, "EmitActive") == 0) {
 			GError *error = NULL;
@@ -511,7 +516,12 @@ method(GDBusConnection *bus, const char *sender, const char *path,
 		else if (strcmp(name, "GetUnixUser") == 0)
 			reply = g_variant_new("(u)", id == 6 || id == 7 ? (guint32)getuid() :
 			    id == 8 ? (guint32)getuid() + 1 : 1000U);
-		else if (strcmp(name, "IsActive") == 0)
+		else if (strcmp(name, "IsActive") == 0 &&
+		    strcmp(mode, "active-timeout") == 0) {
+			g_dbus_method_invocation_return_dbus_error(invocation,
+			    "org.freedesktop.DBus.Error.NoReply", "Activity timed out");
+			return;
+		} else if (strcmp(name, "IsActive") == 0)
 			reply = g_variant_new("(b)", strcmp(state, "active") == 0);
 		else if (strcmp(name, "SetIdleHint") == 0) {
 			g_variant_get(args, "(b)", &system_idle);
