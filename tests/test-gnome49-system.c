@@ -162,7 +162,21 @@ test_native_system(void)
 	mode("system");
 	test_power(s, FALSE);
 	test_power(s, TRUE);
+	mode("power-no");
 	g_assert_cmpint(gsm_system_can_suspend(s), ==, GSM_ACTION_UNAVAILABLE);
+	mode("power-challenge");
+	g_assert_cmpint(gsm_system_can_suspend(s), ==, GSM_ACTION_CHALLANGE);
+	mode("system");
+	g_assert_cmpint(gsm_system_can_suspend(s), ==, GSM_ACTION_AVAILABLE);
+	gsm_system_suspend(s);
+	guint queries, actions;
+	gboolean interactive;
+	const char *last;
+	r = control("GetPowerCounters", NULL, "(uubs)");
+	g_variant_get(r, "(uub&s)", &queries, &actions, &interactive, &last);
+	g_assert_cmpstr(last, ==, "Suspend");
+	g_assert_true(interactive);
+	g_variant_unref(r);
 	g_assert_false(gsm_system_can_restart_to_firmware_setup(s));
 #else
 	g_assert_false(gsm_system_can_stop(s));

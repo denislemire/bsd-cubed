@@ -1,6 +1,6 @@
 PORTNAME=	freebsd-airwave
 DISTVERSION=	0.1.0.a4
-PORTREVISION=	2
+PORTREVISION=	3
 CATEGORIES=	net-mgmt gnome
 
 MAINTAINER=	denis@lemire.name

@@ -344,13 +344,6 @@ inhibit(GsmSystem *s, GsmInhibitorFlag flags)
 }
 #ifdef BSD3_GSM_SYSTEM_CLASS
 static GsmActionAvailability
-action_unavailable(GsmSystem *s)
-{
-	(void)s;
-	return GSM_ACTION_UNAVAILABLE;
-}
-
-static GsmActionAvailability
 power_available(GsmSystem *system, const char *method)
 {
 	GsmBsd3System *s = (GsmBsd3System *)system;
@@ -367,6 +360,34 @@ power_available(GsmSystem *system, const char *method)
 	if (strcmp(answer, "challenge") == 0)
 		return GSM_ACTION_CHALLANGE;
 	return GSM_ACTION_UNAVAILABLE;
+}
+
+static GsmActionAvailability
+can_suspend(GsmSystem *system)
+{
+	return power_available(system, "CanSuspend");
+}
+
+static void
+suspend_finished(GObject *source, GAsyncResult *result, gpointer data)
+{
+	g_autoptr(GError) error = NULL;
+	g_autoptr(GVariant) reply = g_dbus_connection_call_finish(
+	    G_DBUS_CONNECTION(source), result, &error);
+	(void)data;
+	if (!reply)
+		g_warning("ConsoleKit suspend failed: %s", error->message);
+}
+
+static void
+suspend_session(GsmSystem *system)
+{
+	GsmBsd3System *s = (GsmBsd3System *)system;
+	if (s->preparing || can_suspend(system) == GSM_ACTION_UNAVAILABLE)
+		return;
+	g_dbus_connection_call(s->bus, s->owner, ROOT "/Manager", MANAGER,
+	    "Suspend", g_variant_new("(b)", TRUE), G_VARIANT_TYPE("()"),
+	    G_DBUS_CALL_FLAGS_NO_AUTO_START, G_MAXINT, NULL, suspend_finished, NULL);
 }
 
 static GsmActionAvailability
@@ -472,8 +493,8 @@ gsm_bsd3_system_class_init(GsmBsd3SystemClass *class)
 	class->can_shutdown = can_shutdown;
 	class->can_restart = can_restart;
 	class->can_restart_to_firmware_setup = unavailable;
-	class->can_suspend = action_unavailable;
-	class->suspend = deny;
+	class->can_suspend = can_suspend;
+	class->suspend = suspend_session;
 	class->set_restart_to_firmware_setup = firmware;
 	class->prepare_shutdown = prepare;
 	class->complete_shutdown = complete_shutdown;
