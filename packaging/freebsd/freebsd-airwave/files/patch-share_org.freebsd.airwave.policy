@@ -1,0 +1,15 @@
+--- share/org.freebsd.airwave.policy
++++ share/org.freebsd.airwave.policy
+@@ -7,10 +7,12 @@
+     <description>View nearby wireless networks</description>
+     <message>Allow access to wireless network information</message>
+     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>yes</allow_active></defaults>
++    <annotate key="org.freedesktop.policykit.owner">unix-user:airwave</annotate>
+   </action>
+   <action id="org.freebsd.airwave.connect">
+     <description>Join a wireless network</description>
+     <message>Allow switching the wireless connection</message>
+     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>yes</allow_active></defaults>
++    <annotate key="org.freedesktop.policykit.owner">unix-user:airwave</annotate>
+   </action>
+ </policyconfig>

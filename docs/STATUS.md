@@ -12,6 +12,20 @@ Console switching and locking still need confirmation on 51.2.
 Airwave 0.1.0.a4_2 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
 
+### Suspend and AirWave trial, 20 December
+
+A FreeBSD 16 amd64 test environment returned from an attended S0 idle
+cycle via the power button after 110 seconds between log entries.
+The operator confirmed that the display, keyboard and trackpad recovered.
+The GNOME trial used a separate machine-specific ConsoleKit helper and
+a seven-minute battery idle timeout. Neither is a package default.
+Platform residency and battery savings remain unmeasured.
+
+Polkit rejected the unprivileged AirWave daemon’s check on another
+identity. Declaring the daemon as owner of its read and connect actions
+restored status reads for the active session. An unrelated account was
+denied. No network change was attempted.
+
 ### Keyring login trial, 20 December
 
 A FreeBSD 16 amd64 boot environment with a corrected GNOME Keyring 51.1

@@ -4,13 +4,13 @@
 set -eu
 test "${CIRCLECI:-}" = true && test "$(id -u)" = 0 || exit 77
 case "$MAJOR" in
-15) suffix=509 ;;
-16) suffix=510 ;;
+15) suffix=529 ;;
+16) suffix=530 ;;
 *) exit 64 ;;
 esac
 pkg=/usr/local/sbin/pkg
 test "$("$pkg" config ABI)" = "FreeBSD:$MAJOR:amd64"
-base=https://pkg.bsd3.sh/FreeBSD:$MAJOR:amd64/gnome51/snapshots/7cac3c4a7116418ebf81f9d128a7913e5165349d-$suffix
+base=https://pkg.bsd3.sh/FreeBSD:$MAJOR:amd64/gnome51/snapshots/e42b0db9ec8b71806c0bacad86eca74708b857ee-$suffix
 mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys dist/update/All
 key=/usr/local/etc/pkg/keys/bsd3.pub
 fetch -o "$key" "$base/bsd3.pub"
@@ -26,6 +26,13 @@ export ASSUME_ALWAYS_YES=yes
 "$pkg" install -Uy git python312 pkgconf meson ninja gettext-tools bison
 # Binary Rust on both builders is still 1.99.1. Keep the previous
 # framework for the Rust targets until the package repositories catch up.
+case " $TARGETS " in
+    *" freebsd-airwave "*)
+        "$pkg" install -Uy sudo
+        export BSD3_PORTS_TEST_USER=airwavetest
+        pw useradd "$BSD3_PORTS_TEST_USER" -m -s /bin/sh
+        ;;
+esac
 revision=$(cat packaging/freebsd/gnome51/PORTS_REVISION)
 case " $TARGETS " in
     *" glycin "*|*" loupe "*) revision=a8538d16cf9235f4b9d04c18356a8e73167810b3 ;;

@@ -53,6 +53,18 @@ database and test the upgrade in a clone. Check public downloads before
 switching the release manifests. Update the CI baseline, website history,
 handbook and generated tables with the published snapshot IDs.
 
+## Suspend and AirWave, 20 December 2026
+
+[Release source](https://github.com/denislemire/bsd-cubed/tree/e42b0db9ec8b71806c0bacad86eca74708b857ee)
+includes gnome-session-51.0_2, gnome-settings-daemon-51.1_2 and the
+optional freebsd-airwave-0.1.0.a4_3. The other 118 package checksums
+matched the previous signed snapshots. The first CI plan rejected the
+pending standalone revision. The corrected plan accepts either package
+list and validates the standalone recipe against its newest history entry.
+Both amd64 and aarch64 builds used the same pinned ports tree.
+See [the changelog](https://bsd3.sh/changelog/#suspend-airwave) for
+upgrade instructions and testing limits.
+
 ## GNOME Keyring 51.1_1, 20 December 2026
 
 Signed builds for FreeBSD 15 and 16 on amd64 and aarch64 restore the

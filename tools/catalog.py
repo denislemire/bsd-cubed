@@ -98,7 +98,7 @@ def generate(data, web=None):
             local_version = fields['DISTVERSION']
             if 'PORTREVISION' in fields:
                 local_version += '_' + fields['PORTREVISION']
-            if fields['PORTNAME'] != name or local_version != version:
+            if fields['PORTNAME'] != name or local_version != history[0]['version']:
                 raise ValueError(f'Update the package history for {name}')
             source = f'<span id="recipe">Port recipe · <code>packaging/freebsd/{name}</code></span>'
             if package.get('standalone'):

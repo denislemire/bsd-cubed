@@ -1,0 +1,25 @@
+--- plugins/power/gsd-power-manager.c
++++ plugins/power/gsd-power-manager.c
+@@ -1185,11 +1185,19 @@
+ static void
+ action_suspend (GsdPowerManager *manager)
+ {
+-        if (manager->logind_proxy == NULL) {
+-                g_warning ("no systemd support");
++        g_autoptr(GError) error = NULL;
++        g_autoptr(GDBusProxy) ck = g_dbus_proxy_new_for_bus_sync (
++                G_BUS_TYPE_SYSTEM,
++                G_DBUS_PROXY_FLAGS_DO_NOT_LOAD_PROPERTIES |
++                G_DBUS_PROXY_FLAGS_DO_NOT_CONNECT_SIGNALS |
++                G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START, NULL,
++                "org.freedesktop.ConsoleKit", "/org/freedesktop/ConsoleKit/Manager",
++                "org.freedesktop.ConsoleKit.Manager", NULL, &error);
++        if (!ck) {
++                g_warning ("ConsoleKit unavailable: %s", error->message);
+                 return;
+         }
+-        g_dbus_proxy_call (manager->logind_proxy,
++        g_dbus_proxy_call (ck,
+                            "Suspend",
+                            g_variant_new ("(b)", FALSE),
+                            G_DBUS_CALL_FLAGS_NONE,
