@@ -2,7 +2,7 @@
 
 Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
-[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/e50d3275dee223ba0dd9a845658ed8e23647d71e/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/e50d3275dee223ba0dd9a845658ed8e23647d71e/packaging/freebsd/gnome51/laptop.ports)
+[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/b0add92d46d60ddd48757cc0494dd7578708f5e9/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/b0add92d46d60ddd48757cc0494dd7578708f5e9/packaging/freebsd/gnome51/laptop.ports)
 
 - **Desktop** — The desktop metapackage, its direct dependencies and GDM for both releases on amd64 and aarch64.
 - **Available** — In all four signed snapshots. Install separately or as a dependency.
@@ -52,7 +52,7 @@ Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [forge-sparks](https://bsd3.sh/packages/forge-sparks/) | 1.0.1 | — | Available | Read Git forge notifications |
 | [freebsd-airwave](https://bsd3.sh/packages/freebsd-airwave/) | 0.1.0.a4_2 | — | Available | Airwave Wi-Fi controls for GNOME |
 | [gcr](https://bsd3.sh/packages/gcr/) | 4.4.1 | 4.4.0.1 | Available | Library for bits of crypto UI and parsing |
-| [gdm](https://bsd3.sh/packages/gdm/) | 51.2 | 47.0_2 | Desktop | GNOME display manager with native FreeBSD seat and session support |
+| [gdm](https://bsd3.sh/packages/gdm/) | 51.2_1 | 47.0_2 | Desktop | GNOME display manager with native FreeBSD seat and session support |
 | [git-commit](https://bsd3.sh/packages/git-commit/) | 4.6 | — | Available | Write Git commit messages |
 | [gjs](https://bsd3.sh/packages/gjs/) | 1.90.2 | 1.82.3 | Available | GNOME Javascript binding |
 | [glib](https://bsd3.sh/packages/glib/) | 2.90.2,2 | 2.88.3_1,2 | Available | Some useful routines of C programming (current stable version) |

@@ -2,8 +2,8 @@
   "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
   "as_of": "2026-12-20",
   "sources": {
-    "15": "e50d3275dee223ba0dd9a845658ed8e23647d71e",
-    "16": "e50d3275dee223ba0dd9a845658ed8e23647d71e"
+    "15": "b0add92d46d60ddd48757cc0494dd7578708f5e9",
+    "16": "b0add92d46d60ddd48757cc0494dd7578708f5e9"
   },
   "packages": {
     "accountsservice": {
@@ -1284,12 +1284,12 @@
         {
           "date": "2026-12-20",
           "version": "51.2_1",
-          "group": "pending",
+          "group": "desktop",
           "section": "gdm-graphics",
-          "note": "GDM recognizes FreeBSD DRM cards sooner and keeps retrying if you switch to a text console during startup. A local FreeBSD 16 amd64 trial reached the greeter and logged in. Wait for signed builds before upgrading.",
+          "note": "GDM recognizes FreeBSD DRM cards without waiting for Linux device tags. Switching to a text console while the driver loads preserves the retry. Select the new signed snapshot for your ABI and reboot after upgrading. Tested on FreeBSD 16 amd64. ARM testing covered builds and package selection.",
           "source": {
-            "15": "66ce73b4eabb0516e4224cb701c69c06cbe2392d",
-            "16": "66ce73b4eabb0516e4224cb701c69c06cbe2392d"
+            "15": "b0add92d46d60ddd48757cc0494dd7578708f5e9",
+            "16": "b0add92d46d60ddd48757cc0494dd7578708f5e9"
           }
         },
         {
@@ -4147,11 +4147,11 @@
     }
   },
   "snapshots": {
-    "15": "71c76221783cb7066c6ec426838166f380e85083-446",
-    "16": "71c76221783cb7066c6ec426838166f380e85083-447"
+    "15": "b0add92d46d60ddd48757cc0494dd7578708f5e9-493",
+    "16": "b0add92d46d60ddd48757cc0494dd7578708f5e9-494"
   },
   "arm_snapshots": {
-    "15": "71c76221783cb7066c6ec426838166f380e85083-2026121915",
-    "16": "71c76221783cb7066c6ec426838166f380e85083-2026121916"
+    "15": "b0add92d46d60ddd48757cc0494dd7578708f5e9-2026122015",
+    "16": "b0add92d46d60ddd48757cc0494dd7578708f5e9-2026122016"
   }
 }
