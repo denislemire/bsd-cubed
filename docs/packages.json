@@ -2,8 +2,8 @@
   "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
   "as_of": "2026-12-20",
   "sources": {
-    "15": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b",
-    "16": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b"
+    "15": "634de3692198ca173e09417d36bbe3d743abcc10",
+    "16": "634de3692198ca173e09417d36bbe3d743abcc10"
   },
   "packages": {
     "accountsservice": {
@@ -1484,6 +1484,17 @@
       "stock": null,
       "description": "Image loading and metadata libraries for GNOME",
       "history": [
+        {
+          "date": "2026-12-20",
+          "version": "2.2.6_1",
+          "group": "signed",
+          "section": "image-formats",
+          "note": "GNOME applications using Glycin can load HEIF and HEIC photos, AVIF, SVG, compressed SVG and JPEG XL. Tested with still images on FreeBSD 16 amd64. Restart the application after upgrading.",
+          "source": {
+            "15": "634de3692198ca173e09417d36bbe3d743abcc10",
+            "16": "634de3692198ca173e09417d36bbe3d743abcc10"
+          }
+        },
         {
           "date": "2026-12-19",
           "version": "2.2.6",
@@ -3179,6 +3190,17 @@
       "description": "GNOME image viewer",
       "history": [
         {
+          "date": "2026-12-20",
+          "version": "51.2_1",
+          "group": "desktop",
+          "section": "image-formats",
+          "note": "Image Viewer can open HEIF and HEIC photos, AVIF, SVG, compressed SVG and JPEG XL. Tested with still images on FreeBSD 16 amd64. Restart the application after upgrading.",
+          "source": {
+            "15": "634de3692198ca173e09417d36bbe3d743abcc10",
+            "16": "634de3692198ca173e09417d36bbe3d743abcc10"
+          }
+        },
+        {
           "date": "2026-12-19",
           "version": "51.2",
           "group": "desktop",
@@ -4202,11 +4224,11 @@
     }
   },
   "snapshots": {
-    "15": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b-541",
-    "16": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b-542"
+    "15": "634de3692198ca173e09417d36bbe3d743abcc10-559",
+    "16": "634de3692198ca173e09417d36bbe3d743abcc10-560"
   },
   "arm_snapshots": {
-    "15": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b-20261220143015",
-    "16": "34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b-20261220143016"
+    "15": "634de3692198ca173e09417d36bbe3d743abcc10-20261220201815",
+    "16": "634de3692198ca173e09417d36bbe3d743abcc10-20261220201816"
   }
 }

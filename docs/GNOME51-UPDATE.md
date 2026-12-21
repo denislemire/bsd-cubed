@@ -53,6 +53,22 @@ database and test the upgrade in a clone. Check public downloads before
 switching the release manifests. Update the CI baseline, website history,
 handbook and generated tables with the published snapshot IDs.
 
+## Image Viewer and Glycin, 20 December 2026
+
+The [release source](https://github.com/denislemire/bsd-cubed/tree/634de3692198ca173e09417d36bbe3d743abcc10)
+builds glycin-2.2.6_1 and loupe-51.2_1 with a shared FreeBSD patch.
+Loupe embeds its own Glycin loader. Update both recipes together.
+CircleCI jobs 559 and 560 built amd64. Native Graviton builders ran the
+same recipes on FreeBSD 15 and 16 aarch64. Both used the Rust ports
+pin in tools/ci-update.sh. The other 119 package checksums match each
+previous snapshot. Fresh and upgrade plans selected both revisions.
+
+Run `timeout 60 python3.12 tests/test-image-loaders.py` with PyGObject,
+ImageMagick, libheif and libjxl installed. The test uses generated files
+and checks repeated SVG rendering, including rejection of oversized
+requests. The [changelog](https://bsd3.sh/changelog/#image-formats)
+links to the four signed configurations.
+
 ## GNOME Session 51.0_3, 20 December 2026
 
 Only gnome-session changed. The GNOME 51 port compiles the adapter

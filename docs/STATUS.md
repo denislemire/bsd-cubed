@@ -12,6 +12,15 @@ Console switching and locking still need confirmation on 51.2.
 Airwave 0.1.0.a4_2 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
 
+### Image formats, 20 December
+
+The FreeBSD 16 amd64 laptop runs glycin-2.2.6_1 and loupe-51.2_1.
+The previous viewer rejected HEIF even though thumbnails worked.
+Loupe displayed HEIC, HEIF, AVIF, SVG, SVGZ, JPEG XL and PNG test files
+on an isolated X display. The Files previewer rendered AVIF there too.
+The shared library rendered SVG at multiple sizes. The loader tests used
+still images. Other architectures still need graphical testing.
+
 ### Power menu recovery, 20 December
 
 After wake, GNOME reported the session inactive while ConsoleKit

@@ -1,0 +1,46 @@
+--- src/lib.rs.orig
++++ src/lib.rs
+@@ -5,2 +5,3 @@
+ mod exr;
++mod formats;
+
+@@ -38,2 +39,3 @@
+ pub struct ImgLoader {
++    extra: Option<formats::Reader>,
+     pub decoder: Mutex<Option<Decoder>>,
+@@ -53,3 +55,3 @@
+ impl LoaderImplementation for ImgLoader {
+-    fn load<B: ByteData, R: Read>(
++    fn load<B: ByteData, R: Read + Send + 'static>(
+         mut stream: R,
+@@ -58,2 +60,6 @@
+     ) -> Result<(Self, ImageDetails<B>), ProcessError> {
++        if matches!(mime_type.as_str(), "image/heif" | "image/avif" | "image/jxl" | "image/svg+xml" | "image/svg+xml-compressed") {
++            let (reader, info) = formats::Reader::load(stream, mime_type, _details)?;
++            return Ok((Self { extra: Some(reader), ..Default::default() }, info));
++        }
+         image_extras::register();
+@@ -174,2 +180,5 @@
+     ) -> Result<Frame<B>, ProcessError> {
++        if let Some(reader) = self.extra.as_mut() {
++            return reader.frame(frame_request);
++        }
+         // Ensure lock on data
+--- src/svg.rs.orig
++++ src/svg.rs
+@@ -16,3 +16,2 @@
+
+-init_main_loader!(ImgDecoder);
+
+@@ -46,3 +45,3 @@
+         base_file.as_ref(),
+-        rsvg::HandleFlags::FLAG_UNLIMITED,
++        rsvg::HandleFlags::empty(),
+         gio::Cancellable::NONE,
+@@ -87,2 +86,6 @@
+         if instr.total_size.0 > RSVG_MAX_SIZE || instr.total_size.1 > RSVG_MAX_SIZE {
++            let err = ProcessError::expected(&"SVG dimensions exceed librsvg limits");
++            if frame_send.send(Err(err)).is_err() {
++                return;
++            }
+             continue;
