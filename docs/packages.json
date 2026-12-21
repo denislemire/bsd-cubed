@@ -1535,6 +1535,14 @@
       "description": "GitHub-style Markdown viewer for GNOME",
       "history": [
         {
+          "date": "2026-12-20",
+          "version": "0.1.0_3",
+          "group": "pending",
+          "section": "gmarkdown-sushi",
+          "note": "Press Space in GNOME Files with Sushi 51 to preview Markdown using GMarkdown. After upgrading, restart Sushi. Static previews are limited to 4 MiB and omit external resources and scripts. Tested on a private display on FreeBSD 16 amd64.",
+          "source": "denislemire/gmarkdown@99ed3b43a2acefbd913f92ef95a4d9b41f597aa7 + packaging/freebsd/gmarkdown/files"
+        },
+        {
           "date": "2026-12-19",
           "version": "0.1.0_2",
           "group": "signed",

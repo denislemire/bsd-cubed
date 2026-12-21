@@ -1,4 +1,6 @@
 bin/gmarkdown
+lib/sushi/plugins-1/gmarkdown.js
+libexec/gmarkdown-preview
 share/applications/business.generic.GMarkdown.desktop
 share/gmarkdown/vendor/mermaid.min.js
 share/icons/hicolor/scalable/apps/business.generic.GMarkdown.svg
