@@ -1,5 +1,6 @@
 PORTNAME=	glycin
 DISTVERSION=	2.2.6
+PORTREVISION=	1
 CATEGORIES=	graphics gnome
 MASTER_SITES=	GNOME
 DISTFILES=	${DISTNAME}${EXTRACT_SUFX}
@@ -12,10 +13,14 @@ WWW=		https://gitlab.gnome.org/GNOME/glycin
 LICENSE=	LGPL21+ MPL20
 LICENSE_COMB=	dual
 
-BUILD_DEPENDS=	patchelf:sysutils/patchelf
+PATCHELF?=	${LOCALBASE}/bin/patchelf
+BUILD_DEPENDS=	${PATCHELF}:sysutils/patchelf
+LIB_DEPENDS=	libheif.so:graphics/libheif
+
+RUN_DEPENDS=	${LOCALBASE}/lib/gdk-pixbuf-2.0/${GTK2_VERSION}/loaders/libpixbufloader-jxl.so:graphics/libjxl
 
 USES=		cargo gnome meson pkgconfig tar:xz vala:build
-USE_GNOME=	glib20 gtk40 introspection:build
+USE_GNOME=	glib20 gtk40 librsvg2 introspection:build
 USE_LDCONFIG=	yes
 
 # The release selects glycin-builtin on FreeBSD through its Cargo manifest.
@@ -26,10 +31,17 @@ CARGO_INSTALL=	no
 CARGO_TEST=	no
 MAKE_ENV=	${CARGO_ENV}
 
+# FreeBSD selects glycin-builtin. Loupe links its own copy of this crate.
+BSD3_SERIES?=	${.CURDIR}/../gnome51
+
+post-patch:
+	${SH} ${BSD3_SERIES}/image-loaders/prepare.sh \
+		${WRKSRC}/glycin-loaders ${CARGO_VENDOR_DIR}/glycin-image-rs-2.2.4
+
 # Rust cdylibs need a SONAME for pkg to register both providers.
 post-install:
 .for lib in libglycin-2.so.0 libglycin-gtk4-2.so.0
-	${LOCALBASE}/bin/patchelf --set-soname ${lib} ${STAGEDIR}${PREFIX}/lib/${lib}
+	${PATCHELF} --set-soname ${lib} ${STAGEDIR}${PREFIX}/lib/${lib}
 .endfor
 
 .include <bsd.port.mk>

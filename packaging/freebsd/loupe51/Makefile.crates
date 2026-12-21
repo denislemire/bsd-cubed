@@ -49,6 +49,7 @@ CARGO_CRATES=	adler2-2.0.1 \
 		endi-1.1.1 \
 		enumflags2-0.7.12 \
 		enumflags2_derive-0.7.12 \
+		enumn-0.1.14 \
 		env_filter-2.0.0 \
 		env_logger-0.11.11 \
 		equivalent-1.0.2 \
@@ -63,6 +64,7 @@ CARGO_CRATES=	adler2-2.0.1 \
 		field-offset-0.3.6 \
 		find-msvc-tools-0.1.11 \
 		flate2-1.1.9 \
+		four-cc-0.4.0 \
 		futures-channel-0.3.34 \
 		futures-core-0.3.34 \
 		futures-executor-0.3.34 \
@@ -112,6 +114,7 @@ CARGO_CRATES=	adler2-2.0.1 \
 		gufo-exif-0.5.5 \
 		gufo-jpeg-0.5.1 \
 		gufo-png-0.5.0 \
+		gufo-svg-0.5.0 \
 		gufo-tiff-0.5.0 \
 		gufo-webp-0.5.0 \
 		gufo-xmp-0.5.0 \
@@ -141,8 +144,12 @@ CARGO_CRATES=	adler2-2.0.1 \
 		libadwaita-sys-0.9.2 \
 		libc-0.2.189 \
 		libgweather-4.8.0 \
+		libheif-rs-2.7.0 \
+		libheif-sys-5.3.0+1.23.0 \
 		libloading-0.8.9 \
 		libm-0.2.16 \
+		librsvg-rebind-0.3.0 \
+		librsvg-rebind-sys-0.3.0 \
 		libseccomp-0.4.0 \
 		libseccomp-sys-0.3.0 \
 		linux-raw-sys-0.12.1 \
@@ -202,6 +209,7 @@ CARGO_CRATES=	adler2-2.0.1 \
 		rustc_version-0.4.1 \
 		rustix-1.1.4 \
 		rustversion-1.0.23 \
+		safe-transmute-0.11.3 \
 		same-file-1.0.6 \
 		semver-1.0.28 \
 		serde-1.0.229 \
@@ -241,6 +249,7 @@ CARGO_CRATES=	adler2-2.0.1 \
 		uds_windows-1.2.1 \
 		unicode-ident-1.0.24 \
 		uuid-1.25.0 \
+		vcpkg-0.2.15 \
 		version-compare-0.2.1 \
 		version_check-0.9.5 \
 		walkdir-2.5.0 \
