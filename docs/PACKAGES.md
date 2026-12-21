@@ -2,7 +2,7 @@
 
 Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
-[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/34630bebcfcbe1ed67a4d7bcef4876ec2a822b3b/packaging/freebsd/gnome51/laptop.ports)
+[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/634de3692198ca173e09417d36bbe3d743abcc10/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/634de3692198ca173e09417d36bbe3d743abcc10/packaging/freebsd/gnome51/laptop.ports)
 
 - **Desktop** — The desktop metapackage, its direct dependencies and GDM for both releases on amd64 and aarch64.
 - **Available** — In all four signed snapshots. Install separately or as a dependency.
@@ -57,7 +57,7 @@ Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [gjs](https://bsd3.sh/packages/gjs/) | 1.90.2 | 1.82.3 | Available | GNOME Javascript binding |
 | [glib](https://bsd3.sh/packages/glib/) | 2.90.2,2 | 2.88.3_1,2 | Available | Some useful routines of C programming (current stable version) |
 | [glibmm26](https://bsd3.sh/packages/glibmm26/) | 2.90.0 | 2.86.0 | Available | C++ bindings for GLib |
-| [glycin](https://bsd3.sh/packages/glycin/) | 2.2.6 | — | Available | Image loading and metadata libraries for GNOME |
+| [glycin](https://bsd3.sh/packages/glycin/) | 2.2.6_1 | — | Available | Image loading and metadata libraries for GNOME |
 | [gmarkdown](https://bsd3.sh/packages/gmarkdown/) | 0.1.0_2 | — | Available | GitHub-style Markdown viewer for GNOME |
 | [gnome-autoar](https://bsd3.sh/packages/gnome-autoar/) | 0.5.2 | 0.4.5_1 | Available | Glib wrapper around libarchives |
 | [gnome-backgrounds](https://bsd3.sh/packages/gnome-backgrounds/) | 51.0.1 | 47.0 | Desktop | Collection of backgrounds for GNOME |
@@ -106,7 +106,7 @@ Compared on 2026-12-20 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [libshumate](https://bsd3.sh/packages/libshumate/) | 1.7.1 | 1.4.1 | Available | GTK4 widget to display maps |
 | [libsoup3](https://bsd3.sh/packages/libsoup3/) | 3.8.2 | 3.7.3_1 | Available | HTTP client/server library for GNOME |
 | [localsearch](https://bsd3.sh/packages/localsearch/) | 3.12.0 | 3.8.2_5 | Available | collection of data extractors for Tracker/Nepomuk |
-| [loupe](https://bsd3.sh/packages/loupe/) | 51.2 | — | Desktop | GNOME image viewer |
+| [loupe](https://bsd3.sh/packages/loupe/) | 51.2_1 | — | Desktop | GNOME image viewer |
 | [mutter](https://bsd3.sh/packages/mutter/) | 51.2 | 47.10_2 | Desktop | Window and compositing manager based on Clutter |
 | [nautilus](https://bsd3.sh/packages/nautilus/) | 51.2 | 47.6_2 | Desktop | File manager for the GNOME desktop |
 | [obfuscate](https://bsd3.sh/packages/obfuscate/) | 0.0.10 | — | Available | Censor private information in images |
