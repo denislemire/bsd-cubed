@@ -59,16 +59,6 @@
          }
  
          return null;
---- a/js/misc/config.js.in
-+++ b/js/misc/config.js.in
-@@ -5,6 +5,7 @@
- /* The version of this package */
- export const PACKAGE_VERSION = '@PACKAGE_VERSION@';
- /* 1 if networkmanager is available, 0 otherwise */
-+export const HAVE_GLYCIN = @HAVE_GLYCIN@;
- export const HAVE_NETWORKMANAGER = @HAVE_NETWORKMANAGER@;
- /* 1 if portal helper is enabled, 0 otherwise */
- export const HAVE_PORTAL_HELPER = @HAVE_PORTAL_HELPER@;
 --- a/js/misc/loginManager.js
 +++ b/js/misc/loginManager.js
 @@ -13,6 +13,12 @@
@@ -208,16 +198,6 @@
      listSessions() {
          return new Promise(resolve => resolve([]));
      }
---- a/js/misc/meson.build
-+++ b/js/misc/meson.build
-@@ -3,6 +3,7 @@
- jsconf.set('PACKAGE_VERSION', meson.project_version())
- jsconf.set('GETTEXT_PACKAGE', meson.project_name())
- jsconf.set('LIBMUTTER_API_VERSION', mutter_api_version)
-+jsconf.set10('HAVE_GLYCIN', have_glycin)
- jsconf.set10('HAVE_NETWORKMANAGER', have_networkmanager)
- jsconf.set10('HAVE_PORTAL_HELPER', have_portal_helper)
- jsconf.set('UTILS_FOLDER_APPS', run_command(
 --- a/js/misc/timeLimitsManager.js
 +++ b/js/misc/timeLimitsManager.js
 @@ -308,6 +308,10 @@
@@ -231,106 +211,6 @@
          return this._parentalControlsManager.sessionLimitsEnabled() ||
              this._screenTimeLimitSettings.get_boolean('history-enabled');
      }
---- a/js/ui/background.js
-+++ b/js/ui/background.js
-@@ -93,15 +93,18 @@
- import Gio from 'gi://Gio';
- import GLib from 'gi://GLib';
- import GObject from 'gi://GObject';
--import Glycin from 'gi://Gly';
-+import GdkPixbuf from 'gi://GdkPixbuf';
- import GnomeBG from 'gi://GnomeBG';
- import GnomeDesktop from 'gi://GnomeDesktop';
- import Meta from 'gi://Meta';
- import * as Signals from '../misc/signals.js';
- 
-+import * as Config from '../misc/config.js';
- import * as LoginManager from '../misc/loginManager.js';
- import * as Main from './main.js';
- import * as Params from '../misc/params.js';
-+
-+Gio._promisify(GdkPixbuf.Pixbuf, 'new_from_stream_async');
- 
- const DEFAULT_BACKGROUND_COLOR = new Cogl.Color({red: 40, green: 40, blue: 40, alpha: 255});
- 
-@@ -243,10 +246,9 @@
-         if (this._textures.has(uri))
-             return this._textures.get(uri);
- 
--        // Load image using glycin
--        const [frameData, colorState] = await this._loadGlycinFrame(file, cancellable);
--
--        // Create CoglTexture from glycin frame data
-+        const [frameData, colorState] = Config.HAVE_GLYCIN
-+            ? await this._loadGlycinFrame(file, cancellable)
-+            : await this._loadPixbufFrame(file, cancellable);
-         const texture = this._createTexture(frameData);
- 
-         const entry = {texture, colorState};
-@@ -254,7 +256,29 @@
-         return entry;
-     }
- 
-+    async _loadPixbufFrame(file, cancellable) {
-+        const stream = await file.read_async(GLib.PRIORITY_DEFAULT, cancellable);
-+        let pixbuf;
-+        try {
-+            pixbuf = await GdkPixbuf.Pixbuf.new_from_stream_async(stream, cancellable);
-+        } finally {
-+            stream.close(null);
-+        }
-+
-+        pixbuf = pixbuf.apply_embedded_orientation() ?? pixbuf;
-+        const hasAlpha = pixbuf.get_has_alpha();
-+        return [{
-+            width: pixbuf.get_width(),
-+            height: pixbuf.get_height(),
-+            stride: pixbuf.get_rowstride(),
-+            bytes: pixbuf.read_pixel_bytes(),
-+            coglFormat: hasAlpha ? Cogl.PixelFormat.RGBA_8888 : Cogl.PixelFormat.RGB_888,
-+            hasAlpha,
-+        }, null];
-+    }
-+
-     async _loadGlycinFrame(file, cancellable) {
-+        const {default: Glycin} = await import('gi://Gly');
-         const stream = await file.read_async(GLib.PRIORITY_DEFAULT, cancellable);
-         const loader = Glycin.Loader.new_for_stream(stream);
- 
-@@ -302,10 +326,12 @@
-             }
-         }
- 
--        return [{width, height, stride, bytes, format}, colorState];
--    }
--
--    _glyMemoryFormatToCogl(format) {
-+        const coglFormat = this._glyMemoryFormatToCogl(Glycin, format);
-+        const hasAlpha = Glycin.memory_format_has_alpha(format);
-+        return [{width, height, stride, bytes, coglFormat, hasAlpha}, colorState];
-+    }
-+
-+    _glyMemoryFormatToCogl(Glycin, format) {
-         switch (format) {
-         case Glycin.MemoryFormat.B8G8R8A8_PREMULTIPLIED:
-             return Cogl.PixelFormat.BGRA_8888_PRE;
-@@ -341,15 +367,12 @@
-     }
- 
-     _createTexture(frameData) {
--        const {width, height, stride, bytes, format} = frameData;
--
--        const coglFormat = this._glyMemoryFormatToCogl(format);
-+        const {width, height, stride, bytes, coglFormat, hasAlpha} = frameData;
-         const data = bytes.get_data();
-         const clutterContext = global.stage.context;
-         const clutterBackend = clutterContext.get_backend();
-         const ctx = clutterBackend.get_cogl_context();
- 
--        const hasAlpha = Glycin.memory_format_has_alpha(format);
-         const components = hasAlpha
-             ? Cogl.TextureComponents.RGBA
-             : Cogl.TextureComponents.RGB;
 --- a/js/ui/status/keyboard.js
 +++ b/js/ui/status/keyboard.js
 @@ -260,6 +260,19 @@
@@ -363,19 +243,7 @@
  gio_unix_dep = dependency('gio-unix-2.0', version: gio_req)
  gjs_dep = dependency('gjs-1.0', version: gjs_req)
  gtk_dep = dependency('gtk4', version: gtk_req)
-@@ -92,7 +93,10 @@
- pango_dep = dependency('pango', version: pango_req)
- json_glib_dep = dependency('json-glib-1.0', version: json_glib_req)
- rsvg_dep = dependency('librsvg-2.0', version: rsvg_req)
--glycin_dep = dependency('glycin-2', version: glycin_req)
-+have_glycin = host_machine.system() != 'freebsd'
-+if have_glycin
-+  dependency('glycin-2', version: glycin_req)
-+endif
- 
- have_fonts = mutter_dep.get_variable('have_fonts') == 'true'
- have_xwayland = mutter_dep.get_variable('have_xwayland') == 'true'
-@@ -130,14 +134,19 @@
+@@ -130,14 +131,19 @@
    have_pipewire = false
  endif
  
@@ -403,7 +271,7 @@
  endif
  
  if get_option('systemd')
-@@ -184,11 +193,13 @@
+@@ -184,11 +190,13 @@
  cdata.set('HAVE_MALLINFO', cc.has_function('mallinfo'))
  cdata.set('HAVE_MALLINFO2', cc.has_function('mallinfo2'))
  cdata.set('HAVE_SYS_RESOURCE_H', cc.has_header('sys/resource.h'))
