@@ -1485,6 +1485,17 @@
       "description": "Image loading and metadata libraries for GNOME",
       "history": [
         {
+          "date": "2026-12-20",
+          "version": "2.2.6_1",
+          "group": "pending",
+          "section": "image-formats",
+          "note": "GNOME applications using Glycin can load HEIF and HEIC photos, AVIF, SVG, compressed SVG and JPEG XL. Tested with still images on FreeBSD 16 amd64. Restart the application after upgrading.",
+          "source": {
+            "15": "50eaf14d02153f4bfafc0de1a8c78fa6bac35d9f",
+            "16": "50eaf14d02153f4bfafc0de1a8c78fa6bac35d9f"
+          }
+        },
+        {
           "date": "2026-12-19",
           "version": "2.2.6",
           "group": "signed",
@@ -3178,6 +3189,17 @@
       "stock": null,
       "description": "GNOME image viewer",
       "history": [
+        {
+          "date": "2026-12-20",
+          "version": "51.2_1",
+          "group": "pending",
+          "section": "image-formats",
+          "note": "Image Viewer can open HEIF and HEIC photos, AVIF, SVG, compressed SVG and JPEG XL. Tested with still images on FreeBSD 16 amd64. Restart the application after upgrading.",
+          "source": {
+            "15": "50eaf14d02153f4bfafc0de1a8c78fa6bac35d9f",
+            "16": "50eaf14d02153f4bfafc0de1a8c78fa6bac35d9f"
+          }
+        },
         {
           "date": "2026-12-19",
           "version": "51.2",
