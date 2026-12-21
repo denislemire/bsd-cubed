@@ -1,5 +1,6 @@
 PORTNAME=	gnome-shell
 PORTVERSION=	51.2
+PORTREVISION=	1
 CATEGORIES=	x11 gnome
 MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome
@@ -14,6 +15,7 @@ LICENSE_COMB=	multi
 BUILD_DEPENDS=	${LOCALBASE}/libdata/pkgconfig/bsd3-user-session.pc:sysutils/bsd-cubed \
 		${PYTHON_PKGNAMEPREFIX}docutils>0:textproc/py-docutils@${PY_FLAVOR} \
 		gsettings-desktop-schemas>=51:devel/gsettings-desktop-schemas \
+		glycin>=2.2.6_1:graphics/glycin \
 		gjs>=1.90:lang/gjs \
 		sassc:textproc/sassc
 
@@ -31,6 +33,7 @@ LIB_DEPENDS=	libgcr-4.so:security/gcr \
 
 RUN_DEPENDS=	gnome-qr>=51:graphics/gnome-qr \
 		gnome-autoar>=0.5.2:archivers/gnome-autoar \
+		glycin>=2.2.6_1:graphics/glycin \
 		gjs>=1.90:lang/gjs \
 		gsettings-desktop-schemas>=51:devel/gsettings-desktop-schemas \
 		bsd-cubed>=0.2.0.a1:sysutils/bsd-cubed \

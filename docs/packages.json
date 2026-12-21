@@ -2398,6 +2398,13 @@
       "description": "Next generation GNOME desktop shell",
       "history": [
         {
+          "date": "2026-12-20",
+          "version": "51.2_1",
+          "group": "pending",
+          "section": "wallpaper-color",
+          "note": "Pass HDR wallpaper color information to Mutter through Glycin. Tested locally with PQ AVIF on FreeBSD 16 amd64. Sign out and back in after upgrading."
+        },
+        {
           "date": "2026-12-19",
           "version": "51.2",
           "group": "desktop",

@@ -12,6 +12,19 @@ Console switching and locking still need confirmation on 51.2.
 Airwave 0.1.0.a4_2 is installed. The [catalog](PACKAGES.md) separates
 the signed preview, collection builds and optional ports.
 
+### Wallpaper color trial, 20 December
+
+A signed local gnome-shell-51.2_1 package uses the upstream Glycin
+wallpaper loader with glycin-2.2.6_1. The original FreeBSD Pixbuf path
+lost the PQ transfer function on AVIF backgrounds. In an isolated
+1920×1200 Shell the old path reproduced the washed-out colors. With
+Glycin, Mutter received a color state and rendered bright highlights
+and a saturated green cursor much closer to the Files preview.
+The local package started in a private Wayland session. The laptop
+panel advertises SDR only. A new interactive login and physical HDR
+output remain unverified. The rollback boot environment is
+`before-shell-color-20261220`.
+
 ### Image formats, 20 December
 
 The FreeBSD 16 amd64 laptop runs glycin-2.2.6_1 and loupe-51.2_1.
