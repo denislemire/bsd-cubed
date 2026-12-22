@@ -115,7 +115,7 @@ def build(row):
                 sys.exit('Expected a private port work directory and ordinary test account')
             run('chown', '-R', actor, work)
             run('sudo', '-H', '-u', actor, *make, 'test', stdout=stream, stderr=sp.STDOUT)
-        tests = ['test'] if name == 'bsd3-wireguard' else []
+        tests = ['test'] if name in ('bsd3-wireguard', 'freebsd-bluewave') else []
         cmd = [*make, 'stage', *tests, 'check-plist', 'stage-qa', 'package']
         with sp.Popen(cmd, stdout=stream, stderr=sp.STDOUT) as proc:
             while proc.poll() is None:

@@ -21,6 +21,7 @@ Login worked. See [desktop status](docs/STATUS.md) for remaining checks.
 Captured in an isolated session with sample Wi-Fi names. See the
 [GDM greeter](https://bsd3.sh/assets/gdm.png) in test mode and setup for the
 optional [Airwave](https://bsd3.sh/handbook/#airwave),
+[Bluewave](https://bsd3.sh/handbook/#bluewave),
 [WireGuard](https://bsd3.sh/handbook/#wireguard) and
 [GMarkdown](https://bsd3.sh/handbook/#gmarkdown) ports.
 The [OmniBook package](packaging/freebsd/omnibook-hotkeys) is hardware

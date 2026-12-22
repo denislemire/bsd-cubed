@@ -53,6 +53,15 @@ database and test the upgrade in a clone. Check public downloads before
 switching the release manifests. Update the CI baseline, website history,
 handbook and generated tables with the published snapshot IDs.
 
+## Bluewave 0.1.0, 22 December 2026
+
+The [release source](https://github.com/denislemire/bsd-cubed/tree/311032b96f7d88d6cf53034e230da9fa0e76085e)
+adds an optional Bluetooth menu and GTK settings app. CircleCI jobs 579
+and 583 built the amd64 packages. Native Graviton builders used the same
+port and ports revision for FreeBSD 15 and 16 aarch64. The other 121
+packages retain their previous checksums. The [changelog](https://bsd3.sh/changelog/#bluewave)
+links to the signed repositories, setup and hardware testing limits.
+
 ## Image Viewer and Glycin, 20 December 2026
 
 The [release source](https://github.com/denislemire/bsd-cubed/tree/634de3692198ca173e09417d36bbe3d743abcc10)

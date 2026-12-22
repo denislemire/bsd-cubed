@@ -1,9 +1,9 @@
 {
   "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
-  "as_of": "2026-12-20",
+  "as_of": "2026-12-22",
   "sources": {
-    "15": "634de3692198ca173e09417d36bbe3d743abcc10",
-    "16": "634de3692198ca173e09417d36bbe3d743abcc10"
+    "15": "311032b96f7d88d6cf53034e230da9fa0e76085e",
+    "16": "311032b96f7d88d6cf53034e230da9fa0e76085e"
   },
   "packages": {
     "accountsservice": {
@@ -1253,6 +1253,28 @@
       "guide": "airwave",
       "standalone": true,
       "ref": "e42b0db9ec8b71806c0bacad86eca74708b857ee"
+    },
+    "freebsd-bluewave": {
+      "origin": "net-mgmt/freebsd-bluewave",
+      "recipe": "freebsd-bluewave",
+      "stock": null,
+      "description": "Bluetooth devices and headset battery levels in GNOME",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "version": "0.1.0",
+          "group": "signed",
+          "section": "bluewave",
+          "note": "Bluewave adds Bluetooth to Quick Settings. The Q20i reported a battery level on FreeBSD 16 amd64. Sign out and back in before enabling the extension.",
+          "source": {
+            "15": "311032b96f7d88d6cf53034e230da9fa0e76085e",
+            "16": "311032b96f7d88d6cf53034e230da9fa0e76085e"
+          }
+        }
+      ],
+      "standalone": true,
+      "ref": "311032b96f7d88d6cf53034e230da9fa0e76085e",
+      "guide": "bluewave"
     },
     "gcr": {
       "origin": "security/gcr",
@@ -4224,11 +4246,11 @@
     }
   },
   "snapshots": {
-    "15": "634de3692198ca173e09417d36bbe3d743abcc10-559",
-    "16": "634de3692198ca173e09417d36bbe3d743abcc10-560"
+    "15": "311032b96f7d88d6cf53034e230da9fa0e76085e-579",
+    "16": "311032b96f7d88d6cf53034e230da9fa0e76085e-583"
   },
   "arm_snapshots": {
-    "15": "634de3692198ca173e09417d36bbe3d743abcc10-20261220201815",
-    "16": "634de3692198ca173e09417d36bbe3d743abcc10-20261220201816"
+    "15": "311032b96f7d88d6cf53034e230da9fa0e76085e-20261222115515",
+    "16": "311032b96f7d88d6cf53034e230da9fa0e76085e-20261222115516"
   }
 }
