@@ -2,7 +2,7 @@
 
 Compared on 2026-12-22 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
-[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/634de3692198ca173e09417d36bbe3d743abcc10/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/634de3692198ca173e09417d36bbe3d743abcc10/packaging/freebsd/gnome51/laptop.ports)
+[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/311032b96f7d88d6cf53034e230da9fa0e76085e/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/311032b96f7d88d6cf53034e230da9fa0e76085e/packaging/freebsd/gnome51/laptop.ports)
 
 - **Desktop** — The desktop metapackage, its direct dependencies and GDM for both releases on amd64 and aarch64.
 - **Available** — In all four signed snapshots. Install separately or as a dependency.
@@ -51,7 +51,7 @@ Compared on 2026-12-22 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [folks](https://bsd3.sh/packages/folks/) | 0.15.12_1 | 0.15.12 | Available | Library to aggregates people from multiple sources |
 | [forge-sparks](https://bsd3.sh/packages/forge-sparks/) | 1.0.1 | — | Available | Read Git forge notifications |
 | [freebsd-airwave](https://bsd3.sh/packages/freebsd-airwave/) | 0.1.0.a4_3 | — | Available | Airwave Wi-Fi controls for GNOME |
-| [freebsd-bluewave](https://bsd3.sh/packages/freebsd-bluewave/) | 0.1.0 | — | Pending | Bluetooth devices and headset battery levels in GNOME |
+| [freebsd-bluewave](https://bsd3.sh/packages/freebsd-bluewave/) | 0.1.0 | — | Available | Bluetooth devices and headset battery levels in GNOME |
 | [gcr](https://bsd3.sh/packages/gcr/) | 4.4.1 | 4.4.0.1 | Available | Library for bits of crypto UI and parsing |
 | [gdm](https://bsd3.sh/packages/gdm/) | 51.2_1 | 47.0_2 | Desktop | GNOME display manager with native FreeBSD seat and session support |
 | [git-commit](https://bsd3.sh/packages/git-commit/) | 4.6 | — | Available | Write Git commit messages |
