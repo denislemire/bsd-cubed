@@ -1,3 +1,4 @@
 bsd3-wireguard|0.1.0|net-mgmt/bsd3-wireguard|bsd3-wireguard|gnome-shell|wireguard-tools sudo
 freebsd-airwave|0.1.0.a4_3|net-mgmt/freebsd-airwave|freebsd-airwave|gnome-shell|py312-pygobject cairo gdk-pixbuf2 graphene vulkan-loader
 gmarkdown|0.1.0_2|deskutils/gmarkdown|gmarkdown|webkit2-gtk_60|desktop-file-utils cmark-gfm
+freebsd-bluewave|0.1.0|net-mgmt/freebsd-bluewave|freebsd-bluewave|gnome-shell gnome-console|sudo cairo gdk-pixbuf2 graphene vulkan-loader

@@ -1,0 +1,14 @@
+[
+{ type: install
+  message: <<EOM
+Sign out and back in, then enable Bluewave in GNOME Extensions.
+The session bus starts bluewaved automatically. Configure the FreeBSD
+Bluetooth controller separately. Open Bluewave to refresh the list of
+paired devices or check a connected headset's battery.
+
+Previous per-user installs under ~/.local/share override this package.
+Move the Bluewave extension, desktop entry and D-Bus service out of that
+directory before signing in.
+EOM
+}
+]
