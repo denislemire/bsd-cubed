@@ -14,6 +14,33 @@
 #include "gnome49-system.h"
 #endif
 
+#ifdef BSD3_GSM_SYSTEM_CLASS
+static void
+prepared(GsmSystem *system, gboolean success, gpointer data)
+{
+	(void)system;
+	g_assert_true(success);
+	*(gboolean *)data = TRUE;
+}
+
+static void
+shutdown_client(void)
+{
+	g_autoptr(GError) error = NULL;
+	g_autoptr(GDBusConnection) bus = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, &error);
+	g_assert_no_error(error);
+	GsmSystem *system = gsm_bsd3_system_new_for_connection(bus, 829, &error);
+	g_assert_no_error(error);
+	gboolean ready = FALSE;
+	g_signal_connect(system, "shutdown-prepared", G_CALLBACK(prepared), &ready);
+	gsm_system_prepare_shutdown(system, TRUE);
+	while (!ready)
+		g_main_context_iteration(NULL, TRUE);
+	gsm_system_complete_shutdown(system);
+	g_object_unref(system);
+}
+#endif
+
 static void
 client(const char *id, gboolean greeter)
 {
@@ -86,6 +113,12 @@ main(int argc, char **argv)
 	g_assert_cmpint(argc, ==, 4);
 	gboolean greeter = !strcmp(argv[1], "gdm");
 	if (getuid()) {
+#ifdef BSD3_GSM_SYSTEM_CLASS
+		if (!strcmp(argv[3], "shutdown")) {
+			shutdown_client();
+			return (0);
+		}
+#endif
 		client(argv[3], greeter);
 		return (0);
 	}
@@ -101,17 +134,19 @@ main(int argc, char **argv)
 	g_assert_no_error(error);
 	g_assert_nonnull(owner);
 	gboolean power = !strcmp(argv[3], "power");
+	gboolean shutdown = !strcmp(argv[3], "shutdown");
 	pid_t pid = fork();
 	g_assert_cmpint(pid, >=, 0);
 	if (!pid) {
-		if ((power ? initgroups(argv[1], gid) : setgroups(1, &gid)) ||
+		if (((power || shutdown) ? initgroups(argv[1], gid) : setgroups(1, &gid)) ||
 		    setgid(gid) || setuid(uid))
 			_exit(1);
 		if (power)
 			execl("/usr/local/bin/python3.12", "python3.12", "-I",
 			    "power.py", "client", id, (char *)NULL);
 		else
-			execl(argv[0], argv[0], argv[1], argv[2], id, (char *)NULL);
+			execl(argv[0], argv[0], argv[1], argv[2],
+			    shutdown ? "shutdown" : id, (char *)NULL);
 		_exit(127);
 	}
 	int status;

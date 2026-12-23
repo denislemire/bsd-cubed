@@ -104,6 +104,8 @@ def client(session):
     idle = manager.Inhibit("idle", "test", "idle", "block").take()
     denied(manager.Suspend, False)
     os.close(idle)
+    # Without a fresh compositor lock hint no sleep command may be sent.
+    denied(manager.Suspend, True)
     events = []
     loop = GLib.MainLoop()
     errors = []
@@ -152,9 +154,14 @@ def run():
     try:
         subprocess.run(["gdbus", "wait", "--session", "--timeout", "5", NAME], check=True)
         parent.setblocking(False)
-        for user in ("gdm", "nobody", os.environ["SUDO_USER"]):
-            proc = subprocess.Popen(["./test-native-display", user, os.path.abspath(user),
-                                     "power"])
+        runs = [("./test-native-display", user, "power")
+                for user in ("gdm", "nobody", os.environ["SUDO_USER"])]
+        expected = [2, 4, 1]
+        if os.path.exists("./test-native-gsm"):
+            runs.append(("./test-native-gsm", os.environ["SUDO_USER"], "shutdown"))
+            expected.append(2)
+        for binary, user, mode in runs:
+            proc = subprocess.Popen([binary, user, os.path.abspath(user), mode])
             end = time.monotonic() + 20
             while proc.poll() is None:
                 assert time.monotonic() < end
@@ -168,7 +175,7 @@ def run():
                     pass
                 time.sleep(.003)
             assert proc.returncode == 0
-        assert commands == [2, 4, 1], commands
+        assert commands == expected, commands
         print("PASS native power authorization, inhibitors, lock and simulated transitions")
     finally:
         parent.close()

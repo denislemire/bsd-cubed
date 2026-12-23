@@ -9,6 +9,7 @@ ulimit -c 0
 dir=$(mktemp -d /tmp/bsd3-power.XXXXXX)
 trap 'rm -rf "$dir"' EXIT
 install -m 0555 mock-bsddd-power test-native-display "$dir/"
+if [ -x ./test-native-gsm ]; then install -m 0555 test-native-gsm "$dir/"; fi
 install -m 0444 tests/native-power.py "$dir/power.py"
 sed '/<policy context="default">/a\
     <allow user="*"/>

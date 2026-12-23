@@ -58,3 +58,25 @@ GNOME Session reported all three actions available while active and none
 after switching away. Hardware unlock, shutdown, restart, S0 wake and
 automatic suspend remain unverified. The desktop still has a ConsoleKit
 call in its installed GNOME Settings Daemon suspend path.
+
+## Next login changes, 22 December
+
+The active desktop still runs the original processes from the power trial.
+Two replacements were staged atomically in the same BE from the
+`5c74c9bcb5b7ad1b9a1cbd018850479eefb0ff19` follow-up.
+
+* GNOME Session calls quit immediately after releasing its shutdown delay.
+  The new adapter waits for the bounded power call to complete so that
+  the daemon can still check the original sender. Building test-native-gsm
+  before running tests/native-power.sh adds an actual GNOME Session 51
+  adapter shutdown cycle to the recording fixture. That test passed, as did
+  refusal of suspend with no lock confirmation and the default adapter test.
+* For GNOME Settings Daemon 51.1 use the checked port archive and all
+  port patches except patch-plugins_power_suspend. Apply
+  tests/native-trial/power/gsd-lid.patch with -p1. This preserves the
+  upstream login1 suspend call and takes lid notifications from UPower.
+  The patch replay matched the built source. Only gsd-power was staged.
+  The experiment requires BSD3_BUTTON_IDLE=1 in gsd-power's environment
+  for automatic sleep and BSD3_BUTTON_LID=1 for lid sleep. Both remain
+  unset until an attended S0 cycle verifies lock and wake. The kernel lid
+  action on this laptop remains NONE.

@@ -42,6 +42,9 @@ typedef struct {
 #ifdef BSD3_GSM_SYSTEM_CLASS
 	guint shutdown_watch, sleep_watch, retry_source;
 	gboolean preparing;
+#ifdef BSD3_NATIVE_TRUSTED
+	gboolean awaiting_power;
+#endif
 	GsmInhibitorFlag saved_flags;
 #endif
 	int inhibitor;
@@ -515,7 +518,18 @@ complete_shutdown(GsmSystem *system)
 		s->shutdown_watch = 0;
 	}
 	close_inhibitor(s);
+#ifdef BSD3_NATIVE_TRUSTED
+	/* gsm_manager_quit exits immediately after this callback. Keep our
+	 * bus name alive until bsddd rechecks the caller and acknowledges
+	 * the transition. The asynchronous call has a bounded timeout. */
+	if (!s->preparing)
+		return;
 	s->preparing = FALSE;
+	while (s->awaiting_power)
+		g_main_context_iteration(NULL, TRUE);
+#else
+	s->preparing = FALSE;
+#endif
 }
 
 static void
@@ -554,6 +568,11 @@ power_requested(GObject *source, GAsyncResult *result, gpointer data)
 	g_autoptr(GError) error = NULL;
 	g_autoptr(GVariant) reply = g_dbus_connection_call_finish(
 	    G_DBUS_CONNECTION(source), result, &error);
+#ifdef BSD3_NATIVE_TRUSTED
+	s->awaiting_power = FALSE;
+	if (!reply && !s->shutdown_watch)
+		g_warning("Native shutdown failed: %s", error->message);
+#endif
 	if (!reply && s->shutdown_watch) {
 		g_warning(
 		    "ConsoleKit power request failed: %s", error->message);
@@ -567,7 +586,11 @@ prepare(GsmSystem *system, gboolean restart)
 {
 	GsmBsd3System *s = (GsmBsd3System *)system;
 	g_autoptr(GError) error = NULL;
-	if (!power_session_active(s) || s->preparing) {
+	if (!power_session_active(s) || s->preparing
+#ifdef BSD3_NATIVE_TRUSTED
+	    || s->awaiting_power
+#endif
+	) {
 		g_signal_emit_by_name(s, "shutdown-prepared", FALSE);
 		return;
 	}
@@ -583,9 +606,15 @@ prepare(GsmSystem *system, gboolean restart)
 	s->shutdown_watch = g_dbus_connection_signal_subscribe(s->bus, s->owner,
 	    MANAGER, "PrepareForShutdown", MANAGER_PATH, NULL, 0,
 	    shutdown_signal, s, NULL);
+#ifdef BSD3_NATIVE_TRUSTED
+	s->awaiting_power = TRUE;
+	const int timeout = 12000;
+#else
+	const int timeout = G_MAXINT;
+#endif
 	g_dbus_connection_call(s->bus, s->owner, MANAGER_PATH, MANAGER,
 	    restart ? "Reboot" : "PowerOff", g_variant_new("(b)", TRUE),
-	    G_VARIANT_TYPE("()"), G_DBUS_CALL_FLAGS_NO_AUTO_START, G_MAXINT,
+	    G_VARIANT_TYPE("()"), G_DBUS_CALL_FLAGS_NO_AUTO_START, timeout,
 	    NULL, power_requested, g_object_ref(s));
 }
 
