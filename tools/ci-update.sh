@@ -4,13 +4,13 @@
 set -eu
 test "${CIRCLECI:-}" = true && test "$(id -u)" = 0 || exit 77
 case "$MAJOR" in
-15) suffix=559 ;;
-16) suffix=560 ;;
+15) suffix=579 ;;
+16) suffix=583 ;;
 *) exit 64 ;;
 esac
 pkg=/usr/local/sbin/pkg
 test "$("$pkg" config ABI)" = "FreeBSD:$MAJOR:amd64"
-base=https://pkg.bsd3.sh/FreeBSD:$MAJOR:amd64/gnome51/snapshots/634de3692198ca173e09417d36bbe3d743abcc10-$suffix
+base=https://pkg.bsd3.sh/FreeBSD:$MAJOR:amd64/gnome51/snapshots/311032b96f7d88d6cf53034e230da9fa0e76085e-$suffix
 mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys dist/update/All
 key=/usr/local/etc/pkg/keys/bsd3.pub
 fetch -o "$key" "$base/bsd3.pub"

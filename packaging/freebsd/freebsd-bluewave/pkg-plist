@@ -1,0 +1,7 @@
+bin/bluewave
+libexec/bluewave-pairings
+libexec/bluewaved
+share/applications/org.freebsd.Bluewave.desktop
+share/dbus-1/services/org.freebsd.Bluewave1.service
+share/gnome-shell/extensions/bluewave@denislemire.github.io/extension.js
+share/gnome-shell/extensions/bluewave@denislemire.github.io/metadata.json

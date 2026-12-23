@@ -1,0 +1,4 @@
+Bluewave adds a Bluetooth menu to GNOME Quick Settings and a GTK settings
+app. A per-user D-Bus service lists FreeBSD Bluetooth connections and
+saved devices. It can check battery levels on compatible Classic Bluetooth
+headsets. Device setup uses bluetooth-config in GNOME Console.
