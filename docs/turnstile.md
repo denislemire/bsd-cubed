@@ -60,3 +60,19 @@ about Turnstile. Check lock and unlock, switch to a console and back,
 then log out and confirm the user's control socket disappears. A fresh
 login should start a new manager. The trial does not test SSH enrollment,
 lingering, a shared bus or desktop services under the shared manager.
+
+## Laptop observations, 23 December 2026
+
+On FreeBSD 16-CURRENT amd64 the private signed package enrolled a
+Wayland login on VT 10 through bsd3-gdm-password. The greeter, SSH and
+text consoles remained outside the Turnstile PAM stack. The native
+registry associated GNOME Shell with the desktop and assigned no
+graphical session to the shared Dinit process.
+
+The first logout removed the Turnstile records and both user Dinit
+processes. GDM failed to return to an existing greeter. The worker fix
+is in [the separate seatd and native session trial](https://github.com/denislemire/bsd-cubed/pull/57).
+Two further logout and login cycles succeeded. The shared manager
+survived suspend and resume. After a reboot Turnstile enrolled a fresh
+GDM login. The two simultaneous logins were tested in the offline PAM
+fixture only. No applications have moved to the shared manager.
