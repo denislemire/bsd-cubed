@@ -5,8 +5,35 @@ scribbles. This page and the root README are the current story.
 
 ## Packaged seatd candidate, 22 December
 
-The running environment during staging was `bsd3-native-20261222`.
-The separate `bsd3-seatd-rc11-20261222` clone of the persistent default
+The clean one-time boot of `bsd3-seatd-05d21d5` reached GNOME Shell on
+FreeBSD 16 amd64 without a service restart or manual permission changes.
+The greeter acquired ten devices on VT 9. The user session acquired ten
+on VT 10 and ConsoleKit reported it active. The greeter then disconnected.
+`bsddd-seatd` owns login1 as `_bsddd`. Package checks and `dinitcheck`
+passed. Both seatd executables, the rc script and all eleven service
+definitions match the private signed 05d21d5 archive. The definitions
+have mode 0644. After the hardware checks, `bsd3-seatd-05d21d5` became
+the persistent default for daily use. Both `bectl list` and ZFS `bootfs`
+confirmed the change. The previous environment `bsd3-seatd-56-20261222`
+remains available for rollback. The package is still a private trial.
+
+The maintainer confirmed console switching and reported no keyboard input
+after an unlock. During the console check GNOME Shell answered D-Bus and
+reported the screen unlocked. Two subsequent VT returns restored all nine
+evdev descriptors in the same Shell process. The maintainer then confirmed
+successful lock and unlock, followed by logout and login. No service
+restart was needed. The initial loss of keyboard input remains unexplained.
+
+The maintainer also confirmed one successful suspend and resume after
+logging back in. The same GNOME Shell process survived. On wake bsddd
+resumed the retained DRM descriptor on VT 10 and reacquired all nine
+input devices. Shell reported the screen locked and then unlocked.
+Long sleeps and repeated cycles remain untested on this build.
+
+### Earlier packaging failure
+
+The running environment during initial staging was `bsd3-native-20261222`.
+The separate `bsd3-seatd-rc11-20261222` clone of the previous default
 selects seatd with a dedicated socket and reserved ttyvb. Only the locked
 `bsd-cubed` package changes from 0.2.0.a3_10 to 0.2.0.a3_11. This is a
 private signed FreeBSD 16 amd64 trial. Four signed release builds remain
@@ -20,7 +47,7 @@ Restoring the definitions to 0644 on the trial BE let the ordinary user
 run `dinitcheck` successfully. The build now sets the mode explicitly and
 checks the packaged service entries. The new check rejected the original
 archive and passed on a rebuild under umask 077, with all eleven entries
-at 0644. The running system retains the signed build with corrected modes.
+at 0644. That first trial used manually corrected modes.
 
 Returning to the greeter after the failed login left a black screen despite
 a retained DRM resume and reopened input on VT 9. Restarting GDM allowed
@@ -28,7 +55,7 @@ the next login to start GNOME Shell on VT 10 with all ten devices. The
 maintainer confirmed login and repeated console-to-desktop round trips.
 The system log recorded retained DRM resume on VT 10 and the original user
 Shell process stayed alive. Greeter redraw after a failed login remains
-open. A clean boot of the rebuilt archive still needs verification.
+open. The clean boot above exercised a successful login.
 
 During staging, a private runtime directory initially hid the linker
 hints and a root-only D-Bus directory prevented service access. Restoring
@@ -39,9 +66,9 @@ The first package emitted a service jail warning because the status and
 stop probes preceded rc initialization. The revised script applies the
 same per-service or global default before those probes.
 
-## Daily seatd trial, 22 December
+## Earlier daily seatd trial, 22 December
 
-The laptop now boots `bsd3-seatd-56-20261222` by default on FreeBSD 16
+The laptop previously booted `bsd3-seatd-56-20261222` by default on FreeBSD 16
 amd64. The previous environment `HPBSD-gnome-s0-resume-20261220` is
 available for recovery from the loader menu.
 
