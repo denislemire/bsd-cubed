@@ -1,6 +1,6 @@
 PORTNAME=	bsd-cubed
 DISTVERSION=	0.2.0-alpha3
-PORTREVISION=	10
+PORTREVISION=	11
 CATEGORIES=	sysutils
 MASTER_SITES=	https://github.com/denislemire/bsd-cubed/releases/download/v${DISTVERSION}/
 
@@ -12,6 +12,7 @@ LICENSE=	BSD2CLAUSE
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
 BUILD_DEPENDS=	dbus-run-session:devel/dbus
+LIB_DEPENDS=	libseat.so:sysutils/seatd
 RUN_DEPENDS=	consolekit2>=2.0.0_6:sysutils/consolekit2 \
 		dbus-daemon:devel/dbus \
 		polkit>=0:sysutils/polkit
@@ -31,10 +32,11 @@ BSDDD_GID!=	expr 829 + ${GID_OFFSET:U0}
 SUB_FILES+=	pkg-pre-install
 PKGPREINSTALL=	${WRKDIR}/pkg-pre-install
 
-MAKE_ARGS=	PREFIX=${PREFIX} LOCALBASE=${LOCALBASE}
-ALL_TARGET=	all
-INSTALL_TARGET=	install
-TEST_TARGET=	test
+MAKE_ARGS=	PREFIX=${PREFIX} LOCALBASE=${LOCALBASE} \
+		BSDDD_UID=${BSDDD_UID} BSDDD_GID=${BSDDD_GID}
+ALL_TARGET=	all seatd
+INSTALL_TARGET=	install install-seatd
+TEST_TARGET=	test test-seatd
 
 OPTIONS_DEFINE=	USERSESSION
 OPTIONS_DEFAULT= USERSESSION
@@ -56,7 +58,7 @@ pre-build:
 .endfor
 
 post-install:
-.for file in bin/bsd3ctl bin/bsd3-session sbin/bsddd sbin/bsd3-vt-guard
+.for file in bin/bsd3ctl bin/bsd3-session sbin/bsddd sbin/bsd3-vt-guard libexec/bsd3-seatd-launch libexec/bsddd-seatd
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/${file}
 .endfor
 	${MKDIR} ${STAGEDIR}${PREFIX}/etc/dbus-1/system.d

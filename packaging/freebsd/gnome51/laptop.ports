@@ -3,7 +3,7 @@ dinit|0.19.4|sysutils/dinit|dinit||gmake
 glib|2.90.2,2|devel/glib20|glib2051||gettext-runtime gettext-tools gobject-introspection-bootstrap libffi libiconv meson ninja pcre2 perl5 pkgconf py312-docutils py312-gi-docgen py312-packaging python312|devel_glib20_SET=DOCS MANPAGES NLS TEST
 consolekit2|2.0.0_6|sysutils/consolekit2|consolekit2|glib|autoconf automake dbus gettext-runtime gettext-tools gmake gobject-introspection gtk-doc libX11 libdrm libevdev libtool libudev-devd libxml2 libxslt pkgconf polkit|sysutils_consolekit2_SET=POLKIT X11
 accountsservice|26.27.3_1|sysutils/accountsservice|accountsservice51|consolekit2 glib|dbus gettext-runtime gettext-tools gobject-introspection json-c meson ninja pkgconf polkit vala|sysutils_accountsservice_SET=VAPI
-bsd-cubed|0.2.0.a3_10|sysutils/bsd-cubed|bsd-cubed|consolekit2 dinit glib|dbus gettext-runtime pkgconf polkit python312|sysutils_bsd-cubed_SET=USERSESSION
+bsd-cubed|0.2.0.a3_11|sysutils/bsd-cubed|bsd-cubed|consolekit2 dinit glib|dbus gettext-runtime pkgconf polkit python312 seatd|sysutils_bsd-cubed_SET=USERSESSION
 dconf|51.0|devel/dconf|dconf51|glib|bash-completion dbus docbook-xsl gettext-runtime gettext-tools libxml2 libxslt meson ninja pkgconf python312 vala
 gjs|1.90.2|lang/gjs|gjs51|glib|cairo dbus gettext-runtime gettext-tools gobject-introspection libX11 libXext libffi meson ninja pkgconf python312 readline spidermonkey140
 glibmm26|2.90.0|devel/glibmm26|glibmm2651|glib|gettext-runtime gettext-tools libsigc++30 meson ninja perl5 pkgconf python312

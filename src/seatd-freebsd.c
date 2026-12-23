@@ -20,15 +20,15 @@ seatd_current_vt(void)
 	cap_rights_t actual, allowed;
 	int vt = 0;
 	cap_rights_init(&allowed, CAP_IOCTL);
-	if (getuid() != 829 || geteuid() != 829 ||
+	if (getuid() != BSD3_UID || geteuid() != BSD3_UID ||
 	    cap_rights_get(3, &actual) || !cap_rights_contains(&allowed, &actual) ||
 	    cap_ioctls_get(3, &query, 1) != 1 || query != VT_GETACTIVE ||
 	    fcntl(3, F_SETFD, FD_CLOEXEC) < 0) {
-		g_printerr("seatd trial: invalid VT query capability\n");
+		g_printerr("seatd backend: invalid VT query capability\n");
 		return (0);
 	}
 	if (ioctl(3, VT_GETACTIVE, &vt)) {
-		g_printerr("seatd trial: VT_GETACTIVE failed: %s\n", g_strerror(errno));
+		g_printerr("seatd backend: VT_GETACTIVE failed: %s\n", g_strerror(errno));
 		return (0);
 	}
 	return (vt > 0 ? (guint)vt : 0);

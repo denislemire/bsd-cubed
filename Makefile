@@ -87,14 +87,23 @@ src/login1.inc: src/login1.xml
 DAEMON_DEPS = src/login1.inc src/bsddd.c src/discovery.h src/ck-owner.h src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
 DAEMON_SRC = src/bsddd.c src/device-allow.c src/peer-cred.c src/control.c src/power.c src/seats.c libbsd3-login.a power-auth.o
 DAEMON_CC = $(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS)
-SEATD_CC = $(DAEMON_CC) -DBSD3_SEATD -Isrc `$(PKG_CONFIG) --cflags libseat`
+BSDDD_UID ?= 829
+BSDDD_GID ?= 829
+SEATD_IDS = -DBSD3_UID=$(BSDDD_UID) -DBSD3_GID=$(BSDDD_GID)
+SEATD_CC = $(DAEMON_CC) $(SEATD_IDS) -DBSD3_SEATD -Isrc `$(PKG_CONFIG) --cflags libseat`
 
 bsddd: $(DAEMON_DEPS)
 	$(DAEMON_CC) -o $@ $(DAEMON_SRC) $(BSD3_LIBS)
 
-# Lab binaries only. Never installed or selected by the default build.
+# The FreeBSD port ships both paths. rc selects one at startup.
+seatd: bsd3-seatd-launch bsddd-seatd
+
+install-seatd: seatd
+	$(INSTALL) -d $(DESTDIR)$(PREFIX)/libexec
+	$(INSTALL) -m 555 bsd3-seatd-launch bsddd-seatd $(DESTDIR)$(PREFIX)/libexec/
+
 bsd3-seatd-launch: src/seatd-launch.c
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) -DBSD3_SEATD_DAEMON='"$(PREFIX)/libexec/bsddd-seatd"' $(LDFLAGS) -o $@ src/seatd-launch.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(SEATD_IDS) -DBSD3_SEATD_DAEMON='"$(PREFIX)/libexec/bsddd-seatd"' $(LDFLAGS) -o $@ src/seatd-launch.c
 
 bsddd-seatd: $(DAEMON_DEPS) src/seatd.h src/seatd.c src/seatd-freebsd.c
 	$(SEATD_CC) -o $@ $(DAEMON_SRC) src/seatd.c src/seatd-freebsd.c $(BSD3_LIBS) `$(PKG_CONFIG) --libs libseat`
@@ -106,6 +115,7 @@ seatd-smoke: src/seatd.c src/seatd.h src/hardening.h src/device-allow.c tests/se
 	$(SEATD_CC) -o $@ src/seatd.c src/device-allow.c tests/seatd-smoke.c $(BSD3_LIBS) `$(PKG_CONFIG) --libs libseat`
 
 test-seatd: bsd3-seatd-launch seatd-smoke bsddd-seatd mock-bsddd-seatd mock-ck test-login hardening-preload.so system-bus-path
+	sh tests/seatd-rc.sh
 	dbus-run-session --config-file=tests/dbus.conf -- sh tests/run-seatd.sh
 
 bsd3ctl: src/bsd3ctl.c

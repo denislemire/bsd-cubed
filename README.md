@@ -44,6 +44,64 @@ A slightly more itemized list is in [docs/STATUS.md](docs/STATUS.md). How the
 pieces fit is in [docs/architecture.md](docs/architecture.md). Dated files
 under `docs/` are lab notes from along the way.
 
+## How BSD³ fits into GNOME
+
+GDM starts a login session. Mutter needs graphics and input devices for
+the greeter and again for the logged-in desktop. Both use the same login1
+interface. FreeBSD rc starts one implementation of that interface at boot.
+
+```mermaid
+flowchart TD
+    GDM["GDM + PAM"] -->|register session| CK["ConsoleKit2"]
+    GDM -->|start user session| Init["BSD³ session launcher + Dinit"]
+    Init --> Shell["GNOME Shell + Mutter"]
+    Shell -->|login1 over system D-Bus| B["bsddd as _bsddd"]
+    B -->|check caller PID, session and activity| CK
+    B -->|authorize power requests| P["Polkit"]
+    B -->|approved power operations| CK
+    B -->|one controller per session| Choice{"rc device backend"}
+    Choice -->|consolekit · default| CD["ConsoleKit device control"]
+    Choice -->|seatd · opt-in| L["libseat inside bsddd-seatd"]
+    L -->|private group socket| S["seatd"]
+    L -.->|check active VT via restricted fd| VT["FreeBSD vt"]
+    CD --> HW["FreeBSD DRM, evdev and VT switching"]
+    S --> HW
+```
+
+The choice applies to device control only. ConsoleKit still tracks sessions
+and handles power in both configurations. An unavailable seatd backend
+fails closed. Switching backends requires stopping the old service first.
+
+### What happens during a VT switch with seatd
+
+```mermaid
+sequenceDiagram
+    participant M as Mutter
+    participant B as bsddd-seatd
+    participant C as ConsoleKit
+    participant S as seatd via libseat
+    M->>B: TakeControl and TakeDevice
+    B->>C: Verify original caller and active local session
+    B->>B: Check kernel VT and device allowlist
+    B->>S: Open device for this controller
+    S-->>B: Device descriptor
+    B->>B: Recheck identity, session and VT
+    B-->>M: Pass descriptor over D-Bus
+    S->>B: Disable seat on switch away
+    B->>B: Close input leases and keep DRM reference
+    B-->>M: PauseDevice (force)
+    B->>S: Acknowledge disable
+    S->>B: Enable seat on return
+    B->>B: Revalidate controller and devices
+    B-->>M: ResumeDevice with reopened input and duplicated DRM
+    M-->>B: ReleaseControl or bus disconnect
+    B->>S: Release leases and close controller connection
+```
+
+Keeping the DRM file description lets Mutter recover the same graphics
+state on return. See [seatd setup and trial results](docs/seatd-trial.md)
+for the reserved VT requirement, failure cases and rollback steps.
+
 ## Inspect a running desktop
 
 With `bsd-cubed-0.2.0.a3_10` or newer, run these as your ordinary user.

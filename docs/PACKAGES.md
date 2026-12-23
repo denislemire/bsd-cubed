@@ -25,7 +25,7 @@ Compared on 2026-12-22 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [blanket](https://bsd3.sh/packages/blanket/) | 0.8.0 | — | Available | Listen to ambient sounds |
 | [boatswain](https://bsd3.sh/packages/boatswain/) | 6.0 | — | Available | Configure Elgato Stream Decks |
 | [bobby](https://bsd3.sh/packages/bobby/) | 51.0.2 | — | Available | Browse SQLite databases |
-| [bsd-cubed](https://bsd3.sh/packages/bsd-cubed/) | 0.2.0.a3_10 | — | Desktop | Native session and device bridge for GNOME on FreeBSD |
+| [bsd-cubed](https://bsd3.sh/packages/bsd-cubed/) | 0.2.0.a3_10 | — | Desktop | ConsoleKit session and device bridge for GNOME on FreeBSD |
 | [bsd3-gnome51-desktop](https://bsd3.sh/packages/bsd3-gnome51-desktop/) | 51.2 | — | Desktop | Native BSD³ GNOME 51 desktop session and applications |
 | [bsd3-wireguard](https://bsd3.sh/packages/bsd3-wireguard/) | 0.1.0 | — | Available | WireGuard in Quick Settings |
 | [bsdisks](https://bsd3.sh/packages/bsdisks/) | 0.41_2 | 0.41 | Available | UDisks2 service implementation for FreeBSD |

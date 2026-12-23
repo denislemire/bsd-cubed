@@ -35,6 +35,8 @@ for input in Makefile LICENSE README.md THIRD_PARTY.md src include man tests pac
         cp -R "$input" "$source_root/"
     fi
 done
+mkdir -p "$source_root/packaging/freebsd/bsd-cubed/files"
+cp packaging/freebsd/bsd-cubed/files/bsddd.in "$source_root/packaging/freebsd/bsd-cubed/files/"
 tar -C "$work_root/source" -czf "$work_root/distfiles/$distname.tar.gz" "$distname"
 # This checksum identifies the CI snapshot, not an unpublished upstream release.
 if [ "$(id -u)" -eq 0 ]; then

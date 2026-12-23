@@ -1,17 +1,48 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
-# Generate the lab rc script from the stock port template. Never edit host rc.
+# Exercise the installed template without loading host settings or starting rc.
 set -eu
-launcher=/usr/local/libexec/bsd3-seatd-launch
-case "${1-}" in
-    --reserve-ttyvb) launcher="$launcher --reserve-ttyvb" ;;
-    "") ;;
-    *) exit 64 ;;
+script=$(mktemp)
+trap 'rm -f "$script"' EXIT
+sed -e '/^\. \/etc\/rc.subr/d' -e 's|%%PREFIX%%|/opt/test|g' \
+    -e 's/%%BSDDD_UID%%/929/g' -e 's/%%BSDDD_GID%%/929/g' \
+    packaging/freebsd/bsd-cubed/files/bsddd.in >"$script"
+load_rc_config() { :; }
+warn() { :; }
+id() { echo 929; }
+stat() { echo "${socket-0:929:770:Socket}"; }
+check_pidfile() { [ "$2" != "${running-}" ] || echo 123; }
+run_rc_command() {
+    echo "$procname $command_args"
+    [ "$1" = status ] || bsddd_prestart
+}
+config() ( set -- "$1"; . "$script" )
+unset bsddd_device_backend bsddd_seatd_vt
+case $(config start) in
+    "/opt/test/sbin/bsddd "*"-u _bsddd "*) ;;
+    *) exit 1 ;;
 esac
-sed -e 's|%%PREFIX%%|/usr/local|g' \
-    -e 's/%%BSDDD_UID%%/829/g' -e 's/%%BSDDD_GID%%/829/g' \
-    -e 's/^# REQUIRE: dbus$/# REQUIRE: dbus seatd/' \
-    -e 's|^procname=.*|procname=/usr/local/libexec/bsddd-seatd|' \
-    -e 's/-T bsddd -u _bsddd /-T bsddd-seatd -s notice /' \
-    -e "s|-- \${procname} --foreground|-- $launcher --foreground|" \
-    packaging/freebsd/bsd-cubed/files/bsddd.in
+bsddd_device_backend=seatd
+if config start >/dev/null; then exit 1; fi
+bsddd_seatd_vt=ttyvb
+args=$(config start)
+case "$args" in
+    "/opt/test/libexec/bsddd-seatd "*"-- /opt/test/libexec/bsd3-seatd-launch --reserve-vt ttyvb --foreground "*) ;;
+    *) exit 1 ;;
+esac
+running=/opt/test/sbin/bsddd
+if config start >/dev/null; then exit 1; fi
+[ "$(config status | cut -d' ' -f1)" = "$running" ]
+unset running
+socket=0:44:770:Socket
+if config start >/dev/null; then exit 1; fi
+unset socket
+for bad in ttyv../ ttyvw ttyv00 'ttyvb --flag'; do
+    bsddd_seatd_vt=$bad
+    if config start >/dev/null; then exit 1; fi
+    result=0
+    ./bsd3-seatd-launch --reserve-vt "$bad" --check-vt || result=$?
+    [ "$result" = 64 ]
+done
+bsddd_device_backend=unknown
+if config start >/dev/null; then exit 1; fi

@@ -369,8 +369,17 @@
       "origin": "sysutils/bsd-cubed",
       "recipe": "bsd-cubed",
       "stock": null,
-      "description": "Native session and device bridge for GNOME on FreeBSD",
+      "description": "ConsoleKit session and device bridge for GNOME on FreeBSD",
       "history": [
+        {
+          "date": "2026-12-22",
+          "version": "0.2.0.a3_11",
+          "group": "pending",
+          "section": "seatd",
+          "build": true,
+          "note": "Desktop preview for FreeBSD 15 and 16 on amd64 and aarch64. ConsoleKit remains the default. Test the optional seatd device backend in a separate boot environment with a dedicated socket and spare VT. Four signed builds and desktop validation pending.",
+          "source": "https://github.com/denislemire/bsd-cubed/pull/57"
+        },
         {
           "date": "2026-12-19",
           "version": "0.2.0.a3_10",
