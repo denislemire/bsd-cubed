@@ -68,7 +68,7 @@ def build(row):
     port = ports / origin
     source = recipes / recipe
     if name == 'bsd-cubed':
-        run(pkg, 'install', '-UyA', 'sudo', 'dbus', 'polkit', 'pkgconf', 'python312')
+        run(pkg, 'install', '-UyA', 'sudo', 'seatd', 'dbus', 'polkit', 'pkgconf', 'python312')
         run('env', 'BSD3_USERSESSION=yes', 'sh', 'tools/ci-port.sh')
         path = shutil.copy2(repo / 'dist/packages/All' / f'{name}-{version}.pkg', out / 'All')
         return install(row, path)

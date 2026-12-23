@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
 # PROVIDE: bsddd
-# REQUIRE: dbus
+# REQUIRE: dbus seatd
 # KEYWORD: shutdown
 
 . /etc/rc.subr
@@ -12,10 +12,38 @@ load_rc_config "$name"
 : ${bsddd_enable:=NO}
 : ${bsddd_power_group:=operator}
 
+# A backend change requires stopping the old service first.
+: ${bsddd_device_backend=consolekit}
 command=/usr/sbin/daemon
-procname=%%PREFIX%%/sbin/bsddd
 pidfile=/var/run/bsddd.pid
-command_args="-c -f -S -T bsddd -u _bsddd -p ${pidfile} -- ${procname} --foreground --power-group ${bsddd_power_group}"
+case "$bsddd_device_backend" in
+consolekit)
+    procname=%%PREFIX%%/sbin/bsddd
+    other=%%PREFIX%%/libexec/bsddd-seatd
+    command_args="-c -f -S -T bsddd -u _bsddd -p ${pidfile} -- ${procname}"
+    ;;
+seatd)
+    procname=%%PREFIX%%/libexec/bsddd-seatd
+    other=%%PREFIX%%/sbin/bsddd
+    command_args="-c -f -S -T bsddd-seatd -s notice -p ${pidfile} -- %%PREFIX%%/libexec/bsd3-seatd-launch --reserve-vt ${bsddd_seatd_vt-}"
+    ;;
+*)
+    warn "bsddd_device_backend must be consolekit or seatd"
+    exit 1
+    ;;
+esac
+command_args="$command_args --foreground --power-group ${bsddd_power_group}"
+# Stop and status must still find the old daemon after an rc.conf edit.
+case "$1" in
+*stop|*status)
+    # check_pidfile consults the service jail setting before run_rc_command
+    # has applied the global default.
+    : ${bsddd_svcj:=${svcj_all_enable:-NO}}
+    if [ -n "$(check_pidfile "$pidfile" "$other")" ]; then
+        procname=$other
+    fi
+    ;;
+esac
 start_precmd=bsddd_prestart
 start_postcmd=bsddd_poststart
 status_cmd=bsddd_status
@@ -25,6 +53,20 @@ unset DBUS_SYSTEM_BUS_ADDRESS DBUS_SESSION_BUS_ADDRESS
 
 bsddd_prestart()
 {
+    if [ -n "$(check_pidfile "$pidfile" "$other")" ]; then
+        warn "Stop the running bsddd before switching backends"
+        return 1
+    fi
+    if [ "$bsddd_device_backend" = seatd ]; then
+        case ${bsddd_seatd_vt-} in
+        ttyv[0-9a-v]) ;;
+        *) warn "Set bsddd_seatd_vt to an unused ttyv device name"; return 1 ;;
+        esac
+        if [ "$(stat -f '%u:%g:%Lp:%HT' /var/run/seatd.sock 2>/dev/null)" != "0:%%BSDDD_GID%%:770:Socket" ]; then
+            warn "Expected a root:_bsddd seatd socket with mode 0770"
+            return 1
+        fi
+    fi
     if [ "$(id -u _bsddd)" != "%%BSDDD_UID%%" ] ||
         [ "$(id -G _bsddd)" != "%%BSDDD_GID%%" ]; then
         warn "Unexpected credentials for _bsddd"

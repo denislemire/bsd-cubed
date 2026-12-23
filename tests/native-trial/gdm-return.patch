@@ -1,0 +1,13 @@
+--- a/daemon/gdm-session-worker.c
++++ b/daemon/gdm-session-worker.c
+@@ -1790,7 +1790,3 @@
+-        char device[32];
+-        int vt, fd = bsd3_vt_open (GDM_INITIAL_VT, TRUE, &vt, device, sizeof device);
+-        if (fd >= 0) {
+-                if (bsd3_vt_activate (fd, vt) < 0)
+-                        g_warning ("Cannot restore greeter VT: %s", g_strerror (errno));
+-                close (fd);
+-        }
++        int rc = bsd3_return_to_greeter (GDM_INITIAL_VT, worker->session_vt);
++        if (rc < 0)
++                g_warning ("Cannot restore greeter VT: %s", g_strerror (-rc));

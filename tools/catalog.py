@@ -27,6 +27,12 @@ def plan_entry(package):
     return next((e for e in history if e['group'] != 'pending'), history[0])
 
 
+def build_entry(package):
+    # A pending recipe may be in the build plan before signed promotion.
+    candidate = package['history'][0]
+    return candidate if candidate.get('build') else plan_entry(package)
+
+
 def generate(data, web=None):
     packages = data['packages']
     ports = data['ports']
@@ -162,7 +168,7 @@ def main():
     data = json.loads((ROOT / 'docs/packages.json').read_text())
     for manifest in args.plan:
         actual = [line.split('|')[:4] for line in manifest.read_text().splitlines()]
-        expected = [[name, plan_entry(p)['version'], p['origin'], p['recipe']]
+        expected = [[name, build_entry(p)['version'], p['origin'], p['recipe']]
                     for name, p in data['packages'].items() if plan_entry(p)['group'] != 'optional'
                     and not p.get('standalone')]
         if sorted(actual) != sorted(expected):

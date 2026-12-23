@@ -2,6 +2,8 @@ bin/bsd3ctl
 share/man/man1/bsd3ctl.1.gz
 bin/bsd3-session
 libexec/bsd3-sddm-session
+libexec/bsd3-seatd-launch
+libexec/bsddd-seatd
 share/examples/bsd-cubed/sddm-wayland.conf
 etc/dbus-1/system.d/org.bsd3.login1.conf
 include/bsd3/greeter-session.h

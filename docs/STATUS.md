@@ -1,7 +1,204 @@
 # What I have running
 
-Updated 20 December 2026. Dated notes in this directory are older lab
+Updated 23 December 2026. Dated notes in this directory are older lab
 scribbles. This page and the root README are the current story.
+
+## Turnstile laptop trial, 23 December
+
+The laptop now runs and boots `bsd3-turnstile-20261223` by default, cloned from
+`bsd3-native-20261222` with bsddd-native-power and seatd 0.9.3_2.
+The previous `bsd3-seatd-05d21d5` with ConsoleKit remains available for recovery.
+The clone adds an optional GDM password-session hook and Turnstile 0.1.11.
+Console and SSH PAM policies are unchanged. After reboot the patched
+GDM worker and gsd-power matched the tested binaries. Turnstile recorded
+the new GDM login on VT 10 and the lid flag was still set.
+
+The [offline test](https://github.com/denislemire/bsd-cubed/blob/93dacd06b024826b052cdd2f41ac534ba4afff28/docs/turnstile.md) passed twice with the private SSH-signed
+FreeBSD 16 amd64 package from the [port recipe](https://github.com/denislemire/bsd-cubed/pull/58).
+Package SHA256 is `090e9dc552e9b3ffd9f03025bec45c584624e96f7c0e76f1d00432465ac85f6c`.
+The maintainer confirmed login, lock, unlock and virtual console switching.
+Turnstile recorded one GDM Wayland login on seat0, VT 10. On return to
+VT 10 the bridge resumed the retained DRM lease and acquired ten devices.
+Native login1 mapped GNOME Shell to the active user session and found no
+session for Turnstile's separate Dinit 0.19.4 process. Its internal boot
+target was started. The graphical Dinit still runs GNOME and its settings
+services.
+
+On the first logout Turnstile removed the user and session records and
+both user Dinit processes exited. The desktop went black. Seatd removed
+the VT 10 client and GDM reported an activation denial. The native
+ConfirmActive method requires a display that is already active. The
+existing greeter resumed on VT 9 after manual switching. A fresh login
+registered on VT 10 and the next logout returned to a newly started
+greeter on VT 9. Turnstile again showed no enrolled users.
+
+The live greeter used VT_PROCESS. The old GDM worker required VT_AUTO
+when reopening the initial VT and silently skipped an open failure.
+The [worker trial](native-sessions.md#return-to-the-greeter-23-december)
+now accepts a registered greeter in VT_PROCESS. The maintainer confirmed
+two successful logout and login cycles after the fix. Both a fresh greeter
+and a retained greeter returned automatically on VT 9. Turnstile showed
+one current login on VT 10. GDM still warned about restoring terminal
+attributes on exit.
+
+Separately, the Wi-Fi DNS server and local Unbound timed out on public
+queries. The laptop now uses local Unbound with Cloudflare for public
+lookups and Wi-Fi DNS for its advertised domains. A system lookup still
+timed out with search suffix expansion. After disabling that expansion,
+repeated system lookups passed. Use fully qualified local names. Local
+DNS still depends on the network server.
+
+Manual suspend and resume worked. The bridge released input before sleep,
+resumed the DRM lease on VT 10 and reported ACPI Resume after 15 seconds.
+The same GNOME Shell and shared Dinit survived. CanSuspend still returned
+yes. Closing the lid did not trigger another suspend. UPower detected a
+lid, but the running gsd-power lacked `BSD3_BUTTON_LID=1`. The previous
+[lid trial](native-power.md) enabled it for one session only. The kernel
+lid action remains NONE.
+
+The local Dinit service at
+`/usr/local/share/bsd-cubed/gnome49/services/gsd-power` now launches
+gsd-power through `/usr/bin/env BSD3_BUTTON_LID=1`. The original is
+saved beside it with suffix `.before-turnstile-lid`. A package upgrade
+may replace this local change. Dinitcheck passed. After restarting only
+the power service, the running process had the lid flag and no idle flag.
+The GNOME session dependency was restored and the power service owned
+its bus name. The lid flag survived a fresh login.
+
+UPower recorded a lid close two seconds after VT 10 became active.
+No sleep request followed during the 34 seconds the lid stayed closed.
+The [updated power service](native-power.md#lid-close-during-vt-return-23-december)
+rechecks a pending close when GNOME's eight-second safety timer expires.
+On the next test the lid closed 20 seconds after activation. The laptop
+suspended one second later and resumed after 121 seconds. The bridge
+resumed the retained DRM lease and reacquired ten input devices. This
+verified normal lid suspend. A close within eight seconds of activation
+still needs a hardware retest.
+
+## Native registry boot trial, 22 December
+
+A [one-boot experiment](native-sessions.md#trusted-display-trial-22-december-2026)
+in `bsd3-native-20261222` uses GDM/PAM enrollment, native session tracking
+in bsddd and seatd. ConsoleKit activation is disabled in that clone.
+The first greeter went dark when the registry dropped its live worker.
+After installing the kqueue fix and restarting bsddd and GDM, the
+maintainer reached GNOME on VT 10. The greeter remained registered on
+VT 9. A subsequent one-time boot reached the desktop with the fix.
+GDM initially failed to unlock after reauthentication. The retry uses
+a targeted Unlock signal after GDM authentication. With the power trial
+running, GNOME reported Power Off, Restart and Suspend available on VT 10
+and unavailable from the inactive desktop on VT 2. The maintainer confirmed
+a successful screen lock and unlock on the laptop. The same GNOME Shell
+remained registered on VT 10. The first manual S0 wake returned to the
+lock screen with an unresponsive keyboard and trackpad. On the next
+native boot the maintainer confirmed a successful manual sleep and wake.
+The daemon waited for input release before suspend and logged nine fresh
+input acquisitions after wake. See [the trial notes](native-power.md).
+The maintainer also confirmed repeated console round trips after wake.
+The updated GNOME Session and Settings Daemon power binaries are running.
+On the first lid test, UPower saw the lid close and reopen, but the
+power helper had exited and the laptop stayed awake. After restarting
+bsddd and GDM with `b71fc9a`, closing the lid suspended the laptop.
+The kernel confirmed button wake after about 104 seconds. The helper
+timed out waiting for devd but survived. All three power controls
+remained available and nine input devices were reacquired. Lid suspend
+is enabled for this session only. Idle suspend remains off. The revised
+wake timeouts are staged for the next daemon start.
+
+Airwave and the local WireGuard tile both depend on Airwave status.
+In the native trial, a read-only Polkit rule now checks the original
+subject against the active user session in bsddd. The desktop received a
+connected snapshot and an unrelated account was denied. Joining Wi-Fi
+networks remains unavailable through Airwave in this trial. No tunnel
+changes were tested.
+
+## Packaged seatd candidate, 22 December
+
+The clean one-time boot of `bsd3-seatd-05d21d5` reached GNOME Shell on
+FreeBSD 16 amd64 without a service restart or manual permission changes.
+The greeter acquired ten devices on VT 9. The user session acquired ten
+on VT 10 and ConsoleKit reported it active. The greeter then disconnected.
+`bsddd-seatd` owns login1 as `_bsddd`. Package checks and `dinitcheck`
+passed. Both seatd executables, the rc script and all eleven service
+definitions match the private signed 05d21d5 archive. The definitions
+have mode 0644. After the hardware checks, `bsd3-seatd-05d21d5` became
+the persistent default for daily use. Both `bectl list` and ZFS `bootfs`
+confirmed the change. The previous environment `bsd3-seatd-56-20261222`
+remains available for rollback. The package is still a private trial.
+
+The maintainer confirmed console switching and reported no keyboard input
+after an unlock. During the console check GNOME Shell answered D-Bus and
+reported the screen unlocked. Two subsequent VT returns restored all nine
+evdev descriptors in the same Shell process. The maintainer then confirmed
+successful lock and unlock, followed by logout and login. No service
+restart was needed. The initial loss of keyboard input remains unexplained.
+
+The maintainer also confirmed one successful suspend and resume after
+logging back in. The same GNOME Shell process survived. On wake bsddd
+resumed the retained DRM descriptor on VT 10 and reacquired all nine
+input devices. Shell reported the screen locked and then unlocked.
+Long sleeps and repeated cycles remain untested on this build.
+
+### Earlier packaging failure
+
+The running environment during initial staging was `bsd3-native-20261222`.
+The separate `bsd3-seatd-rc11-20261222` clone of the previous default
+selects seatd with a dedicated socket and reserved ttyvb. Only the locked
+`bsd-cubed` package changes from 0.2.0.a3_10 to 0.2.0.a3_11. This is a
+private signed FreeBSD 16 amd64 trial. Four signed release builds remain
+pending. The daily trial section below covers the earlier experiment.
+
+The one-time boot of d511eff reached GDM. On first login, Dinit reported
+permission denied loading `gnome-session`. All eleven service definitions
+were root-owned mode 0600 in the signed archive. The greeter had acquired
+devices on VT 9, but the user session failed before requesting them.
+Restoring the definitions to 0644 on the trial BE let the ordinary user
+run `dinitcheck` successfully. The build now sets the mode explicitly and
+checks the packaged service entries. The new check rejected the original
+archive and passed on a rebuild under umask 077, with all eleven entries
+at 0644. That first trial used manually corrected modes.
+
+Returning to the greeter after the failed login left a black screen despite
+a retained DRM resume and reopened input on VT 9. Restarting GDM allowed
+the next login to start GNOME Shell on VT 10 with all ten devices. The
+maintainer confirmed login and repeated console-to-desktop round trips.
+The system log recorded retained DRM resume on VT 10 and the original user
+Shell process stayed alive. Greeter redraw after a failed login remains
+open. The clean boot above exercised a successful login.
+
+During staging, a private runtime directory initially hid the linker
+hints and a root-only D-Bus directory prevented service access. Restoring
+the hints and allowing directory traversal fixed the fixture. Both rc
+paths acquired login1. The seatd variant refused a missing socket and
+reacquired the name after a forced exit and manual start with no clients.
+The first package emitted a service jail warning because the status and
+stop probes preceded rc initialization. The revised script applies the
+same per-service or global default before those probes.
+
+## Earlier daily seatd trial, 22 December
+
+The laptop previously booted `bsd3-seatd-56-20261222` by default on FreeBSD 16
+amd64. The previous environment `HPBSD-gnome-s0-resume-20261220` is
+available for recovery from the loader menu.
+
+The trial first ran the private signed build of db79c56 with seatd 0.9.3_2. GDM drew
+the greeter on VT 9. First login failed when the inherited console
+descriptor no longer returned the active VT. After restarting GDM and
+the bridge the maintainer reached GNOME on VT 10. Switching to VT 2
+worked. On return, the terminal bell was audible but the panel still
+showed the text console.
+
+The clone now runs a local unsigned test build from Git tree
+`561aa9af82221ae2bfa56c9d49a67557f4dec0e9`. It retains the DRM lease
+and uses ttyvb for the restricted VT query. After a service restart,
+the user session acquired ten devices on VT 10. The maintainer reported
+that redraw worked again. Four returns from VT 2 showed the original
+DRM lease resuming on VT 10 with the same GNOME Shell process.
+
+After a reboot into the same clone, GDM and the user session started
+without a service restart. The bridge resumed the original DRM lease
+on two returns from VT 11. The [trial notes](seatd-trial.md) cover the
+evidence and remaining tests.
 
 ## GNOME 51 with GDM
 

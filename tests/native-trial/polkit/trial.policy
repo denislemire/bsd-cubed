@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: BSD-2-Clause -->
+<policyconfig>
+  <action id="org.bsd3.test.foreground">
+    <description>Test native activity</description>
+    <message>Require a foreground user</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="org.bsd3.test.metadata">
+    <description>Test native subject metadata</description>
+    <message>Require a local session on seat0</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>no</allow_active></defaults>
+  </action>
+</policyconfig>

@@ -1,0 +1,79 @@
+--- a/plugins/power/gsd-power-manager.c
++++ b/plugins/power/gsd-power-manager.c
+@@ -151,0 +152 @@
++        gboolean                 bsd3_lid_pending;
+@@ -1444 +1445,2 @@
+-                action_suspend (manager);
++                if (g_strcmp0 (g_getenv ("BSD3_BUTTON_IDLE"), "1") == 0)
++                        action_suspend (manager);
+@@ -1571,0 +1574,2 @@
++static void bsd3_check_lid (GsdPowerManager *manager);
++
+@@ -1575,0 +1580,3 @@
++
++        if (manager->bsd3_lid_pending)
++                bsd3_check_lid (manager);
+@@ -1675,2 +1682,2 @@
+-        if (suspend_on_lid_close (manager)) {
+-                gboolean is_inhibited;
++        bsd3_check_lid (manager);
++}
+@@ -1678,4 +1685,17 @@
+-                idle_is_session_inhibited (manager,
+-                                           GSM_INHIBITOR_FLAG_SUSPEND,
+-                                           &is_inhibited);
+-                if (is_inhibited) {
++static void
++bsd3_check_lid (GsdPowerManager *manager)
++{
++        manager->bsd3_lid_pending = FALSE;
++        if (manager->session_is_active && manager->lid_is_closed &&
++            up_client_get_lid_is_present (manager->up_client) &&
++            up_client_get_lid_is_closed (manager->up_client) &&
++            suspend_on_lid_close (manager)) {
++                gboolean is_inhibited = TRUE;
++
++                if (manager->inhibit_lid_switch_timer_id != 0) {
++                        manager->bsd3_lid_pending = TRUE;
++                        return;
++                }
++                if (!idle_is_session_inhibited (manager,
++                                                GSM_INHIBITOR_FLAG_SUSPEND,
++                                                &is_inhibited) || is_inhibited) {
+@@ -1685,0 +1706,2 @@
++                } else if (g_strcmp0 (g_getenv ("BSD3_BUTTON_LID"), "1") == 0) {
++                        action_suspend (manager);
+@@ -1691,4 +1713 @@
+-logind_proxy_changed_cb (GDBusProxy *proxy,
+-                         GVariant   *changed_properties,
+-                         GStrv       invalidated_properties,
+-                         gpointer    user_data)
++bsd3_lid_changed (UpClient *client, GParamSpec *pspec, GsdPowerManager *manager)
+@@ -1696,9 +1715,2 @@
+-        GsdPowerManager *manager = user_data;
+-        g_autoptr(GVariant) lid_closed = NULL;
+-        gboolean tmp;
+-
+-        lid_closed = g_dbus_proxy_get_cached_property (proxy, "LidClosed");
+-        if (lid_closed == NULL)
+-            return;
+-
+-        tmp = g_variant_get_boolean (lid_closed);
++        gboolean tmp = up_client_get_lid_is_present (client) &&
++                       up_client_get_lid_is_closed (client);
+@@ -1707,0 +1720 @@
++        manager->bsd3_lid_pending = FALSE;
+@@ -2766,0 +2780,2 @@
++                if (!active)
++                        manager->bsd3_lid_pending = FALSE;
+@@ -3158 +3172,0 @@
+-        g_autoptr(GVariant) variant = NULL;
+@@ -3167,5 +3181,3 @@
+-        variant = g_dbus_proxy_get_cached_property (manager->logind_proxy,
+-                                                    "LidClosed");
+-        manager->lid_is_closed = variant ? g_variant_get_boolean (variant) : FALSE;
+-        g_signal_connect (manager->logind_proxy, "g-properties-changed",
+-                          G_CALLBACK (logind_proxy_changed_cb), manager);
++        manager->lid_is_closed = up_client_get_lid_is_closed (manager->up_client);
++        g_signal_connect (manager->up_client, "notify::lid-is-closed",
++                          G_CALLBACK (bsd3_lid_changed), manager);

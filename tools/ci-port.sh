@@ -35,6 +35,8 @@ for input in Makefile LICENSE README.md THIRD_PARTY.md src include man tests pac
         cp -R "$input" "$source_root/"
     fi
 done
+mkdir -p "$source_root/packaging/freebsd/bsd-cubed/files"
+cp packaging/freebsd/bsd-cubed/files/bsddd.in "$source_root/packaging/freebsd/bsd-cubed/files/"
 tar -C "$work_root/source" -czf "$work_root/distfiles/$distname.tar.gz" "$distname"
 # This checksum identifies the CI snapshot, not an unpublished upstream release.
 if [ "$(id -u)" -eq 0 ]; then
@@ -85,6 +87,18 @@ else
         stage test check-plist stage-qa package
 fi
 test -f "$repo_root/dist/packages/All/$pkgname.pkg"
+# A root-only service file passes check-plist but prevents user login.
+if [ "${BSD3_USERSESSION:-no}" = yes ]; then
+    archive="$repo_root/dist/packages/All/$pkgname.pkg"
+    tar -tvf "$archive" >"$work_root/contents"
+    for source in packaging/gnome49/services/*.in; do
+        name=${source##*/}
+        awk -v suffix="/share/bsd-cubed/gnome49/services/${name%.in}" '
+            $1 == "-rw-r--r--" && substr($NF, length($NF) - length(suffix) + 1) == suffix { found = 1 }
+            END { exit !found }
+        ' "$work_root/contents" || { echo "Missing or unreadable service: $name" >&2; exit 1; }
+    done
+fi
 cp "$port/distinfo" "$repo_root/dist/snapshot.distinfo"
 cp "$work_root/distfiles/$distname.tar.gz" "$repo_root/dist/"
 git -c safe.directory="$ports_root" -C "$ports_root" rev-parse HEAD >"$repo_root/dist/ports-revision.txt"

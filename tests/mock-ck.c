@@ -504,7 +504,9 @@ method(GDBusConnection *bus, const char *sender, const char *path,
 		else if (strcmp(name, "GetDisplayDevice") == 0)
 			reply = g_variant_new("(s)", id == 2 ? "/dev/ttyv9" : "");
 		else if (strcmp(name, "GetVTNr") == 0)
-			reply = g_variant_new("(u)", id == 2 ? 10U : 0U);
+			reply = g_variant_new("(u)", id == 2 ||
+			    (id == 6 && strcmp(mode, "seatd") == 0) ? 10U :
+			    id == 6 && strcmp(mode, "wrong-vt") == 0 ? 11U : 0U);
 		else if (strcmp(name, "IsLocal") == 0)
 			reply = g_variant_new("(b)", id == 2 || (id >= 6 && strcmp(mode, "remote") != 0));
 		else if (strcmp(name, "GetSessionClass") == 0)

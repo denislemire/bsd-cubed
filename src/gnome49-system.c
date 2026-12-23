@@ -9,8 +9,23 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <string.h>
+#ifdef BSD3_NATIVE_TRUSTED
+#define CK "org.freedesktop.login1"
+#define ROOT "/org/freedesktop/login1"
+#define MANAGER_PATH ROOT
+#define SESSION_PREFIX ROOT "/session/"
+#define SESSION_LOOKUP "GetSessionByPID"
+#define SESSION_WATCH "org.freedesktop.DBus.Properties", "PropertiesChanged"
+#define OWNER_UID 829
+#else
+#define MANAGER_PATH ROOT "/Manager"
+#define SESSION_PREFIX ROOT "/Session"
+#define SESSION_LOOKUP "GetSessionForUnixProcess"
+#define SESSION_WATCH SESSION, "ActiveChanged"
+#define OWNER_UID 0
 #define CK "org.freedesktop.ConsoleKit"
 #define ROOT "/org/freedesktop/ConsoleKit"
+#endif
 #define SESSION CK ".Session"
 #define MANAGER CK ".Manager"
 typedef struct {
@@ -27,6 +42,9 @@ typedef struct {
 #ifdef BSD3_GSM_SYSTEM_CLASS
 	guint shutdown_watch, sleep_watch, retry_source;
 	gboolean preparing;
+#ifdef BSD3_NATIVE_TRUSTED
+	gboolean awaiting_power;
+#endif
 	GsmInhibitorFlag saved_flags;
 #endif
 	int inhibitor;
@@ -64,6 +82,35 @@ request(GsmBsd3System *s, const char *path, const char *iface,
 	    method, args, type, G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, NULL,
 	    error);
 }
+#ifdef BSD3_NATIVE_TRUSTED
+/* All reads use the same pinned daemon owner, including the UID check. */
+static GVariant *
+session_value(GsmBsd3System *s, const char *name, const GVariantType *type,
+    GError **error)
+{
+	g_autoptr(GVariant) result = request(s, s->path,
+	    "org.freedesktop.DBus.Properties", "Get",
+	    g_variant_new("(ss)", SESSION, name), G_VARIANT_TYPE("(v)"), error);
+	GVariant *value;
+	if (!result)
+		return NULL;
+	g_variant_get(result, "(v)", &value);
+	if (!g_variant_is_of_type(value, type)) {
+		g_variant_unref(value);
+		g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+		    "Invalid login1 session property");
+		return NULL;
+	}
+	GVariant *tuple = g_variant_new_tuple(&value, 1);
+	g_variant_unref(value);
+	return g_variant_ref_sink(tuple);
+}
+#define READ_SESSION(s, method, name, type, error) \
+	session_value(s, name, G_VARIANT_TYPE(type), error)
+#else
+#define READ_SESSION(s, method, name, type, error) \
+	request(s, (s)->path, SESSION, method, NULL, G_VARIANT_TYPE("(" type ")"), error)
+#endif
 static void
 close_inhibitor(GsmBsd3System *s)
 {
@@ -91,8 +138,7 @@ static gboolean
 refresh_active(GsmBsd3System *s, GError **error)
 {
 	g_autoptr(GError) failure = NULL;
-	GVariant *reply = request(s, s->path, SESSION, "IsActive", NULL,
-	    G_VARIANT_TYPE("(b)"), &failure);
+	GVariant *reply = READ_SESSION(s, "IsActive", "Active", "b", &failure);
 	gboolean active;
 	if (!reply) {
 #ifdef BSD3_GSM_SYSTEM_CLASS
@@ -175,7 +221,7 @@ changed(GDBusConnection *bus, const char *sender, const char *path,
 			if (s->valid)
 				schedule_refresh(s);
 #endif
-			g_warning("ConsoleKit active-state refresh failed: %s",
+			g_warning("Session active-state refresh failed: %s",
 			    error->message);
 			g_error_free(error);
 		}
@@ -295,7 +341,7 @@ set_inhibitor(
 		g_string_append(what, "idle:");
 	g_string_truncate(what, what->len - 1);
 	reply = g_dbus_connection_call_with_unix_fd_list_sync(s->bus, s->owner,
-	    ROOT "/Manager", MANAGER, "Inhibit",
+	    MANAGER_PATH, MANAGER, "Inhibit",
 	    g_variant_new("(ssss)", what->str, "GNOME session",
 	        "Desktop session inhibitors", mode),
 	    G_VARIANT_TYPE("(h)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, NULL,
@@ -410,7 +456,7 @@ power_available(GsmSystem *system, const char *method)
 	GsmBsd3System *s = (GsmBsd3System *)system;
 	if (!power_session_active(s))
 		return GSM_ACTION_UNAVAILABLE;
-	g_autoptr(GVariant) reply = request(s, ROOT "/Manager", MANAGER, method,
+	g_autoptr(GVariant) reply = request(s, MANAGER_PATH, MANAGER, method,
 	    NULL, G_VARIANT_TYPE("(s)"), NULL);
 	if (!reply)
 		return GSM_ACTION_UNAVAILABLE;
@@ -446,7 +492,7 @@ suspend_session(GsmSystem *system)
 	GsmBsd3System *s = (GsmBsd3System *)system;
 	if (s->preparing || can_suspend(system) == GSM_ACTION_UNAVAILABLE)
 		return;
-	g_dbus_connection_call(s->bus, s->owner, ROOT "/Manager", MANAGER,
+	g_dbus_connection_call(s->bus, s->owner, MANAGER_PATH, MANAGER,
 	    "Suspend", g_variant_new("(b)", TRUE), G_VARIANT_TYPE("()"),
 	    G_DBUS_CALL_FLAGS_NO_AUTO_START, G_MAXINT, NULL, suspend_finished, NULL);
 }
@@ -472,7 +518,18 @@ complete_shutdown(GsmSystem *system)
 		s->shutdown_watch = 0;
 	}
 	close_inhibitor(s);
+#ifdef BSD3_NATIVE_TRUSTED
+	/* gsm_manager_quit exits immediately after this callback. Keep our
+	 * bus name alive until bsddd rechecks the caller and acknowledges
+	 * the transition. The asynchronous call has a bounded timeout. */
+	if (!s->preparing)
+		return;
 	s->preparing = FALSE;
+	while (s->awaiting_power)
+		g_main_context_iteration(NULL, TRUE);
+#else
+	s->preparing = FALSE;
+#endif
 }
 
 static void
@@ -511,6 +568,11 @@ power_requested(GObject *source, GAsyncResult *result, gpointer data)
 	g_autoptr(GError) error = NULL;
 	g_autoptr(GVariant) reply = g_dbus_connection_call_finish(
 	    G_DBUS_CONNECTION(source), result, &error);
+#ifdef BSD3_NATIVE_TRUSTED
+	s->awaiting_power = FALSE;
+	if (!reply && !s->shutdown_watch)
+		g_warning("Native shutdown failed: %s", error->message);
+#endif
 	if (!reply && s->shutdown_watch) {
 		g_warning(
 		    "ConsoleKit power request failed: %s", error->message);
@@ -524,7 +586,11 @@ prepare(GsmSystem *system, gboolean restart)
 {
 	GsmBsd3System *s = (GsmBsd3System *)system;
 	g_autoptr(GError) error = NULL;
-	if (!power_session_active(s) || s->preparing) {
+	if (!power_session_active(s) || s->preparing
+#ifdef BSD3_NATIVE_TRUSTED
+	    || s->awaiting_power
+#endif
+	) {
 		g_signal_emit_by_name(s, "shutdown-prepared", FALSE);
 		return;
 	}
@@ -538,11 +604,17 @@ prepare(GsmSystem *system, gboolean restart)
 		return;
 	}
 	s->shutdown_watch = g_dbus_connection_signal_subscribe(s->bus, s->owner,
-	    MANAGER, "PrepareForShutdown", ROOT "/Manager", NULL, 0,
+	    MANAGER, "PrepareForShutdown", MANAGER_PATH, NULL, 0,
 	    shutdown_signal, s, NULL);
-	g_dbus_connection_call(s->bus, s->owner, ROOT "/Manager", MANAGER,
+#ifdef BSD3_NATIVE_TRUSTED
+	s->awaiting_power = TRUE;
+	const int timeout = 12000;
+#else
+	const int timeout = G_MAXINT;
+#endif
+	g_dbus_connection_call(s->bus, s->owner, MANAGER_PATH, MANAGER,
 	    restart ? "Reboot" : "PowerOff", g_variant_new("(b)", TRUE),
-	    G_VARIANT_TYPE("()"), G_DBUS_CALL_FLAGS_NO_AUTO_START, G_MAXINT,
+	    G_VARIANT_TYPE("()"), G_DBUS_CALL_FLAGS_NO_AUTO_START, timeout,
 	    NULL, power_requested, g_object_ref(s));
 }
 
@@ -630,36 +702,53 @@ gsm_bsd3_system_new_for_connection(
 	if (uid != trusted_uid) {
 		g_set_error_literal(error, G_IO_ERROR,
 		    G_IO_ERROR_PERMISSION_DENIED,
-		    "ConsoleKit owner has an unexpected UID");
+		    "Session manager owner has an unexpected UID");
 		goto fail;
 	}
-	reply = request(s, ROOT "/Manager", MANAGER, "GetSessionForUnixProcess",
+	reply = request(s, MANAGER_PATH, MANAGER, SESSION_LOOKUP,
 	    g_variant_new("(u)", (guint32)getpid()), G_VARIANT_TYPE("(o)"),
 	    error);
 	if (!reply)
 		goto fail;
 	g_variant_get(reply, "(o)", &s->path);
 	g_variant_unref(reply);
-	if (!g_str_has_prefix(s->path, ROOT "/Session") ||
-	    !s->path[strlen(ROOT "/Session")]) {
+	if (!g_str_has_prefix(s->path, SESSION_PREFIX) ||
+	    !s->path[strlen(SESSION_PREFIX)]) {
 		g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
 		    "Invalid native session object path");
 		goto fail;
 	}
+#ifdef BSD3_NATIVE_TRUSTED
+	reply = request(s, MANAGER_PATH, MANAGER, "ListSessions", NULL,
+	    G_VARIANT_TYPE("(a(susso))"), error);
+	if (!reply)
+		goto fail;
+	GVariantIter *rows;
+	const char *path;
+	guint32 candidate;
+	uid = (guint32)-1;
+	g_variant_get(reply, "(a(susso))", &rows);
+	while (g_variant_iter_next(rows, "(&su&s&s&o)", NULL, &candidate,
+	    NULL, NULL, &path))
+		if (!strcmp(s->path, path))
+			uid = candidate;
+	g_variant_iter_free(rows);
+	g_variant_unref(reply);
+#else
 	reply = request(s, s->path, SESSION, "GetUnixUser", NULL,
 	    G_VARIANT_TYPE("(u)"), error);
 	if (!reply)
 		goto fail;
 	g_variant_get(reply, "(u)", &uid);
 	g_variant_unref(reply);
+#endif
 	if (uid != getuid()) {
 		g_set_error_literal(error, G_IO_ERROR,
 		    G_IO_ERROR_PERMISSION_DENIED,
 		    "Native session belongs to a different user");
 		goto fail;
 	}
-	reply = request(s, s->path, SESSION, "GetSessionClass", NULL,
-	    G_VARIANT_TYPE("(s)"), error);
+	reply = READ_SESSION(s, "GetSessionClass", "Class", "s", error);
 	if (!reply)
 		goto fail;
 	g_variant_get(reply, "(&s)", &text);
@@ -677,8 +766,7 @@ gsm_bsd3_system_new_for_connection(
 		    "Native session is not a desktop or greeter session");
 		goto fail;
 	}
-	reply = request(s, s->path, SESSION, "GetSessionType", NULL,
-	    G_VARIANT_TYPE("(s)"), error);
+	reply = READ_SESSION(s, "GetSessionType", "Type", "s", error);
 	if (!reply)
 		goto fail;
 	g_variant_get(reply, "(&s)", &text);
@@ -691,13 +779,13 @@ gsm_bsd3_system_new_for_connection(
 	}
 #ifdef BSD3_GSM_SYSTEM_CLASS
 	s->sleep_watch = g_dbus_connection_signal_subscribe(bus, s->owner,
-	    MANAGER, "PrepareForSleep", ROOT "/Manager", NULL, 0, changed, s, NULL);
+	    MANAGER, "PrepareForSleep", MANAGER_PATH, NULL, 0, changed, s, NULL);
 #endif
 	s->active_watch = g_dbus_connection_signal_subscribe(bus, s->owner,
-	    SESSION, "ActiveChanged", s->path, NULL, 0, changed, s, NULL);
+	    SESSION_WATCH, s->path, NULL, 0, changed, s, NULL);
 	s->removed_watch =
 	    g_dbus_connection_signal_subscribe(bus, s->owner, MANAGER,
-	        "SessionRemoved", ROOT "/Manager", NULL, 0, changed, s, NULL);
+	        "SessionRemoved", MANAGER_PATH, NULL, 0, changed, s, NULL);
 	s->owner_watch = g_dbus_connection_signal_subscribe(bus,
 	    "org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged",
 	    "/org/freedesktop/DBus", CK, 0, changed, s, NULL);
@@ -715,7 +803,7 @@ gsm_bsd3_system_new_for_connection(
 	g_variant_unref(reply);
 	if (!allowed) {
 		g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NOT_CONNECTED,
-		    "ConsoleKit owner changed during session binding");
+		    "Session manager owner changed during session binding");
 		goto fail;
 	}
 	return GSM_SYSTEM(s);
@@ -730,7 +818,7 @@ gsm_bsd3_system_new(GError **error)
 	GsmSystem *result;
 	if (!bus)
 		return NULL;
-	result = gsm_bsd3_system_new_for_connection(bus, 0, error);
+	result = gsm_bsd3_system_new_for_connection(bus, OWNER_UID, error);
 	g_object_unref(bus);
 	return result;
 }
