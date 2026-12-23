@@ -9,7 +9,7 @@ struct libseat {
 	int events[2];
 	const struct libseat_seat_listener *listener;
 	void *data;
-	gboolean resumed, opened;
+	gboolean resumed, opened, drm;
 };
 
 guint
@@ -21,6 +21,8 @@ seatd_current_vt(void)
 char *
 seatd_path(guint maj, guint min)
 {
+	if (maj == 2 && min == 1)
+		return (g_strdup("/dev/drm/0"));
 	g_assert_cmpuint(maj, ==, 0);
 	return (g_strdup_printf("/dev/input/event%u", min));
 }
@@ -28,7 +30,7 @@ seatd_path(guint maj, guint min)
 gboolean
 seatd_matches(int fd, guint maj, guint min)
 {
-	return (fd >= 0 && maj == 0 && min == 1);
+	return (fd >= 0 && (maj == 0 || maj == 2) && min == 1);
 }
 
 struct libseat *
@@ -62,6 +64,16 @@ int
 libseat_open_device(struct libseat *s, const char *path, int *fd)
 {
 	int ends[2];
+	if (g_str_equal(path, "/dev/drm/0")) {
+		g_assert_false(s->drm);
+		s->drm = TRUE;
+		g_assert_cmpint(pipe(ends), ==, 0);
+		/* Shared read position distinguishes a duplicate from a reopen. */
+		g_assert_cmpint(write(ends[1], "TRR", 3), ==, 3);
+		close(ends[1]);
+		*fd = ends[0];
+		return (43);
+	}
 	g_assert_true(g_str_has_prefix(path, "/dev/input/event"));
 	g_assert_false(s->opened);
 	s->opened = TRUE;
@@ -75,6 +87,11 @@ libseat_open_device(struct libseat *s, const char *path, int *fd)
 int
 libseat_close_device(struct libseat *s, int id)
 {
+	if (id == 43) {
+		g_assert_true(s->drm);
+		s->drm = FALSE;
+		return (0);
+	}
 	g_assert_true(s->opened);
 	g_assert_cmpint(id, ==, 42);
 	s->opened = FALSE;

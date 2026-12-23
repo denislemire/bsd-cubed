@@ -10,7 +10,17 @@
 struct lease {
 	guint maj, min;
 	int id;
+	gboolean paused;
+	/* One owned reference to the original DRM file description. */
+	GUnixFDList *drm;
 };
+
+static void
+clear_lease(gpointer data)
+{
+	struct lease *l = data;
+	g_clear_object(&l->drm);
+}
 
 struct seatd_session {
 	struct libseat *handle;
@@ -88,7 +98,22 @@ acquire(struct seatd_session *s, struct lease *l)
 {
 	g_autofree char *path = seatd_path(l->maj, l->min);
 	int fd = -1;
+	gboolean drm;
 	if (!path || !seatd_active(s))
+		return (NULL);
+	drm = g_str_has_prefix(path, "/dev/drm/") ||
+	    g_str_has_prefix(path, "/dev/dri/");
+	if (l->drm) {
+		/* seatd restores master on its original open. GDBus passes a
+		 * duplicate of that same file description in ResumeDevice. */
+		const gint *fds = g_unix_fd_list_peek_fds(l->drm, NULL);
+		if (!drm || !seatd_matches(fds[0], l->maj, l->min))
+			return (NULL);
+		g_printerr("seatd trial: resuming retained DRM %u:%u on VT %u\n",
+		    l->maj, l->min, s->vt);
+		return (g_object_ref(l->drm));
+	}
+	if (l->paused && drm)
 		return (NULL);
 	l->id = libseat_open_device(s->handle, path, &fd);
 	schedule(s);
@@ -101,7 +126,10 @@ acquire(struct seatd_session *s, struct lease *l)
 		return (NULL);
 	}
 	g_printerr("seatd trial: acquired %u:%u on VT %u\n", l->maj, l->min, s->vt);
-	return (g_unix_fd_list_new_from_array(&fd, 1));
+	GUnixFDList *list = g_unix_fd_list_new_from_array(&fd, 1);
+	if (drm)
+		l->drm = g_object_ref(list);
+	return (list);
 }
 
 static gboolean
@@ -128,15 +156,22 @@ process(void *data)
 	for (guint i = 0; i < s->leases->len; i++) {
 		struct lease *l = &g_array_index(s->leases, struct lease, i);
 		if (s->disable) {
-			if (l->id < 0 || libseat_close_device(s->handle, l->id) < 0)
+			if (l->paused || l->id < 0)
 				goto fail;
-			l->id = -1;
+			/* Only revoked input devices need a new open on resume. */
+			if (!l->drm) {
+				if (libseat_close_device(s->handle, l->id) < 0)
+					goto fail;
+				l->id = -1;
+			}
+			l->paused = TRUE;
 			if (!notify(s, l, NULL))
 				goto fail;
-		} else if (s->enabled && l->id < 0) {
+		} else if (s->enabled && l->paused) {
 			g_autoptr(GUnixFDList) fds = acquire(s, l);
 			if (!fds || !notify(s, l, fds))
 				goto fail;
+			l->paused = FALSE;
 		}
 	}
 	if (s->disable) {
@@ -170,6 +205,7 @@ seatd_start(GDBusConnection *bus, const char *sender, const char *id,
 {
 	struct seatd_session *s = g_new0(struct seatd_session, 1);
 	int fd;
+	guint current;
 	s->authorize = authorize;
 	s->lost = lost;
 	s->owner = owner;
@@ -177,10 +213,12 @@ seatd_start(GDBusConnection *bus, const char *sender, const char *id,
 	s->sender = g_strdup(sender);
 	s->path = g_strconcat("/org/freedesktop/login1/session/", id, NULL);
 	s->leases = g_array_new(FALSE, FALSE, sizeof(struct lease));
+	g_array_set_clear_func(s->leases, clear_lease);
 	s->vt = authorize(owner);
+	current = seatd_current_vt();
 	g_printerr("seatd trial: requested VT %u, kernel VT %u\n",
-	    s->vt, seatd_current_vt());
-	if (!s->vt || s->vt != seatd_current_vt())
+	    s->vt, current);
+	if (!s->vt || s->vt != current)
 		goto fail;
 	s->handle = libseat_open_seat(&listener, s);
 	if (!s->handle || g_strcmp0(libseat_seat_name(s->handle), "seat0") ||

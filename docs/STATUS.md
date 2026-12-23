@@ -1,7 +1,32 @@
 # What I have running
 
-Updated 20 December 2026. Dated notes in this directory are older lab
+Updated 22 December 2026. Dated notes in this directory are older lab
 scribbles. This page and the root README are the current story.
+
+## Daily seatd trial, 22 December
+
+The laptop now boots `bsd3-seatd-56-20261222` by default on FreeBSD 16
+amd64. The previous environment `HPBSD-gnome-s0-resume-20261220` is
+available for recovery from the loader menu.
+
+The trial first ran the private signed build of db79c56 with seatd 0.9.3_2. GDM drew
+the greeter on VT 9. First login failed when the inherited console
+descriptor no longer returned the active VT. After restarting GDM and
+the bridge the maintainer reached GNOME on VT 10. Switching to VT 2
+worked. On return, the terminal bell was audible but the panel still
+showed the text console.
+
+The clone now runs a local unsigned test build from Git tree
+`561aa9af82221ae2bfa56c9d49a67557f4dec0e9`. It retains the DRM lease
+and uses ttyvb for the restricted VT query. After a service restart,
+the user session acquired ten devices on VT 10. The maintainer reported
+that redraw worked again. Four returns from VT 2 showed the original
+DRM lease resuming on VT 10 with the same GNOME Shell process.
+
+After a reboot into the same clone, GDM and the user session started
+without a service restart. The bridge resumed the original DRM lease
+on two returns from VT 11. The [trial notes](seatd-trial.md) cover the
+evidence and remaining tests.
 
 ## GNOME 51 with GDM
 

@@ -4,6 +4,7 @@
 #include <sys/capsicum.h>
 #include <sys/ioctl.h>
 #include <sys/consio.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -22,8 +23,14 @@ seatd_current_vt(void)
 	if (getuid() != 829 || geteuid() != 829 ||
 	    cap_rights_get(3, &actual) || !cap_rights_contains(&allowed, &actual) ||
 	    cap_ioctls_get(3, &query, 1) != 1 || query != VT_GETACTIVE ||
-	    fcntl(3, F_SETFD, FD_CLOEXEC) < 0 || ioctl(3, VT_GETACTIVE, &vt))
+	    fcntl(3, F_SETFD, FD_CLOEXEC) < 0) {
+		g_printerr("seatd trial: invalid VT query capability\n");
 		return (0);
+	}
+	if (ioctl(3, VT_GETACTIVE, &vt)) {
+		g_printerr("seatd trial: VT_GETACTIVE failed: %s\n", g_strerror(errno));
+		return (0);
+	}
 	return (vt > 0 ? (guint)vt : 0);
 }
 

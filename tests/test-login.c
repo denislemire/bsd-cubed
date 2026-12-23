@@ -539,7 +539,7 @@ start_capture(GDBusConnection *client)
 }
 
 static void
-expect_pause(struct signal_capture *capture, const char *kind)
+expect_pause_major(struct signal_capture *capture, guint32 expected_major, const char *kind)
 {
 	GDBusMessage *message = g_async_queue_timeout_pop(capture->queue, 3000000);
 	guint32 major, minor;
@@ -548,14 +548,20 @@ expect_pause(struct signal_capture *capture, const char *kind)
 	g_assert_cmpstr(g_dbus_message_get_member(message), ==, "PauseDevice");
 	g_assert_null(g_dbus_message_get_unix_fd_list(message));
 	g_variant_get(g_dbus_message_get_body(message), "(uu&s)", &major, &minor, &actual);
-	g_assert_cmpuint(major, ==, 0);
+	g_assert_cmpuint(major, ==, expected_major);
 	g_assert_cmpuint(minor, ==, 1);
 	g_assert_cmpstr(actual, ==, kind);
 	g_object_unref(message);
 }
 
 static void
-expect_resume(struct signal_capture *capture)
+expect_pause(struct signal_capture *capture, const char *kind)
+{
+	expect_pause_major(capture, 0, kind);
+}
+
+static void
+expect_resume_major(struct signal_capture *capture, guint32 expected_major)
 {
 	GDBusMessage *message = g_async_queue_timeout_pop(capture->queue, 3000000);
 	GUnixFDList *fds;
@@ -566,7 +572,7 @@ expect_resume(struct signal_capture *capture)
 	g_assert_nonnull(message);
 	g_assert_cmpstr(g_dbus_message_get_member(message), ==, "ResumeDevice");
 	g_variant_get(g_dbus_message_get_body(message), "(uuh)", &major, &minor, &handle);
-	g_assert_cmpuint(major, ==, 0); g_assert_cmpuint(minor, ==, 1);
+	g_assert_cmpuint(major, ==, expected_major); g_assert_cmpuint(minor, ==, 1);
 	fds = g_dbus_message_get_unix_fd_list(message);
 	g_assert_nonnull(fds); g_assert_cmpint(g_unix_fd_list_get_length(fds), ==, 1);
 	g_assert_cmpint(handle, ==, 0);
@@ -576,6 +582,12 @@ expect_resume(struct signal_capture *capture)
 	g_assert_cmpint(marker, ==, 'R');
 	close(fd);
 	g_object_unref(message);
+}
+
+static void
+expect_resume(struct signal_capture *capture)
+{
+	expect_resume_major(capture, 0);
 }
 
 static void
@@ -1806,6 +1818,18 @@ test_seatd(void)
 	plain_device(client, "PauseDeviceComplete", 1,
 	    "org.freedesktop.DBus.Error.InvalidArgs");
 	plain_device(client, "ReleaseDevice", 1, NULL);
+	/* DRM must preserve the open file description over repeated switches. */
+	r = device_request(client, "TakeDevice", 2, 1, &fds, NULL);
+	consume_descriptor(r, fds, 'T', FALSE);
+	fds = NULL;
+	for (int i = 0; i < 2; i++) {
+		switch_vt(client, "seat0", 2, NULL);
+		expect_pause_major(capture, 2, "force");
+		expect_resume_major(capture, 2);
+	}
+	g_assert_null(g_async_queue_timeout_pop(observer->queue, 100000));
+	r = device_request(client, "ReleaseDevice", 2, 1, &fds, NULL);
+	g_variant_unref(r);
 	/* Wrong device identity must also invalidate the controller. */
 	(void)device_request(client, "TakeDevice", 0, 2, &fds, failed);
 	g_assert_null(fds);
