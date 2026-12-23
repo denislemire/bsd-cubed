@@ -41,7 +41,8 @@ still need separate qualification.
 
 A slightly more itemized list is in [docs/STATUS.md](docs/STATUS.md). How the
 pieces fit is in [docs/architecture.md](docs/architecture.md). Dated files
-under `docs/` are lab notes from along the way.
+under `docs/` are lab notes from along the way. The [native session
+experiment](docs/native-sessions.md) runs on a private test bus.
 
 ## Inspect a running desktop
 

@@ -46,3 +46,10 @@ __pycache__/
 /mock-bsddd-seatd
 /seatd-smoke
 /bsd3-seatd-launch
+
+/bsddd-native-lab
+/bsd3-native-user-session
+/native-login.o
+/libbsd3-native-login.a
+/test-native-registry-client
+/native-reaper-probe

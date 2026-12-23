@@ -5,6 +5,17 @@
 #include <unistd.h>
 #include "seatd.h"
 
+#ifdef BSD3_NATIVE_LAB
+#include "hardening.h"
+
+/* Only the two pipe-backed fixtures have identities in the private lab. */
+bool
+bsd3_cdev_allowed(unsigned int maj, unsigned int min)
+{
+	return ((maj == 0 || maj == 2) && min == 1);
+}
+#endif
+
 struct libseat {
 	int events[2];
 	const struct libseat_seat_listener *listener;

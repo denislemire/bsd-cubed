@@ -84,8 +84,8 @@ src/login1.inc: src/login1.xml
 	sed 's/\\/\\\\/g; s/"/\\"/g; s/^/"/; s/$$/\\n"/' src/login1.xml > $@.tmp
 	mv $@.tmp $@
 
-DAEMON_DEPS = src/login1.inc src/bsddd.c src/discovery.h src/ck-owner.h src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
-DAEMON_SRC = src/bsddd.c src/device-allow.c src/peer-cred.c src/control.c src/power.c src/seats.c libbsd3-login.a power-auth.o
+DAEMON_DEPS = src/login1.inc src/bsddd.c src/discovery.h src/ck-owner.h src/control.c src/bus-credentials.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
+DAEMON_SRC = src/bsddd.c src/device-allow.c src/peer-cred.c src/control.c src/bus-credentials.c src/power.c src/seats.c libbsd3-login.a power-auth.o
 DAEMON_CC = $(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS)
 SEATD_CC = $(DAEMON_CC) -DBSD3_SEATD -Isrc `$(PKG_CONFIG) --cflags libseat`
 
@@ -167,6 +167,30 @@ install: all
 	$(INSTALL) -m 644 packaging/polkit/org.bsd3.login1.rules $(DESTDIR)$(PREFIX)/share/polkit-1/rules.d/org.bsd3.login1.rules
 
 clean:
+	rm -f native-reaper-probe native-login.o libbsd3-native-login.a test-native-registry-client bsddd-native-lab bsd3-native-user-session
 	rm -f bsd3-seatd-launch seatd-smoke bsddd-seatd mock-bsddd-seatd src/login1.inc src/login1.inc.tmp bsddd bsd3ctl bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
 	rm -f test-hardening hardening-preload.so system-bus-path
 	rm -f bsd3-user-session user-session-api.o libbsd3-user-session.a bsd3-user-session.pc test-user-session-client bsd3-bus-ready bsd3-session-initialized test-bus-ready-client
+
+# FreeBSD private-bus experiment. No ConsoleKit, system bus, power or hardware.
+NATIVE_LAB_SRC = src/bsddd.c src/native-registry.c src/bus-credentials.c src/peer-cred.c src/seatd.c tests/mock-seatd.c
+bsddd-native-lab: $(NATIVE_LAB_SRC) src/login1.inc src/native-registry.h src/seatd.h src/seats.h src/control.h src/hardening.h src/discovery.h
+	$(SEATD_CC) -DBSD3_NATIVE_LAB -o $@ $(NATIVE_LAB_SRC) $(BSD3_LIBS) -lutil
+
+bsd3-native-user-session: src/user-session.c src/native-supervisor.c src/native-registry.h src/supervisor.h
+	$(DAEMON_CC) -DBSD3_NATIVE_LAB -DBSD3_DINIT='"$(DINIT)"' -DBSD3_DINITCTL='"$(DINITCTL)"' -o $@ src/user-session.c src/native-supervisor.c $(BSD3_LIBS)
+
+test-native-registry: test-native-registry-client bsddd-native-lab bsd3-native-user-session
+	dbus-run-session --config-file=tests/dbus.conf -- $(PYTHON) tests/test-native-registry.py
+
+native-login.o: src/native-login.c src/native-registry.h include/bsd3/sd-login.h
+	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) -DBSD3_NATIVE_LAB -fPIC -c src/native-login.c -o $@
+
+libbsd3-native-login.a: native-login.o
+	$(AR) rcs $@ native-login.o
+
+test-native-registry-client: tests/native-registry-client.c libbsd3-native-login.a
+	$(DAEMON_CC) -Isrc -o $@ tests/native-registry-client.c libbsd3-native-login.a $(BSD3_LIBS)
+
+native-reaper-probe: tests/native-reaper-probe.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ tests/native-reaper-probe.c -lutil
