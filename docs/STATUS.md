@@ -9,8 +9,26 @@ The running environment during staging was `bsd3-native-20261222`.
 The separate `bsd3-seatd-rc11-20261222` clone of the persistent default
 selects seatd with a dedicated socket and reserved ttyvb. Only the locked
 `bsd-cubed` package changes from 0.2.0.a3_10 to 0.2.0.a3_11. This is a
-private signed FreeBSD 16 amd64 trial, pending a real boot and four signed
-release builds. The desktop results below belong to the earlier experiment.
+private signed FreeBSD 16 amd64 trial. Four signed release builds remain
+pending. The daily trial section below covers the earlier experiment.
+
+The one-time boot of d511eff reached GDM. On first login, Dinit reported
+permission denied loading `gnome-session`. All eleven service definitions
+were root-owned mode 0600 in the signed archive. The greeter had acquired
+devices on VT 9, but the user session failed before requesting them.
+Restoring the definitions to 0644 on the trial BE let the ordinary user
+run `dinitcheck` successfully. The build now sets the mode explicitly and
+checks the packaged service entries. The new check rejected the original
+archive and passed on a rebuild under umask 077, with all eleven entries
+at 0644. The running system retains the signed build with corrected modes.
+
+Returning to the greeter after the failed login left a black screen despite
+a retained DRM resume and reopened input on VT 9. Restarting GDM allowed
+the next login to start GNOME Shell on VT 10 with all ten devices. The
+maintainer confirmed login and repeated console-to-desktop round trips.
+The system log recorded retained DRM resume on VT 10 and the original user
+Shell process stayed alive. Greeter redraw after a failed login remains
+open. A clean boot of the rebuilt archive still needs verification.
 
 During staging, a private runtime directory initially hid the linker
 hints and a root-only D-Bus directory prevented service access. Restoring

@@ -63,7 +63,12 @@ install-user-session: user-session
 	$(INSTALL) -d $(DESTDIR)$(PREFIX)/share/bsd-cubed/gnome49/services
 	sed 's|@PREFIX@|$(PREFIX)|g; s|@LOCALBASE@|$(LOCALBASE)|g' packaging/gnome49/gnome-session.in > $(DESTDIR)$(PREFIX)/libexec/bsd3-gnome49-session
 	chmod 755 $(DESTDIR)$(PREFIX)/libexec/bsd3-gnome49-session
-	for source in packaging/gnome49/services/*.in; do name=$${source##*/}; name=$${name%.in}; sed 's|@PREFIX@|$(PREFIX)|g; s|@LOCALBASE@|$(LOCALBASE)|g' $$source > $(DESTDIR)$(PREFIX)/share/bsd-cubed/gnome49/services/$$name; done
+	set -e; for source in packaging/gnome49/services/*.in; do \
+		name=$${source##*/}; name=$${name%.in}; \
+		out="$(DESTDIR)$(PREFIX)/share/bsd-cubed/gnome49/services/$$name"; \
+		sed 's|@PREFIX@|$(PREFIX)|g; s|@LOCALBASE@|$(LOCALBASE)|g' "$$source" > "$$out"; \
+		chmod 644 "$$out"; \
+	done
 
 login.o: src/login.c src/discovery.h src/seat-name.h include/bsd3/sd-login.h
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) -fPIC -c src/login.c -o $@
@@ -163,6 +168,7 @@ install: all
 	$(INSTALL) -m 755 bsd3-session $(DESTDIR)$(PREFIX)/bin/bsd3-session
 	$(INSTALL) -m 755 bsd3-sddm-session $(DESTDIR)$(PREFIX)/libexec/bsd3-sddm-session
 	sed 's|@PREFIX@|$(PREFIX)|g' packaging/sddm-wayland.conf.in > $(DESTDIR)$(PREFIX)/share/examples/bsd-cubed/sddm-wayland.conf
+	chmod 644 $(DESTDIR)$(PREFIX)/share/examples/bsd-cubed/sddm-wayland.conf
 	$(INSTALL) -m 755 bsd3-vt-guard $(DESTDIR)$(PREFIX)/sbin/bsd3-vt-guard
 	$(INSTALL) -m 755 bsddd $(DESTDIR)$(PREFIX)/sbin/bsddd
 	$(INSTALL) -m 644 bsd3-login.pc $(DESTDIR)$(PREFIX)/libdata/pkgconfig/bsd3-login.pc
