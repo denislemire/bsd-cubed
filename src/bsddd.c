@@ -13,9 +13,8 @@
 #include "discovery.h"
 #include "bsd3/sd-login.h"
 #include "control.h"
-#ifdef BSD3_NATIVE_LAB
 #include "native-registry.h"
-#else
+#ifndef BSD3_NATIVE
 #include "power.h"
 #endif
 #include "seats.h"
@@ -198,7 +197,7 @@ discover(GDBusMethodInvocation *invocation)
 	free(id);
 }
 
-#ifndef BSD3_NATIVE_LAB
+#ifndef BSD3_NATIVE
 static gint discovery_count;
 
 static void
@@ -231,7 +230,7 @@ manager_call(GDBusConnection *bus, const char *sender, const char *path,
 	(void)method;
 	(void)parameters;
 	(void)data;
-#ifdef BSD3_NATIVE_LAB
+#ifdef BSD3_NATIVE
 	/* The registry and its device leases live on this main context. */
 	if (g_str_has_prefix(method, "Can")) {
 		g_dbus_method_invocation_return_value(invocation,
@@ -430,7 +429,7 @@ bus_ready(GDBusConnection *bus, const char *name, gpointer data)
 	(void)name;
 	(void)data;
 	bsd3_controls_start(bus);
-#ifdef BSD3_NATIVE_LAB
+#ifdef BSD3_NATIVE
 	if (!bsd3_native_export(bus, &error)) {
 		g_printerr("Native registry: %s\n", error->message);
 		g_error_free(error);
@@ -495,7 +494,7 @@ ignore_bus_override(void)
 	g_unsetenv("DBUS_SYSTEM_BUS_ADDRESS");
 }
 
-#ifndef BSD3_NATIVE_LAB
+#ifndef BSD3_NATIVE
 static int
 probe(void)
 {
@@ -522,6 +521,8 @@ probe(void)
 	return (0);
 }
 
+#endif
+#if !defined(BSD3_NATIVE) || (defined(BSD3_NATIVE_TRUSTED) && !defined(BSD3_NATIVE_TEST))
 /* A service readiness check, not a claim that a desktop/session is usable. */
 static int
 check_owner(const char *text)
@@ -566,6 +567,8 @@ failed:
 	return (1);
 }
 
+#endif
+#ifndef BSD3_NATIVE
 static void
 usage(void)
 {
@@ -581,7 +584,7 @@ main(int argc, char **argv)
 {
 	GError *error = NULL;
 	guint owner;
-#ifndef BSD3_NATIVE_LAB
+#ifndef BSD3_NATIVE
 	const char *power_group = NULL, *power_file = NULL;
 #endif
 #ifdef BSD3_SEATD
@@ -591,7 +594,18 @@ main(int argc, char **argv)
 		return (1);
 #endif
 	ignore_bus_override();
-#ifdef BSD3_NATIVE_LAB
+#if defined(BSD3_NATIVE_TRUSTED) && !defined(BSD3_NATIVE_TEST)
+	if (argc == 3 && !strcmp(argv[1], "--check-owner"))
+		return (check_owner(argv[2]));
+	if (argc == 2 && !strcmp(argv[1], "--check-vt")) {
+		guint vt = seatd_current_vt();
+		g_print("Native active VT %u\n", vt);
+		return (vt == 0);
+	}
+	if (argc != 2 || strcmp(argv[1], "--foreground") ||
+	    getuid() != 829 || geteuid() != 829 || !seatd_current_vt())
+		return (64);
+#elif defined(BSD3_NATIVE)
 	if (argc != 2 || strcmp(argv[1], "--private-lab") ||
 	    getuid() == 0 || getuid() != geteuid() ||
 	    !g_getenv("DBUS_SESSION_BUS_ADDRESS"))
@@ -643,8 +657,8 @@ main(int argc, char **argv)
 	loop = g_main_loop_new(NULL, FALSE);
 	g_unix_signal_add(SIGINT, stop, NULL);
 	g_unix_signal_add(SIGTERM, stop, NULL);
-#ifdef BSD3_NATIVE_LAB
-	owner = g_bus_own_name(G_BUS_TYPE_SESSION, BSD3_LAB_NAME,
+#ifdef BSD3_NATIVE
+	owner = g_bus_own_name(BSD3_NATIVE_BUS, BSD3_LAB_NAME,
 #else
 	owner = g_bus_own_name(G_BUS_TYPE_SYSTEM, LOGIN,
 #endif

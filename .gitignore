@@ -53,3 +53,11 @@ __pycache__/
 /libbsd3-native-login.a
 /test-native-registry-client
 /native-reaper-probe
+/bsddd-native
+/bsd3-native-launch
+/display-login.o
+/native-display.o
+/libbsd3-display-login.a
+/mock-bsddd-native
+/test-native-display
+/test-native-gsm

@@ -55,8 +55,12 @@ main(int argc, char **argv)
 	}
 	int check = argc == 2 && strcmp(argv[1], "--check-vt") == 0;
 
+#ifdef BSD3_NATIVE_TRUSTED
+	if (!check && !(argc == 2 && !strcmp(argv[1], "--foreground")))
+#else
 	if (!check && !(argc == 4 && !strcmp(argv[1], "--foreground") &&
 	    !strcmp(argv[2], "--power-group")))
+#endif
 		return (64);
 	if (getuid() != 0 || geteuid() != 0)
 		errx(1, "Requires root startup, never setuid");
@@ -83,7 +87,11 @@ main(int argc, char **argv)
 		    (char *)NULL);
 		err(1, "Checking inherited VT capability");
 	}
+#ifdef BSD3_NATIVE_TRUSTED
+	execl(BSD3_SEATD_DAEMON, BSD3_SEATD_DAEMON, argv[1], (char *)NULL);
+#else
 	execl(BSD3_SEATD_DAEMON, BSD3_SEATD_DAEMON, argv[1], argv[2], argv[3],
 	    (char *)NULL);
+#endif
 	err(1, "Starting trial daemon");
 }

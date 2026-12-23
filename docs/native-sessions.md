@@ -70,3 +70,61 @@ nested reapers, duplicate enrollment, controller loss, logout and daemon
 loss. The read-only probe as `_bsddd` matched both visible GNOME Shell
 processes on `bsd3-seatd-56-20261222`. The running desktop retained
 ConsoleKit throughout.
+
+## Trusted display trial, 22 December 2026
+
+The subsequent `make native-trial` build selects a separate enrollment
+protocol. The system daemon runs as `_bsddd` (829) and owns login1. It has
+no self-registration method. A root GDM worker opens a dedicated connection
+after PAM succeeds, verifies the selected VT descriptor with VT_GETINDEX,
+checks the PAM runtime directory and pins the daemon owner. The worker
+acquires FreeBSD reaper status before it forks the login. The daemon checks
+the original sender's root credentials and live reaper identity. Root is
+trusted to assert the account, role and VT. Any root reaper is inside that
+trust boundary. This is an experimental local seat0 implementation.
+
+The login UID must match the descendant process chain up to the root
+worker. Nested user reapers are allowed. The daemon reads VT_GETACTIVE
+through the seatd launcher's restricted descriptor, sends Active and State
+property changes on transitions and delegates leases to the existing seatd
+controller. The 250 ms poll is for notifications. Device acquisition checks
+the current VT directly. The native SDK snapshot adds a greeter boolean at
+the end of each row. The installed SDK and default build remain unchanged.
+
+Tested source tree `7d264a33bead022b40a5738b1179b34c6df484ad` follows
+`541815e`. FreeBSD 16-CURRENT amd64, Clang 21.1.8, local unsigned builds.
+The private tests passed with `make test-native-registry`, `make test-seatd`
+and `make check` (two credential cases skipped). To test the trusted path,
+build `mock-bsddd-native` and `test-native-display` and run
+`sudo /bin/sh tests/native-display.sh`. For the real GNOME Session class,
+build `test-native-gsm GSM_SOURCE=/path/to/gnome-session-51.0` with the
+patched tree configured under `out/` and pass `test-native-gsm` to the
+script. This verified worker and client identities, registration refusal,
+greeter and user roles, active changes across a simulated VT round trip,
+and removal on disconnect. The test bypasses actual PAM and VT allocation.
+
+The boot trial is a clone of `bsd3-seatd-56-20261222` named
+`bsd3-native-20261222`. Only the clone received the following changes.
+
+* Link GDM 51.2 and Mutter 51.2 with `libbsd3-display-login.a` as the
+  static bsd3-login dependency. Use the BSD³ FreeBSD patches and apply
+  `tests/native-trial/gdm.patch` to the patched GDM tree with
+  `src/native-display.h` on the include path. The greeter PAM session
+  requires pam_xdg. Password logins already include it through login and
+  system. The user wrapper clears the legacy cookie and idle override.
+* Apply the GNOME 51 session patch to GNOME Session 51.0 and compile
+  the current gnome49-system adapter with BSD3_NATIVE_TRUSTED. Apply
+  `tests/native-trial/shell.patch` after the port patches for Shell 51.2.
+  The Python generators required a build-local python3 link to python3.12.
+  Removing an extra linker search path fixed Shell introspection selecting
+  the wrong libgvc. Use the Meson DESTDIR outputs for installed runpaths.
+* Start `bsd3-native-launch --reserve-ttyvb --foreground` from the existing
+  seatd trial rc wrapper with procname set to bsddd-native. Disable the
+  ConsoleKit D-Bus activation file in the clone. The package is still
+  installed. The restricted read-only probe returned VT 10 before boot.
+
+No native power, inhibition, idle or locked hints, GDM reauthentication
+unlock or GDM session activation support is claimed. Polkit and third-party
+ConsoleKit consumers may fail. PID reuse remains a risk on buses that omit
+ProcessFD. Real login, VT revoke/resume, lock, logout and runtime cleanup
+need hardware validation. Keep the seatd BE as the persistent default.

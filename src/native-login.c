@@ -1,10 +1,8 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
-/* Uninstalled client SDK for the single-user, synthetic seat0 lab.
+/* Uninstalled native client SDK.
  * Read one bounded registry snapshot per operation, without a second
  * lookup that could accidentally combine records from different owners. */
-#ifndef BSD3_NATIVE_LAB
-#error Private lab only
-#endif
+
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
@@ -14,7 +12,7 @@
 struct record {
 	const char *id;
 	guint uid, vt;
-	gboolean active;
+	gboolean active, greeter;
 	guint64 created;
 };
 
@@ -40,31 +38,36 @@ read_snapshot(pid_t pid, struct snapshot *snap)
 	g_autoptr(GVariant) rows = NULL;
 	gboolean found = FALSE;
 	guint64 seen = 0;
-	if (pid < 0 || !g_getenv("DBUS_SESSION_BUS_ADDRESS"))
+	if (pid < 0 || (BSD3_NATIVE_BUS == G_BUS_TYPE_SESSION &&
+	    !g_getenv("DBUS_SESSION_BUS_ADDRESS")))
 		return (-EINVAL);
-	bus = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, NULL);
+	bus = g_bus_get_sync(BSD3_NATIVE_BUS, NULL, NULL);
 	if (!bus)
 		return (-ENOTCONN);
 	snap->reply = g_dbus_connection_call_sync(bus, BSD3_LAB_NAME,
 	    BSD3_LAB_ROOT, BSD3_LAB_IFACE, "Snapshot",
 	    g_variant_new("(u)", (guint)(pid ? pid : getpid())),
-	    G_VARIANT_TYPE("(sa(suubt))"), G_DBUS_CALL_FLAGS_NO_AUTO_START,
+	    G_VARIANT_TYPE("(sa(suubtb))"), G_DBUS_CALL_FLAGS_NO_AUTO_START,
 	    3000, NULL, NULL);
 	if (!snap->reply)
 		return (-EIO);
-	g_variant_get(snap->reply, "(&s@a(suubt))", &snap->member, &rows);
+	g_variant_get(snap->reply, "(&s@a(suubtb))", &snap->member, &rows);
 	if (g_variant_n_children(rows) > G_N_ELEMENTS(snap->rows))
 		return (-EOVERFLOW);
 	snap->count = (guint)g_variant_n_children(rows);
 	for (guint i = 0; i < snap->count; i++) {
 		struct record *r = &snap->rows[i];
-		g_variant_get_child(rows, i, "(&suubt)", &r->id, &r->uid,
-		    &r->vt, &r->active, &r->created);
+		g_variant_get_child(rows, i, "(&suubtb)", &r->id, &r->uid,
+		    &r->vt, &r->active, &r->created, &r->greeter);
 		if (!g_str_has_prefix(r->id, "Session") || !r->id[7] ||
 		    strspn(r->id + 7, "0123456789") != strlen(r->id + 7) ||
 		    r->vt < 1 || r->vt > 32 || (seen & (1ULL << r->vt)) ||
-		    r->uid != getuid())
+		    !r->uid || r->uid == (uid_t)-1)
 			return (-EPROTO);
+#ifdef BSD3_NATIVE_LAB
+		if (r->uid != getuid())
+			return (-EPROTO);
+#endif
 		for (guint j = 0; j < i; j++)
 			if (!strcmp(r->id, snap->rows[j].id) ||
 			    (r->active && snap->rows[j].active))
@@ -167,7 +170,7 @@ select_session(uid_t uid, gboolean active, char **out)
 		return (rc);
 	for (guint i = 0; i < snap.count; i++) {
 		struct record *r = &snap.rows[i];
-		if (r->uid == uid && (!active || r->active) &&
+		if ((active ? r->active : (r->uid == uid && !r->greeter)) &&
 		    (!first || r->created < first->created))
 			first = r;
 	}
@@ -197,7 +200,13 @@ bsd3_seat_can_graphical(const char *seat)
 	int rc = read_snapshot(0, &snap);
 	if (rc < 0)
 		return (rc);
-	return (strcmp(seat, "seat0") ? -ENXIO : 0);
+	if (strcmp(seat, "seat0"))
+		return (-ENXIO);
+#ifdef BSD3_NATIVE_TRUSTED
+	return (1);
+#else
+	return (0);
+#endif
 }
 
 int
@@ -258,7 +267,7 @@ sd_session_get_tty(const char *id, char **out)
 	return (copy(tty, out));
 }
 
-/* The lab only models local Wayland user logins on a single seat. */
+/* Local Wayland logins on seat0. */
 static int
 label(const char *id, const char *value, char **out)
 {
@@ -276,7 +285,9 @@ sd_session_get_type(const char *id, char **out)
 int
 sd_session_get_class(const char *id, char **out)
 {
-	return (label(id, "user", out));
+	struct record r;
+	int rc = record_for(id, &r);
+	return (rc < 0 ? rc : copy(r.greeter ? "greeter" : "user", out));
 }
 
 int
@@ -288,5 +299,12 @@ sd_session_get_seat(const char *id, char **out)
 int
 sd_session_get_service(const char *id, char **out)
 {
+#ifdef BSD3_NATIVE_TRUSTED
+	struct record r;
+	int rc = record_for(id, &r);
+	return (rc < 0 ? rc : copy(r.greeter ? "gdm-launch-environment" :
+	    "gdm-password", out));
+#else
 	return (label(id, "bsd3-native-lab", out));
+#endif
 }

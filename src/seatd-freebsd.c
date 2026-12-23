@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
-#ifdef BSD3_NATIVE_LAB
+#if defined(BSD3_NATIVE_LAB) || defined(BSD3_NATIVE_TEST)
 #error The private registry lab must never open hardware
 #endif
 #include <sys/types.h>

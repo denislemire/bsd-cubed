@@ -167,6 +167,7 @@ install: all
 	$(INSTALL) -m 644 packaging/polkit/org.bsd3.login1.rules $(DESTDIR)$(PREFIX)/share/polkit-1/rules.d/org.bsd3.login1.rules
 
 clean:
+	rm -f bsddd-native bsd3-native-launch display-login.o native-display.o libbsd3-display-login.a mock-bsddd-native test-native-display test-native-gsm
 	rm -f native-reaper-probe native-login.o libbsd3-native-login.a test-native-registry-client bsddd-native-lab bsd3-native-user-session
 	rm -f bsd3-seatd-launch seatd-smoke bsddd-seatd mock-bsddd-seatd src/login1.inc src/login1.inc.tmp bsddd bsd3ctl bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
 	rm -f test-hardening hardening-preload.so system-bus-path
@@ -194,3 +195,36 @@ test-native-registry-client: tests/native-registry-client.c libbsd3-native-login
 
 native-reaper-probe: tests/native-reaper-probe.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ tests/native-reaper-probe.c -lutil
+
+# Separate trusted enrollment build for an isolated boot environment.
+NATIVE_COMMON = src/bsddd.c src/native-registry.c src/bus-credentials.c src/peer-cred.c src/seatd.c
+NATIVE_HEADERS = src/login1.inc src/native-registry.h src/seatd.h src/seats.h src/control.h src/hardening.h src/discovery.h
+NATIVE_FLAGS = -DBSD3_NATIVE_TRUSTED
+
+bsddd-native: $(NATIVE_COMMON) $(NATIVE_HEADERS) src/device-allow.c src/seatd-freebsd.c
+	$(SEATD_CC) $(NATIVE_FLAGS) -o $@ $(NATIVE_COMMON) src/device-allow.c src/seatd-freebsd.c $(BSD3_LIBS) -lutil `$(PKG_CONFIG) --libs libseat`
+
+mock-bsddd-native: $(NATIVE_COMMON) $(NATIVE_HEADERS) tests/mock-seatd.c
+	$(SEATD_CC) $(NATIVE_FLAGS) -DBSD3_NATIVE_TEST -o $@ $(NATIVE_COMMON) tests/mock-seatd.c $(BSD3_LIBS) -lutil
+
+bsd3-native-launch: src/seatd-launch.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(NATIVE_FLAGS) -DBSD3_SEATD_DAEMON='"$(PREFIX)/libexec/bsddd-native"' $(LDFLAGS) -o $@ src/seatd-launch.c
+
+display-login.o: src/native-login.c src/native-registry.h include/bsd3/sd-login.h
+	$(DAEMON_CC) $(NATIVE_FLAGS) -fPIC -c src/native-login.c -o $@
+
+native-display.o: src/native-display.c src/native-display.h src/native-registry.h include/bsd3/greeter-session.h
+	$(DAEMON_CC) $(NATIVE_FLAGS) -fPIC -c src/native-display.c -o $@
+
+libbsd3-display-login.a: display-login.o native-display.o vt.o
+	$(AR) rcs $@ display-login.o native-display.o vt.o
+
+native-trial: bsddd-native bsd3-native-launch libbsd3-display-login.a
+
+test-native-display: tests/native-display.c src/native-display.c src/native-login.c src/native-display.h src/native-registry.h
+	$(DAEMON_CC) $(NATIVE_FLAGS) -DBSD3_NATIVE_TEST -Isrc -o $@ tests/native-display.c src/native-display.c src/native-login.c $(BSD3_LIBS)
+
+# GSM_SOURCE points at a patched GNOME Session 51 tree configured in out/.
+test-native-gsm: tests/native-display.c src/native-display.c src/native-login.c src/gnome49-system.c src/native-display.h src/native-registry.h
+	test -f "$(GSM_SOURCE)/out/config.h"
+	$(DAEMON_CC) $(NATIVE_FLAGS) -DBSD3_NATIVE_TEST -DBSD3_GSM_SYSTEM_CLASS -Isrc -I$(GSM_SOURCE)/out -I$(GSM_SOURCE)/gnome-session -Wno-unused-parameter -o $@ tests/native-display.c src/native-display.c src/native-login.c src/gnome49-system.c $(GSM_SOURCE)/gnome-session/gsm-system.c $(BSD3_LIBS)

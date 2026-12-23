@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
-/* Private-bus lab. All registry mutation and discovery run on the daemon
- * main context. Never link this self-registration protocol to real devices. */
-#ifndef BSD3_NATIVE_LAB
-#error Native self-registration is for the private lab only
+/* All registry mutation and discovery run on the daemon main context.
+ * Only root display workers can enroll in the trusted build. */
+#if !defined(BSD3_NATIVE_LAB) && !defined(BSD3_NATIVE_TRUSTED)
+#error Select an enrollment protocol
 #endif
 #include <sys/types.h>
 #include <sys/user.h>
@@ -29,7 +29,8 @@ struct native_session {
 	char *id, *owner, *controller;
 	pid_t leader;
 	struct timeval start;
-	uid_t uid;
+	uid_t uid, worker_uid;
+	gboolean greeter, active;
 	int jail;
 	guint vt;
 	guint64 created;
@@ -55,8 +56,8 @@ static gboolean
 live(const struct native_session *s)
 {
 	g_autofree struct kinfo_proc *k = kinfo_getproc(s->leader);
-	return (k && k->ki_stat != SZOMB && k->ki_uid == s->uid &&
-	    k->ki_ruid == s->uid && k->ki_jid == s->jail &&
+	return (k && k->ki_stat != SZOMB && k->ki_uid == s->worker_uid &&
+	    k->ki_ruid == s->worker_uid && k->ki_jid == s->jail &&
 	    k->ki_start.tv_sec == s->start.tv_sec &&
 	    k->ki_start.tv_usec == s->start.tv_usec && reaper(s->leader));
 }
@@ -67,20 +68,25 @@ static struct native_session *
 member(pid_t pid)
 {
 	int jail = -1;
+	uid_t uid = (uid_t)-1;
 	for (int depth = 0; depth < 32 && pid > 1; depth++) {
 		g_autofree struct kinfo_proc *k = kinfo_getproc(pid);
 		GHashTableIter it;
 		gpointer value;
-		if (!k || k->ki_stat == SZOMB || k->ki_uid != getuid() ||
-		    k->ki_ruid != getuid() || (depth && k->ki_jid != jail))
+		if (!k || k->ki_stat == SZOMB || k->ki_uid != k->ki_ruid ||
+		    (depth && k->ki_jid != jail))
 			return (NULL);
 		jail = k->ki_jid;
 		g_hash_table_iter_init(&it, sessions);
 		while (g_hash_table_iter_next(&it, NULL, &value)) {
 			struct native_session *s = value;
 			if (s->leader == pid)
-				return (live(s) ? s : NULL);
+				return ((uid == s->uid || (!depth && s->worker_uid == s->uid)) &&
+				    live(s) ? s : NULL);
 		}
+		if (depth && uid != k->ki_uid)
+			return (NULL);
+		uid = k->ki_uid;
 		if (k->ki_reaper == pid)
 			break;
 		pid = k->ki_reaper;
@@ -89,13 +95,12 @@ member(pid_t pid)
 }
 
 static gboolean
-peer(const char *sender, pid_t *pid, int *fd)
+peer(const char *sender, pid_t *pid, int *fd, uid_t *uid)
 {
-	uid_t uid;
 	bool pinned;
-	if (!bsd3_peer_credentials(bus, sender, pid, &uid, &pinned, fd))
+	if (!bsd3_peer_credentials(bus, sender, pid, uid, &pinned, fd))
 		return (FALSE);
-	if (uid == getuid() && (!pinned || bsd3_process_fd_still(*fd, *pid)))
+	if (!pinned || bsd3_process_fd_still(*fd, *pid))
 		return (TRUE);
 	if (*fd >= 0)
 		close(*fd);
@@ -107,7 +112,8 @@ caller(const char *sender)
 {
 	pid_t pid;
 	int fd;
-	if (!peer(sender, &pid, &fd))
+	uid_t uid;
+	if (!peer(sender, &pid, &fd, &uid))
 		return (NULL);
 	struct native_session *s = member(pid);
 	if (fd >= 0) {
@@ -115,7 +121,7 @@ caller(const char *sender)
 			s = NULL;
 		close(fd);
 	}
-	return (s);
+	return (s && s->uid == uid ? s : NULL);
 }
 
 static void
@@ -153,9 +159,26 @@ expire(gpointer data)
 	gpointer value;
 	(void)data;
 	g_hash_table_iter_init(&it, sessions);
-	while (g_hash_table_iter_next(&it, NULL, &value))
-		if (!live(value))
-			remove_session(&it, value);
+	guint vt = seatd_current_vt();
+	while (g_hash_table_iter_next(&it, NULL, &value)) {
+		struct native_session *s = value;
+		if (!live(s)) {
+			remove_session(&it, s);
+			continue;
+		}
+		if (s->active == (vt == s->vt))
+			continue;
+		s->active = vt == s->vt;
+		g_autofree char *path = g_strconcat(SESSION, s->id, NULL);
+		GVariantBuilder changed;
+		g_variant_builder_init(&changed, G_VARIANT_TYPE_VARDICT);
+		g_variant_builder_add(&changed, "{sv}", "Active", g_variant_new_boolean(s->active));
+		g_variant_builder_add(&changed, "{sv}", "State",
+		    g_variant_new_string(s->active ? "active" : "online"));
+		g_dbus_connection_emit_signal(bus, NULL, path,
+		    "org.freedesktop.DBus.Properties", "PropertiesChanged",
+		    g_variant_new("(sa{sv}as)", LOGIN ".Session", &changed, NULL), NULL);
+	}
 	return (G_SOURCE_CONTINUE);
 }
 
@@ -219,7 +242,7 @@ registry_call(GDBusConnection *connection, const char *sender,
 		}
 		struct native_session *own = member((pid_t)query);
 		const char *id = "";
-		g_variant_builder_init(&rows, G_VARIANT_TYPE("a(suubt)"));
+		g_variant_builder_init(&rows, G_VARIANT_TYPE("a(suubtb)"));
 		g_hash_table_iter_init(&it, sessions);
 		while (g_hash_table_iter_next(&it, NULL, &value)) {
 			s = value;
@@ -227,20 +250,31 @@ registry_call(GDBusConnection *connection, const char *sender,
 				continue;
 			if (s == own)
 				id = s->id;
-			g_variant_builder_add(&rows, "(suubt)", s->id, (guint)s->uid,
-			    s->vt, active == s->vt, s->created);
+			g_variant_builder_add(&rows, "(suubtb)", s->id, (guint)s->uid,
+			    s->vt, active == s->vt, s->created, s->greeter);
 		}
 		g_dbus_method_invocation_return_value(call,
-		    g_variant_new("(sa(suubt))", id, &rows));
+		    g_variant_new("(sa(suubtb))", id, &rows));
 		return;
 	}
+	uid_t worker, uid;
+	gboolean greeter = FALSE;
+#ifdef BSD3_NATIVE_TRUSTED
+	g_variant_get(args, "(uub)", &uid, &vt, &greeter);
+	const uid_t required = 0;
+#else
 	g_variant_get(args, "(u)", &vt);
-	if (vt == 0 || vt > MAX_SESSIONS || !peer(sender, &pid, &fd)) {
-		reject(call, "Expected local supervisor and valid lab VT");
+	const uid_t required = getuid();
+	uid = required;
+#endif
+	if (!uid || uid == (uid_t)-1 || vt == 0 || vt > MAX_SESSIONS ||
+	    !peer(sender, &pid, &fd, &worker)) {
+		reject(call, "Expected local supervisor and valid VT");
 		return;
 	}
 	k = kinfo_getproc(pid);
-	gboolean ok = k && k->ki_uid == getuid() && k->ki_ruid == getuid() &&
+	gboolean ok = worker == required && k && k->ki_uid == worker &&
+	    k->ki_ruid == worker && k->ki_stat != SZOMB && !k->ki_jid &&
 	    reaper(pid) && !member(pid) &&
 	    (fd < 0 || bsd3_process_fd_still(fd, pid));
 	if (fd >= 0)
@@ -252,8 +286,8 @@ registry_call(GDBusConnection *connection, const char *sender,
 	g_hash_table_iter_init(&it, sessions);
 	while (g_hash_table_iter_next(&it, NULL, &value)) {
 		s = value;
-		if (s->vt == vt || !strcmp(s->owner, sender)) {
-			reject(call, "Lab VT or connection already registered");
+		if (s->leader == pid || s->vt == vt || !strcmp(s->owner, sender)) {
+			reject(call, "VT, worker or connection already registered");
 			return;
 		}
 	}
@@ -262,7 +296,10 @@ registry_call(GDBusConnection *connection, const char *sender,
 	s->created = g_get_monotonic_time();
 	s->leader = pid;
 	s->start = k->ki_start;
-	s->uid = k->ki_uid;
+	s->worker_uid = worker;
+	s->uid = uid;
+	s->greeter = greeter;
+	s->active = vt == seatd_current_vt();
 	s->jail = k->ki_jid;
 	s->vt = vt;
 	s->owner = g_strdup(sender);
@@ -280,10 +317,15 @@ bsd3_native_export(GDBusConnection *connection, GError **error)
 	static const GDBusInterfaceVTable vtable = { .method_call = registry_call };
 	registry = g_dbus_node_info_new_for_xml(
 	    "<node><interface name='" BSD3_LAB_IFACE "'>"
+#ifdef BSD3_NATIVE_TRUSTED
+	    "<method name='OpenDisplay'><arg type='u' direction='in'/>"
+	    "<arg type='u' direction='in'/><arg type='b' direction='in'/>"
+#else
 	    "<method name='Register'><arg type='u' direction='in'/>"
+#endif
 	    "<arg type='s' direction='out'/><arg type='o' direction='out'/>"
 	    "</method><method name='Snapshot'><arg type='u' direction='in'/>"
-	    "<arg type='s' direction='out'/><arg type='a(suubt)' direction='out'/>"
+	    "<arg type='s' direction='out'/><arg type='a(suubtb)' direction='out'/>"
 	    "</method></interface></node>", error);
 	if (!registry)
 		return (FALSE);
@@ -301,7 +343,7 @@ bsd3_controls_start(GDBusConnection *connection)
 	    "org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged",
 	    "/org/freedesktop/DBus", NULL, G_DBUS_SIGNAL_FLAGS_NONE, vanished,
 	    NULL, NULL);
-	sweep = g_timeout_add_seconds(1, expire, NULL);
+	sweep = g_timeout_add(250, expire, NULL);
 }
 
 void
@@ -397,7 +439,8 @@ sd_session_get_type(const char *id, char **out)
 int
 sd_session_get_class(const char *id, char **out)
 {
-	return (field(id, out, "user"));
+	struct native_session *s = lookup(id);
+	return (s ? field(id, out, s->greeter ? "greeter" : "user") : -ENXIO);
 }
 
 int
@@ -440,7 +483,10 @@ bsd3_seat_property(GDBusConnection *connection, const char *component,
 	}
 	if (!strcmp(name, "Id"))
 		return (g_variant_new_string("seat0"));
-	/* The private lab has neither real graphical nor VT capabilities. */
+#ifdef BSD3_NATIVE_TRUSTED
+	if (!strcmp(name, "CanGraphical") || !strcmp(name, "CanTTY"))
+		return (g_variant_new_boolean(seatd_current_vt() != 0));
+#endif
 	return (g_variant_new_boolean(FALSE));
 }
 
@@ -501,8 +547,21 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 void
 bsd3_seat_call(const char *component, GVariant *args, GDBusMethodInvocation *call)
 {
+#ifdef BSD3_NATIVE_TRUSTED
+	const char *sender = g_dbus_method_invocation_get_sender(call);
+	struct native_session *s = caller(sender);
+	guint vt;
+	g_variant_get(args, "(u)", &vt);
+	if (!strcmp(component, "seat0") && s && vt && vt <= MAX_SESSIONS &&
+	    !g_strcmp0(sender, s->controller) && seatd_switch(s->seat, vt)) {
+		g_dbus_method_invocation_return_value(call, NULL);
+		return;
+	}
+	reject(call, "Active controller required for VT switch");
+#else
 	(void)component;
 	(void)args;
 	g_dbus_method_invocation_return_error_literal(call, G_DBUS_ERROR,
 	    G_DBUS_ERROR_NOT_SUPPORTED, "Lab VT is fixed");
+#endif
 }
