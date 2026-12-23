@@ -28,7 +28,7 @@ Only the diagnostic uses process names.
   `/org/freedesktop/login1`, `org.bsd3.NativeLab.Registry.Register(u)`
   takes a synthetic VT and returns a session ID and object path. The daemon
   obtains PID and UID from the original bus sender. It checks reaper ownership,
-  records the leader's start time and jail, and binds enrollment to the
+  watches the leader for exit, records its jail, and binds enrollment to the
   sender's unique connection. IDs last for one daemon lifetime.
 * PID lookup follows up to 32 FreeBSD reaper links with UID and jail checks.
   A descendant can call `setsid()` or become a nested reaper. Environment
@@ -128,3 +128,25 @@ unlock or GDM session activation support is claimed. Polkit and third-party
 ConsoleKit consumers may fail. PID reuse remains a risk on buses that omit
 ProcessFD. Real login, VT revoke/resume, lock, logout and runtime cleanup
 need hardware validation. Keep the seatd BE as the persistent default.
+
+## First desktop login, 22 December 2026
+
+On the first boot of the native BE at aa502b1 the greeter briefly drew
+on VT 9. Five seconds later seatd lost the client. The registry was empty
+while the worker, its system bus socket, reaper status and Shell survived.
+
+FreeBSD adds the current boot time to the process start time when exporting
+`ki_start`. A wall-clock adjustment can invalidate an exact timestamp
+comparison. Changing that value in the private lab reproduced the loss.
+The original boot did not log which identity check failed, so the precise
+trigger remains uncertain.
+
+Tree `e2a714f7346347a4dbc79a085fdd577855e7a996` uses EVFILT_PROC with
+NOTE_EXIT, retaining the UID, jail, reaper and bus ownership checks.
+The clock regression and trusted GNOME Session tests passed on FreeBSD
+16 amd64 with Clang 21.1.8. Only bsddd-native was replaced in the trial
+BE with the local unsigned build. After restarting bsddd and GDM the
+maintainer confirmed a working desktop. The registry identified the two
+Shell processes as greeter on VT 9 and user on VT 10. ConsoleKit had no
+bus owner. PulseAudio still tried to load module-console-kit and logged a
+failure. Audio, a fresh boot and full VT restoration need separate checks.

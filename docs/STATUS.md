@@ -8,7 +8,10 @@ scribbles. This page and the root README are the current story.
 A [one-boot experiment](native-sessions.md#trusted-display-trial-22-december-2026)
 in `bsd3-native-20261222` uses GDM/PAM enrollment, native session tracking
 in bsddd and seatd. ConsoleKit activation is disabled in that clone.
-Desktop login and VT switching with this combination remain unverified.
+The first greeter went dark when the registry dropped its live worker.
+After installing the kqueue fix and restarting bsddd and GDM, the
+maintainer reached GNOME on VT 10. The greeter remained registered on
+VT 9. A fresh boot with the fix and a full VT round trip remain unverified.
 The persistent default is still `bsd3-seatd-56-20261222`.
 
 ## Daily seatd trial, 22 December

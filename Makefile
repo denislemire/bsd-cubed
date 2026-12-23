@@ -168,7 +168,7 @@ install: all
 
 clean:
 	rm -f bsddd-native bsd3-native-launch display-login.o native-display.o libbsd3-display-login.a mock-bsddd-native test-native-display test-native-gsm
-	rm -f native-reaper-probe native-login.o libbsd3-native-login.a test-native-registry-client bsddd-native-lab bsd3-native-user-session
+	rm -f native-clock.so native-reaper-probe native-login.o libbsd3-native-login.a test-native-registry-client bsddd-native-lab bsd3-native-user-session
 	rm -f bsd3-seatd-launch seatd-smoke bsddd-seatd mock-bsddd-seatd src/login1.inc src/login1.inc.tmp bsddd bsd3ctl bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
 	rm -f test-hardening hardening-preload.so system-bus-path
 	rm -f bsd3-user-session user-session-api.o libbsd3-user-session.a bsd3-user-session.pc test-user-session-client bsd3-bus-ready bsd3-session-initialized test-bus-ready-client
@@ -181,7 +181,10 @@ bsddd-native-lab: $(NATIVE_LAB_SRC) src/login1.inc src/native-registry.h src/sea
 bsd3-native-user-session: src/user-session.c src/native-supervisor.c src/native-registry.h src/supervisor.h
 	$(DAEMON_CC) -DBSD3_NATIVE_LAB -DBSD3_DINIT='"$(DINIT)"' -DBSD3_DINITCTL='"$(DINITCTL)"' -o $@ src/user-session.c src/native-supervisor.c $(BSD3_LIBS)
 
-test-native-registry: test-native-registry-client bsddd-native-lab bsd3-native-user-session
+native-clock.so: tests/native-clock.c
+	$(CC) -shared -fPIC $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ tests/native-clock.c
+
+test-native-registry: native-clock.so test-native-registry-client bsddd-native-lab bsd3-native-user-session
 	dbus-run-session --config-file=tests/dbus.conf -- $(PYTHON) tests/test-native-registry.py
 
 native-login.o: src/native-login.c src/native-registry.h include/bsd3/sd-login.h

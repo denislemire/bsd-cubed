@@ -186,7 +186,8 @@ if __name__ == "__main__":
     else:
         assert os.getuid() != 0 and ADDRESS.startswith("unix:path=")
         with tempfile.TemporaryDirectory(prefix="bsd3-registry-") as directory:
-            server = subprocess.Popen([ROOT / "bsddd-native-lab", "--private-lab"])
+            env = dict(os.environ, LD_PRELOAD=str(ROOT / "native-clock.so"))
+            server = subprocess.Popen([ROOT / "bsddd-native-lab", "--private-lab"], env=env)
             try:
                 run(Path(directory), server)
             finally:

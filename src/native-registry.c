@@ -6,6 +6,7 @@
 #endif
 #include <sys/types.h>
 #include <sys/user.h>
+#include <sys/event.h>
 #include <sys/procctl.h>
 #include <libutil.h>
 #include <errno.h>
@@ -28,7 +29,7 @@
 struct native_session {
 	char *id, *owner, *controller;
 	pid_t leader;
-	struct timeval start;
+	int exit_queue;
 	uid_t uid, worker_uid;
 	gboolean greeter, active;
 	int jail;
@@ -52,14 +53,45 @@ reaper(pid_t pid)
 	    !(status.rs_flags & REAPER_STATUS_REALINIT));
 }
 
-static gboolean
-live(const struct native_session *s)
+/* FreeBSD exports ki_start relative to the current wall-clock boot time.
+ * A clock step can change it for a live worker. Attach NOTE_EXIT to the
+ * original process and latch loss even if the PID is later reused. */
+static int
+watch_worker(pid_t pid)
 {
+	struct kevent change;
+	int queue = kqueuex(KQUEUE_CLOEXEC);
+	if (queue < 0)
+		return (-1);
+	EV_SET(&change, pid, EVFILT_PROC, EV_ADD | EV_ONESHOT, NOTE_EXIT, 0, NULL);
+	if (kevent(queue, &change, 1, NULL, 0, NULL) < 0) {
+		close(queue);
+		return (-1);
+	}
+	return (queue);
+}
+
+static gboolean
+live(struct native_session *s)
+{
+	const struct timespec now = { 0, 0 };
+	struct kevent event;
+	int count;
+	if (s->exit_queue < 0)
+		return (FALSE);
 	g_autofree struct kinfo_proc *k = kinfo_getproc(s->leader);
-	return (k && k->ki_stat != SZOMB && k->ki_uid == s->worker_uid &&
-	    k->ki_ruid == s->worker_uid && k->ki_jid == s->jail &&
-	    k->ki_start.tv_sec == s->start.tv_sec &&
-	    k->ki_start.tv_usec == s->start.tv_usec && reaper(s->leader));
+	gboolean valid = k && k->ki_stat != SZOMB && k->ki_uid == s->worker_uid &&
+	    k->ki_ruid == s->worker_uid && k->ki_jid == s->jail && reaper(s->leader);
+	do {
+		count = kevent(s->exit_queue, NULL, 0, &event, 1, &now);
+	} while (count < 0 && errno == EINTR);
+	if (valid && count == 0)
+		return (TRUE);
+	g_printerr("Native registry: %s lost worker (%s)\n", s->id,
+	    count > 0 ? "exit" : count < 0 ? "watch failed" : "identity changed");
+	close(s->exit_queue);
+	s->exit_queue = -1;
+	return (FALSE);
 }
 
 /* A login can contain nested reapers and new POSIX sessions. Walk FreeBSD's
@@ -138,6 +170,8 @@ destroy(gpointer data)
 {
 	struct native_session *s = data;
 	drop_control(s);
+	if (s->exit_queue >= 0)
+		close(s->exit_queue);
 	g_free(s->owner);
 	g_free(s->id);
 	g_free(s);
@@ -272,14 +306,17 @@ registry_call(GDBusConnection *connection, const char *sender,
 		reject(call, "Expected local supervisor and valid VT");
 		return;
 	}
+	int queue = worker == required ? watch_worker(pid) : -1;
 	k = kinfo_getproc(pid);
-	gboolean ok = worker == required && k && k->ki_uid == worker &&
+	gboolean ok = queue >= 0 && k && k->ki_uid == worker &&
 	    k->ki_ruid == worker && k->ki_stat != SZOMB && !k->ki_jid &&
 	    reaper(pid) && !member(pid) &&
 	    (fd < 0 || bsd3_process_fd_still(fd, pid));
 	if (fd >= 0)
 		close(fd);
 	if (!ok) {
+		if (queue >= 0)
+			close(queue);
 		reject(call, "A distinct process reaper must own each login");
 		return;
 	}
@@ -287,6 +324,7 @@ registry_call(GDBusConnection *connection, const char *sender,
 	while (g_hash_table_iter_next(&it, NULL, &value)) {
 		s = value;
 		if (s->leader == pid || s->vt == vt || !strcmp(s->owner, sender)) {
+			close(queue);
 			reject(call, "VT, worker or connection already registered");
 			return;
 		}
@@ -295,7 +333,7 @@ registry_call(GDBusConnection *connection, const char *sender,
 	s->id = g_strdup_printf("Session%" G_GUINT64_FORMAT, ++serial);
 	s->created = g_get_monotonic_time();
 	s->leader = pid;
-	s->start = k->ki_start;
+	s->exit_queue = queue;
 	s->worker_uid = worker;
 	s->uid = uid;
 	s->greeter = greeter;
