@@ -128,6 +128,7 @@ Compared on 2026-12-22 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [tangram](https://bsd3.sh/packages/tangram/) | 3.6 | — | Available | Browser for pinned web apps |
 | [tecla](https://bsd3.sh/packages/tecla/) | 51.0 | 47.0 | Desktop | Keyboard layout viewer for the GNOME desktop |
 | [tinysparql](https://bsd3.sh/packages/tinysparql/) | 3.12.0 | 3.10.1 | Available | RDF triple store library with SPARQL 1.1 interface |
+| [turnstile](https://bsd3.sh/packages/turnstile/) | 0.1.11 | — | Pending | PAM login tracking and shared per-user Dinit supervision |
 | [valuta](https://bsd3.sh/packages/valuta/) | 1.4.2 | — | Available | Convert between currencies |
 | [webfont-kit-generator](https://bsd3.sh/packages/webfont-kit-generator/) | 1.3.0 | — | Available | Generate Webfont kits |
 | [webkit2-gtk_60](https://bsd3.sh/packages/webkit2-gtk_60/) | 2.54.5 | 2.46.6_10 | Desktop | Opensource browser engine using the GTK 3 toolkit |

@@ -4243,6 +4243,25 @@
           "note": "Included in the additional GNOME package set for FreeBSD 15 and 16."
         }
       ]
+    },
+    "turnstile": {
+      "origin": "sysutils/turnstile",
+      "recipe": "turnstile",
+      "stock": null,
+      "standalone": true,
+      "description": "PAM login tracking and shared per-user Dinit supervision",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "version": "0.1.11",
+          "group": "pending",
+          "section": "turnstile",
+          "note": "Optional GDM login trial with a separate Dinit instance per user. Keep pam_xdg and the GNOME bus unchanged. Four release builds pending.",
+          "source": "75f2b1c4c9e88a674edaa6f95b483a6656b960ba"
+        }
+      ],
+      "guide": "turnstile",
+      "ref": "ports/turnstile"
     }
   },
   "snapshots": {

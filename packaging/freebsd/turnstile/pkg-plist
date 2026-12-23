@@ -1,0 +1,6 @@
+bin/turnstiled
+@sample etc/pam.d/turnstiled.sample
+@sample etc/turnstile/turnstiled.conf.sample
+lib/pam_turnstile.so
+libexec/turnstile/bsd3-dinit
+libexec/turnstile/services/boot

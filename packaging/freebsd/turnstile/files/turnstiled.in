@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-2-Clause
+# PROVIDE: turnstiled
+# REQUIRE: LOGIN cleanvar
+# BEFORE: gdm
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+name=turnstiled
+rcvar=turnstiled_enable
+load_rc_config "$name"
+: ${turnstiled_enable:=NO}
+pidfile=/var/run/turnstiled.pid
+command=/usr/sbin/daemon
+procname=%%PREFIX%%/bin/turnstiled
+command_args="-c -f -p ${pidfile} -- ${procname}"
+run_rc_command "$1"
