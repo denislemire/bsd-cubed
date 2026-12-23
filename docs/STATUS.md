@@ -1,7 +1,79 @@
 # What I have running
 
-Updated 22 December 2026. Dated notes in this directory are older lab
+Updated 23 December 2026. Dated notes in this directory are older lab
 scribbles. This page and the root README are the current story.
+
+## Turnstile laptop trial, 23 December
+
+The laptop now runs and boots `bsd3-turnstile-20261223` by default, cloned from
+`bsd3-native-20261222` with bsddd-native-power and seatd 0.9.3_2.
+The previous `bsd3-seatd-05d21d5` with ConsoleKit remains available for recovery.
+The clone adds an optional GDM password-session hook and Turnstile 0.1.11.
+Console and SSH PAM policies are unchanged. After reboot the patched
+GDM worker and gsd-power matched the tested binaries. Turnstile recorded
+the new GDM login on VT 10 and the lid flag was still set.
+
+The [offline test](https://github.com/denislemire/bsd-cubed/blob/93dacd06b024826b052cdd2f41ac534ba4afff28/docs/turnstile.md) passed twice with the private SSH-signed
+FreeBSD 16 amd64 package from the [port recipe](https://github.com/denislemire/bsd-cubed/pull/58).
+Package SHA256 is `090e9dc552e9b3ffd9f03025bec45c584624e96f7c0e76f1d00432465ac85f6c`.
+The maintainer confirmed login, lock, unlock and virtual console switching.
+Turnstile recorded one GDM Wayland login on seat0, VT 10. On return to
+VT 10 the bridge resumed the retained DRM lease and acquired ten devices.
+Native login1 mapped GNOME Shell to the active user session and found no
+session for Turnstile's separate Dinit 0.19.4 process. Its internal boot
+target was started. The graphical Dinit still runs GNOME and its settings
+services.
+
+On the first logout Turnstile removed the user and session records and
+both user Dinit processes exited. The desktop went black. Seatd removed
+the VT 10 client and GDM reported an activation denial. The native
+ConfirmActive method requires a display that is already active. The
+existing greeter resumed on VT 9 after manual switching. A fresh login
+registered on VT 10 and the next logout returned to a newly started
+greeter on VT 9. Turnstile again showed no enrolled users.
+
+The live greeter used VT_PROCESS. The old GDM worker required VT_AUTO
+when reopening the initial VT and silently skipped an open failure.
+The [worker trial](native-sessions.md#return-to-the-greeter-23-december)
+now accepts a registered greeter in VT_PROCESS. The maintainer confirmed
+two successful logout and login cycles after the fix. Both a fresh greeter
+and a retained greeter returned automatically on VT 9. Turnstile showed
+one current login on VT 10. GDM still warned about restoring terminal
+attributes on exit.
+
+Separately, the Wi-Fi DNS server and local Unbound timed out on public
+queries. The laptop now uses local Unbound with Cloudflare for public
+lookups and Wi-Fi DNS for its advertised domains. A system lookup still
+timed out with search suffix expansion. After disabling that expansion,
+repeated system lookups passed. Use fully qualified local names. Local
+DNS still depends on the network server.
+
+Manual suspend and resume worked. The bridge released input before sleep,
+resumed the DRM lease on VT 10 and reported ACPI Resume after 15 seconds.
+The same GNOME Shell and shared Dinit survived. CanSuspend still returned
+yes. Closing the lid did not trigger another suspend. UPower detected a
+lid, but the running gsd-power lacked `BSD3_BUTTON_LID=1`. The previous
+[lid trial](native-power.md) enabled it for one session only. The kernel
+lid action remains NONE.
+
+The local Dinit service at
+`/usr/local/share/bsd-cubed/gnome49/services/gsd-power` now launches
+gsd-power through `/usr/bin/env BSD3_BUTTON_LID=1`. The original is
+saved beside it with suffix `.before-turnstile-lid`. A package upgrade
+may replace this local change. Dinitcheck passed. After restarting only
+the power service, the running process had the lid flag and no idle flag.
+The GNOME session dependency was restored and the power service owned
+its bus name. The lid flag survived a fresh login.
+
+UPower recorded a lid close two seconds after VT 10 became active.
+No sleep request followed during the 34 seconds the lid stayed closed.
+The [updated power service](native-power.md#lid-close-during-vt-return-23-december)
+rechecks a pending close when GNOME's eight-second safety timer expires.
+On the next test the lid closed 20 seconds after activation. The laptop
+suspended one second later and resumed after 121 seconds. The bridge
+resumed the retained DRM lease and reacquired ten input devices. This
+verified normal lid suspend. A close within eight seconds of activation
+still needs a hardware retest.
 
 ## Native registry boot trial, 22 December
 

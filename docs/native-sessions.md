@@ -108,7 +108,8 @@ The boot trial is a clone of `bsd3-seatd-56-20261222` named
 
 * Link GDM 51.2 and Mutter 51.2 with `libbsd3-display-login.a` as the
   static bsd3-login dependency. Use the BSD³ FreeBSD patches and apply
-  `tests/native-trial/gdm.patch` to the patched GDM tree with
+  `tests/native-trial/gdm.patch` followed by `tests/native-trial/gdm-return.patch`
+  to the patched GDM tree with
   `src/native-display.h` on the include path. The greeter PAM session
   requires pam_xdg. Password logins already include it through login and
   system. The user wrapper clears the legacy cookie and idle override.
@@ -150,3 +151,37 @@ maintainer confirmed a working desktop. The registry identified the two
 Shell processes as greeter on VT 9 and user on VT 10. ConsoleKit had no
 bus owner. PulseAudio still tried to load module-console-kit and logged a
 failure. Audio, a fresh boot and full VT restoration need separate checks.
+
+## Return to the greeter, 23 December
+
+The root GDM worker handles the return after the session child exits.
+It opens the configured initial VT, checks its device identity and reads
+a native registry snapshot. A registered user on the target or an
+unavailable registry blocks activation. VT_PROCESS requires a live
+greeter. An empty VT_AUTO remains eligible for a fresh greeter. The
+worker reads VT_GETACTIVE after the registry query and skips activation
+if the departing VT is no longer foreground. This check and VT_ACTIVATE
+are separate kernel operations. A concurrent switch can still race them.
+The worker leaves the VT mode intact. ConfirmActive and UnlockActive
+retain their original checks.
+
+On FreeBSD 16-CURRENT amd64 with Clang 21.1.8, the GDM 51.2 trial build
+reproduced the installed worker byte for byte after stripping and Meson
+runpath cleanup. Relinked the worker with the native display library
+from 6aaaa4d plus the return changes and replayed the GDM patch.
+The SSH-signed private worker installed on bsd3-turnstile-20261223 has
+SHA256 cb8fb7f71ba12d266f10bcf74643ecdd14ae149d93b2737d5a9eeae205b776a8.
+The running greeter was left alone. This is a local trial and a GDM
+package upgrade can replace it.
+
+Passed make check-native-return, make test-native-registry, make test-seatd,
+make check and the private-bus tests/native-display.sh. The VT test mocks
+kernel calls.
+
+The maintainer confirmed two successful logout and login cycles on the
+laptop after installing the worker from 5b576f9. On the first logout,
+seatd removed the VT 10 client and a new greeter acquired DRM on VT 9.
+On the second, the existing greeter resumed its retained DRM lease on
+VT 9 and reacquired input. Neither logout logged an activation denial.
+The final login had one native user session and one Turnstile registration
+on VT 10. GDM still reported ENOTTY when restoring terminal attributes.

@@ -24,6 +24,8 @@
 #endif
 #define BSD3_LAB_ROOT "/org/freedesktop/login1"
 
+/* One for a live greeter, zero for vacant, negative errno otherwise. */
+int bsd3_native_greeter_at(unsigned vt);
 /* Native client lookup. FALSE includes missing or invalid registry data. */
 gboolean bsd3_native_active_user(pid_t, uid_t);
 gboolean bsd3_native_export(GDBusConnection *, GError **);

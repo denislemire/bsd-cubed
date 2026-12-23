@@ -57,6 +57,8 @@ __pycache__/
 /bsd3-native-launch
 /display-login.o
 /native-display.o
+/native-return.o
+/test-native-return
 /libbsd3-display-login.a
 /mock-bsddd-native
 /test-native-display

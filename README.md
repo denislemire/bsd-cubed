@@ -43,9 +43,17 @@ still need separate qualification.
 A slightly more itemized list is in [docs/STATUS.md](docs/STATUS.md). How the
 pieces fit is in [docs/architecture.md](docs/architecture.md). Dated files
 under `docs/` are lab notes from along the way. The [native session
-experiment](docs/native-sessions.md) runs on a private test bus.
+experiment](docs/native-sessions.md) has a private bus fixture and a
+separate FreeBSD 16 amd64 laptop trial.
 
 ## How BSD³ fits into GNOME
+
+The diagram shows the package configurations. The laptop also tests
+[native GDM enrollment](docs/native-sessions.md) and a
+[power helper](docs/native-power.md) in place of ConsoleKit. The separate
+[Turnstile port](https://github.com/denislemire/bsd-cubed/pull/58)
+starts a per-user Dinit instance for enrolled logins. The graphical Dinit
+continues to supervise GNOME for each login.
 
 GDM starts a login session. Mutter needs graphics and input devices for
 the greeter and again for the logged-in desktop. Both use the same login1

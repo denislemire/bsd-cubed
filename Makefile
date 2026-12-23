@@ -184,7 +184,7 @@ install: all
 
 clean:
 	rm -f src/native-login1.inc src/native-login1.inc.tmp bsddd-native-power mock-bsddd-power bsd3-power-launch native-power-channel-test
-	rm -f bsddd-native bsd3-native-active bsd3-native-launch display-login.o native-display.o libbsd3-display-login.a mock-bsddd-native test-native-display test-native-gsm
+	rm -f bsddd-native bsd3-native-active bsd3-native-launch display-login.o native-display.o native-return.o libbsd3-display-login.a test-native-return mock-bsddd-native test-native-display test-native-gsm
 	rm -f native-clock.so native-reaper-probe native-login.o libbsd3-native-login.a test-native-registry-client bsddd-native-lab bsd3-native-user-session
 	rm -f bsd3-seatd-launch seatd-smoke bsddd-seatd mock-bsddd-seatd src/login1.inc src/login1.inc.tmp bsddd bsd3ctl bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
 	rm -f test-hardening hardening-preload.so system-bus-path
@@ -236,8 +236,11 @@ display-login.o: src/native-login.c src/native-registry.h include/bsd3/sd-login.
 native-display.o: src/native-display.c src/native-display.h src/native-registry.h include/bsd3/greeter-session.h
 	$(DAEMON_CC) $(NATIVE_FLAGS) -fPIC -c src/native-display.c -o $@
 
-libbsd3-display-login.a: display-login.o native-display.o vt.o
-	$(AR) rcs $@ display-login.o native-display.o vt.o
+native-return.o: src/native-return.c src/native-display.h src/native-registry.h include/bsd3/vt.h
+	$(DAEMON_CC) $(NATIVE_FLAGS) -fPIC -c src/native-return.c -o $@
+
+libbsd3-display-login.a: display-login.o native-display.o native-return.o vt.o
+	$(AR) rcs $@ display-login.o native-display.o native-return.o vt.o
 
 bsd3-native-active: src/native-active.c display-login.o src/native-registry.h
 	$(DAEMON_CC) $(NATIVE_FLAGS) -Isrc -o $@ src/native-active.c display-login.o $(BSD3_LIBS)
@@ -277,3 +280,9 @@ native-power-channel-test: tests/native-power-channel.c src/native-power-channel
 
 test-power-channel: native-power-channel-test
 	./native-power-channel-test
+
+test-native-return: tests/native-return.c src/native-return.c src/native-display.h src/native-registry.h include/bsd3/vt.h
+	$(DAEMON_CC) $(NATIVE_FLAGS) -Isrc -o $@ tests/native-return.c $(BSD3_LIBS)
+
+check-native-return: test-native-return
+	./test-native-return

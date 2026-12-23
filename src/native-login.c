@@ -79,6 +79,23 @@ read_snapshot(pid_t pid, struct snapshot *snap)
 	return (*snap->member && !found ? -EPROTO : 0);
 }
 
+int
+bsd3_native_greeter_at(unsigned vt)
+{
+	g_auto(Snapshot) snap = { 0 };
+	int rc;
+
+	if (!vt || vt > 32)
+		return (-EINVAL);
+	rc = read_snapshot(0, &snap);
+	if (rc < 0)
+		return (rc);
+	for (guint i = 0; i < snap.count; i++)
+		if (snap.rows[i].vt == vt)
+			return (snap.rows[i].greeter ? 1 : -EBUSY);
+	return (0);
+}
+
 /* Bind the subject to the active user row in one validated snapshot. */
 gboolean
 bsd3_native_active_user(pid_t pid, uid_t uid)

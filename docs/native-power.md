@@ -216,3 +216,35 @@ not be used to authorize device control or network changes.
 The desktop received a completed connection snapshot. An unrelated user
 was refused. The connect action remained denied. Both extensions were
 enabled. Tile rendering and tunnel operations were not verified.
+
+## Lid close during VT return, 23 December
+
+On bsd3-turnstile-20261223 the session became active two seconds before
+UPower reported lid closure. It remained active through reopening 34
+seconds later. No PrepareForSleep signal or suspend dispatch followed.
+GNOME Settings Daemon 51.1 restarts its eight-second display safety timer
+on session activity changes. The first FreeBSD patch discarded the close
+during this interval.
+
+The revised tests/native-trial/power/gsd-lid.patch remembers one pending
+close. Reopening or losing activity cancels it. When the timer expires,
+recheck UPower, activity, external displays and session inhibitors without
+replaying the sound. Missing inhibitor state blocks suspend.
+
+On FreeBSD 16 amd64 the original rebuilt binary matched the installed
+one after stripping debug data. Patch replay matched the modified source.
+A temporary C harness exercised the actual policy and timer functions
+with simulated inputs, including repeated expiration, reopening, external
+display, inactivity, missing inhibitor state, inhibition and disabled lid
+policy. The SSH-signed trial gsd-power has SHA256
+950979903d41c003cd25b6f3bf682cb5efb1b271c28d10554557a2ba7ef7db8b.
+Only the power service was restarted. Its bus name and Dinit dependency
+were restored.
+
+On the next laptop test the lid closed 20 seconds after activation.
+PrepareForSleep was emitted in the same second. Input release preceded
+ACPI suspend. After 121 seconds the helper saw ACPI resume and the
+bridge resumed the retained DRM lease on VT 10 and reacquired ten input
+devices. GNOME Shell, both Dinit instances and the helper kept their PIDs.
+The close fell outside the eight-second window, so the deferred path
+still needs a hardware test.

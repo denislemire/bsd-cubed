@@ -133,6 +133,8 @@ main(int argc, char **argv)
 	    greeter ? 9 : 10, argv[2], &id, &error);
 	g_assert_no_error(error);
 	g_assert_nonnull(owner);
+	g_assert_cmpint(bsd3_native_greeter_at(9), ==, greeter ? 1 : 0);
+	g_assert_cmpint(bsd3_native_greeter_at(10), ==, greeter ? 0 : -EBUSY);
 	gboolean power = !strcmp(argv[3], "power");
 	gboolean shutdown = !strcmp(argv[3], "shutdown");
 	pid_t pid = fork();
