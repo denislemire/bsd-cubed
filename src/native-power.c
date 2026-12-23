@@ -10,6 +10,7 @@
 #include <glib-unix.h>
 #include <gio/gunixfdlist.h>
 #include "native-power.h"
+#include "native-wake.h"
 #include "native-registry.h"
 
 #if !defined(BSD3_NATIVE_TRUSTED) || defined(BSD3_NATIVE_LAB)
@@ -41,6 +42,7 @@ static GDBusConnection *bus;
 static GPtrArray *leases;
 static struct request *pending;
 static gint64 deadline;
+static struct native_wake_wait wake_wait;
 static guint outstanding, timer;
 static guint8 available;
 static gboolean dispatched;
@@ -203,7 +205,10 @@ tick(gpointer unused)
 	}
 	if (!pending)
 		return (G_SOURCE_CONTINUE);
-	if (g_get_monotonic_time() >= deadline) {
+	gint64 now = g_get_monotonic_time();
+	gboolean expired = dispatched && pending->action == BSD3_SLEEP ?
+	    native_wake_remaining(&wake_wait, now / 1000) == 0 : now >= deadline;
+	if (expired) {
 		if (dispatched)
 			disconnect_helper();
 		else
@@ -231,7 +236,11 @@ tick(gpointer unused)
 		disconnect_helper();
 	else {
 		dispatched = TRUE;
-		deadline = g_get_monotonic_time() + 90 * G_USEC_PER_SEC;
+		now = g_get_monotonic_time();
+		if (pending->action == BSD3_SLEEP)
+			wake_wait = native_wake_start(now / 1000, 90000);
+		else
+			deadline = now + 90 * G_USEC_PER_SEC;
 	}
 	return (G_SOURCE_CONTINUE);
 }

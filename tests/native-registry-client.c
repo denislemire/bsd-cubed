@@ -37,6 +37,10 @@ check(const char *id)
 	g_assert_cmpint(sd_session_get_state(id, &state), ==, 0);
 	g_assert_cmpstr(state, ==, vt == 10 ? "active" : "online");
 	g_assert_cmpint(sd_session_is_active(id), ==, vt == 10);
+	g_assert_cmpint(bsd3_native_active_user(getpid(), uid), ==, vt == 10);
+	g_assert_false(bsd3_native_active_user(getpid(), uid + 1));
+	g_assert_false(bsd3_native_active_user(0, uid));
+	g_assert_false(bsd3_native_active_user(1, uid));
 	g_assert_cmpint(sd_session_is_remote(id), ==, 0);
 	g_assert_cmpint(sd_session_is_active("forged"), ==, -ENXIO);
 	g_assert_cmpint(bsd3_seat_can_graphical(seat), ==, 0);

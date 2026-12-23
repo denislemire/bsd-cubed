@@ -68,3 +68,5 @@ __pycache__/
 /native-power-channel-test
 /mock-bsddd-power
 /bsddd-native-power
+
+/bsd3-native-active

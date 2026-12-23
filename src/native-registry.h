@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 #ifndef BSD3_NATIVE_REGISTRY_H
 #define BSD3_NATIVE_REGISTRY_H
+#include <sys/types.h>
 #include <gio/gio.h>
 
 #if defined(BSD3_NATIVE_TRUSTED) && defined(BSD3_NATIVE_LAB)
@@ -23,6 +24,8 @@
 #endif
 #define BSD3_LAB_ROOT "/org/freedesktop/login1"
 
+/* Native client lookup. FALSE includes missing or invalid registry data. */
+gboolean bsd3_native_active_user(pid_t, uid_t);
 gboolean bsd3_native_export(GDBusConnection *, GError **);
 /* Caller owns the returned connection and NULL-terminated child environment.
  * Closing the connection unregisters the entire session. */

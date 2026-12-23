@@ -164,4 +164,55 @@ native registry, trusted display with GNOME Session 51, seatd and
 `make check`. Two host-specific credential cases skipped. Both trial
 binaries were staged in `bsd3-native-20261222` and compared byte for
 byte with the build. The installed launcher's VT probe returned VT 10.
-The running session still uses the older daemon.
+
+After restarting bsddd and GDM with `b71fc9a`, the new login had a live
+root helper and all three power capability queries returned yes. The
+session-only lid setting was reapplied to gsd-power.
+
+UPower reported lid close and reopen. Input release preceded suspend.
+The kernel reported successful button wake about 104 seconds after seat
+disable. The helper logged a devd timeout at wake, before the ACPI resume
+script logged its return. The same helper, daemon and GNOME Shell survived.
+All nine input leases were acquired anew and CanSuspend, CanReboot and
+CanPowerOff still returned yes. No shutdown or restart was exercised.
+
+## Long sleep follow-up
+
+Both the helper’s 60-second devd wait and the daemon’s 90-second reply
+wait could expire while userspace was frozen. After dispatch, each now
+samples monotonic time at least once a second while runnable and discounts
+the part of the longest gap beyond one second. This accommodates one
+sleep of arbitrary length. A scheduling stall can also extend the wait.
+Repeated stalls cannot continually reset it. A time gap never proves
+wake. The helper still requires the ACPI Resume notification and a ready
+selector. The five-second preparation deadline is unchanged.
+
+The packet test simulates the observed gap, eight hours, three days and
+thirty days, including timeout if no reply arrives after userspace resumes.
+Hardware validation of the timing change is pending.
+
+The clean build of tree `e341f6952ab199b31f312ff6c51ae5e467001d2a`
+passed the packet tests, the private power fixture and `make check`.
+Both binaries were installed in the trial and compared with the build.
+The running daemon and helper are still from `b71fc9a`.
+
+## Airwave status after wake
+
+Wi-Fi reassociated and DHCP restored the link within two seconds of
+wake. Both Airwave and the local WireGuard extension read Airwave's
+Snapshot. The service returned NotAuthorized in the native session.
+Airwave submits the original system bus sender to Polkit. The installed
+policy expects an active session, which stock Polkit did not recognize.
+
+For this trial, build `bsd3-native-active` and install it under
+`/usr/local/libexec` before enabling
+`tests/native-trial/power/48-bsd3-airwave.rules` in the Polkit rules
+directory. The unprivileged helper checks Polkit's subject PID and
+account against one native registry snapshot. It requires membership
+in the active non-greeter session. This PID-based check is limited to
+the Airwave read action. It does not pin a process descriptor and must
+not be used to authorize device control or network changes.
+
+The desktop received a completed connection snapshot. An unrelated user
+was refused. The connect action remained denied. Both extensions were
+enabled. Tile rendering and tunnel operations were not verified.

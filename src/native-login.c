@@ -79,6 +79,21 @@ read_snapshot(pid_t pid, struct snapshot *snap)
 	return (*snap->member && !found ? -EPROTO : 0);
 }
 
+/* Bind the subject to the active user row in one validated snapshot. */
+gboolean
+bsd3_native_active_user(pid_t pid, uid_t uid)
+{
+	g_auto(Snapshot) snap = { 0 };
+	if (pid <= 1 || !uid || read_snapshot(pid, &snap) < 0)
+		return (FALSE);
+	for (guint i = 0; i < snap.count; i++) {
+		const struct record *r = &snap.rows[i];
+		if (!strcmp(r->id, snap.member))
+			return (r->uid == uid && r->active && !r->greeter);
+	}
+	return (FALSE);
+}
+
 static int
 copy(const char *text, char **out)
 {

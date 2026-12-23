@@ -15,6 +15,7 @@
 #include <time.h>
 #include <unistd.h>
 #include "native-power.h"
+#include "native-wake.h"
 
 #ifdef BSD3_NATIVE_TEST
 #error Never link the real actuator to the test daemon
@@ -82,6 +83,14 @@ events(void)
 	return (fd);
 }
 
+static int64_t
+monotonic_ms(void)
+{
+	struct timespec now;
+	clock_gettime(CLOCK_MONOTONIC, &now);
+	return ((int64_t)now.tv_sec * 1000 + now.tv_nsec / 1000000);
+}
+
 /* zzz queues the transition. Only a subsequent ACPI Resume is a wake. */
 static bool
 button_sleep(void)
@@ -109,18 +118,19 @@ button_sleep(void)
 		goto done;
 	}
 	struct pollfd p = { .fd = fd, .events = POLLIN };
-	struct timespec start, now;
-	clock_gettime(CLOCK_MONOTONIC, &start);
+	struct native_wake_wait wait = native_wake_start(monotonic_ms(), 60000);
 	for (;;) {
 		char data[1024];
-		clock_gettime(CLOCK_MONOTONIC, &now);
-		int remaining = 60000 - (int)((now.tv_sec - start.tv_sec) * 1000 +
-		    (now.tv_nsec - start.tv_nsec) / 1000000);
-		int ready = remaining > 0 ? poll(&p, 1, remaining) : 0;
-		if (ready < 0 && errno == EINTR)
+		int remaining = native_wake_remaining(&wait, monotonic_ms());
+		if (!remaining) {
+			warnx("native sleep: devd timeout");
+			break;
+		}
+		int ready = poll(&p, 1, remaining < 1000 ? remaining : 1000);
+		if (ready == 0 || (ready < 0 && errno == EINTR))
 			continue;
-		if (ready <= 0) {
-			warnx("native sleep: devd %s", ready ? "poll failed" : "timeout");
+		if (ready < 0) {
+			warn("native sleep: devd poll failed");
 			break;
 		}
 		ssize_t n = recv(fd, data, sizeof(data) - 1, MSG_DONTWAIT);

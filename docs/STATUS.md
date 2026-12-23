@@ -24,11 +24,21 @@ The daemon waited for input release before suspend and logged nine fresh
 input acquisitions after wake. See [the trial notes](native-power.md).
 The maintainer also confirmed repeated console round trips after wake.
 The updated GNOME Session and Settings Daemon power binaries are running.
-Lid suspend is enabled for this session only. UPower saw the lid close
-and reopen, but the laptop stayed awake. The power helper had exited.
-Suspend, restart and power off now report unavailable in the native
-session. The replacement launcher and daemon are staged for a fresh
-session. Idle suspend remains off.
+On the first lid test, UPower saw the lid close and reopen, but the
+power helper had exited and the laptop stayed awake. After restarting
+bsddd and GDM with `b71fc9a`, closing the lid suspended the laptop.
+The kernel confirmed button wake after about 104 seconds. The helper
+timed out waiting for devd but survived. All three power controls
+remained available and nine input devices were reacquired. Lid suspend
+is enabled for this session only. Idle suspend remains off. The revised
+wake timeouts are staged for the next daemon start.
+
+Airwave and the local WireGuard tile both depend on Airwave status.
+In the native trial, a read-only Polkit rule now checks the original
+subject against the active user session in bsddd. The desktop received a
+connected snapshot and an unrelated account was denied. Joining Wi-Fi
+networks remains unavailable through Airwave in this trial. No tunnel
+changes were tested.
 The persistent default is still `bsd3-seatd-56-20261222`.
 
 ## Daily seatd trial, 22 December

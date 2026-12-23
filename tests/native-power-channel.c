@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include "native-power.h"
+#include "native-wake.h"
 
 static unsigned calls;
 
@@ -42,13 +43,42 @@ exercise(const unsigned char *invalid, size_t len)
 	assert(WIFEXITED(status) && WEXITSTATUS(status) == 0);
 }
 
+static void
+test_wake_wait(int budget)
+{
+	struct native_wake_wait wait = native_wake_start(0, budget);
+	for (int t = 1000; t <= 3000; t += 1000)
+		assert(native_wake_remaining(&wait, t) == budget - t);
+	/* Reproduce the 104-second lid sleep before devd delivers Resume. */
+	assert(native_wake_remaining(&wait, 107000) == budget - 4000);
+	assert(native_wake_remaining(&wait, 107050) == budget - 4050);
+	assert(native_wake_remaining(&wait, 211050) == 0);
+
+	/* Hours through a gap beyond the signed 32-bit millisecond range.
+	 * If devd never replies, runnable time must still exhaust the wait. */
+	const int64_t hour = 3600000;
+	const int64_t sleeps[] = { 8 * hour, 72 * hour, 30 * 24 * hour };
+	for (size_t i = 0; i < sizeof(sleeps) / sizeof(sleeps[0]); i++) {
+		wait = native_wake_start(0, budget);
+		assert(native_wake_remaining(&wait, sleeps[i]) == budget - 1000);
+		for (int t = 50; t <= budget - 1000; t += 50)
+			assert(native_wake_remaining(&wait, sleeps[i] + t) == budget - 1000 - t);
+	}
+
+	wait = native_wake_start(0, budget);
+	for (int t = 1000; t <= budget; t += 1000)
+		assert(native_wake_remaining(&wait, t) == budget - t);
+}
+
 int
 main(void)
 {
 	alarm(5);
+	test_wake_wait(60000);
+	test_wake_wait(90000);
 	exercise((unsigned char[]){ BSD3_OFF }, 1);
 	exercise((unsigned char[]){ BSD3_SLEEP | BSD3_REBOOT }, 1);
 	exercise((unsigned char[]){ BSD3_SLEEP, BSD3_SLEEP }, 2);
-	puts("PASS power channel recovery, repeated sleep and invalid commands");
+	puts("PASS power channel recovery, long sleep, wake timeout and invalid commands");
 	return (0);
 }

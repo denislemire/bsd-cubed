@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+/* Airwave submits its original system-bus sender to polkit. Consult
+ * the native login registry only for that subject's status reads. */
+polkit.addRule(function(action, subject) {
+    if (action.id !== "org.freebsd.airwave.read")
+        return;
+    try {
+        if (polkit.spawn(["/usr/local/libexec/bsd3-native-active",
+                          String(subject.pid), subject.user]) === "active\n")
+            return polkit.Result.YES;
+    } catch (error) {
+        // No active membership or no registry.
+    }
+    return polkit.Result.NO;
+});

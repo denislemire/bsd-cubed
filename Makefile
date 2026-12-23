@@ -168,7 +168,7 @@ install: all
 
 clean:
 	rm -f src/native-login1.inc src/native-login1.inc.tmp bsddd-native-power mock-bsddd-power bsd3-power-launch native-power-channel-test
-	rm -f bsddd-native bsd3-native-launch display-login.o native-display.o libbsd3-display-login.a mock-bsddd-native test-native-display test-native-gsm
+	rm -f bsddd-native bsd3-native-active bsd3-native-launch display-login.o native-display.o libbsd3-display-login.a mock-bsddd-native test-native-display test-native-gsm
 	rm -f native-clock.so native-reaper-probe native-login.o libbsd3-native-login.a test-native-registry-client bsddd-native-lab bsd3-native-user-session
 	rm -f bsd3-seatd-launch seatd-smoke bsddd-seatd mock-bsddd-seatd src/login1.inc src/login1.inc.tmp bsddd bsd3ctl bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
 	rm -f test-hardening hardening-preload.so system-bus-path
@@ -223,7 +223,10 @@ native-display.o: src/native-display.c src/native-display.h src/native-registry.
 libbsd3-display-login.a: display-login.o native-display.o vt.o
 	$(AR) rcs $@ display-login.o native-display.o vt.o
 
-native-trial: bsddd-native bsd3-native-launch libbsd3-display-login.a
+bsd3-native-active: src/native-active.c display-login.o src/native-registry.h
+	$(DAEMON_CC) $(NATIVE_FLAGS) -Isrc -o $@ src/native-active.c display-login.o $(BSD3_LIBS)
+
+native-trial: bsddd-native bsd3-native-launch bsd3-native-active libbsd3-display-login.a
 
 test-native-display: tests/native-display.c src/native-display.c src/native-login.c src/native-display.h src/native-registry.h
 	$(DAEMON_CC) $(NATIVE_FLAGS) -DBSD3_NATIVE_TEST -Isrc -o $@ tests/native-display.c src/native-display.c src/native-login.c $(BSD3_LIBS)
@@ -239,7 +242,7 @@ src/native-login1.inc: src/login1.xml Makefile
 	mv $@.tmp $@
 
 NATIVE_POWER = $(NATIVE_COMMON) src/native-power.c
-POWER_HEADERS = $(NATIVE_HEADERS) src/native-power.h
+POWER_HEADERS = $(NATIVE_HEADERS) src/native-power.h src/native-wake.h
 POWER_FLAGS = $(NATIVE_FLAGS) -DBSD3_NATIVE_POWER
 
 bsddd-native-power: $(NATIVE_POWER) $(POWER_HEADERS) src/device-allow.c src/seatd-freebsd.c
@@ -248,12 +251,12 @@ bsddd-native-power: $(NATIVE_POWER) $(POWER_HEADERS) src/device-allow.c src/seat
 mock-bsddd-power: $(NATIVE_POWER) $(POWER_HEADERS) tests/mock-seatd.c
 	$(SEATD_CC) $(POWER_FLAGS) -DBSD3_NATIVE_TEST -o $@ $(NATIVE_POWER) tests/mock-seatd.c $(BSD3_LIBS) -lutil
 
-bsd3-power-launch: src/seatd-launch.c src/native-broker.c src/native-power-channel.c src/native-power.h
+bsd3-power-launch: src/seatd-launch.c src/native-broker.c src/native-power-channel.c src/native-power.h src/native-wake.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(POWER_FLAGS) -DBSD3_POWER_LAUNCH -DBSD3_SEATD_DAEMON='"$(PREFIX)/libexec/bsddd-native-power"' $(LDFLAGS) -o $@ src/seatd-launch.c src/native-broker.c src/native-power-channel.c
 
 native-power-trial: bsd3-power-launch bsddd-native-power
 
-native-power-channel-test: tests/native-power-channel.c src/native-power-channel.c src/native-power.h
+native-power-channel-test: tests/native-power-channel.c src/native-power-channel.c src/native-power.h src/native-wake.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) -Isrc -DBSD3_POWER_LAUNCH $(LDFLAGS) -o $@ tests/native-power-channel.c src/native-power-channel.c
 
 test-power-channel: native-power-channel-test
