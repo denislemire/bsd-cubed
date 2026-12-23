@@ -13,6 +13,7 @@ void seatd_stop(struct seatd_session *);
 gboolean seatd_device(struct seatd_session *, const char *, GVariant *,
     GDBusMethodInvocation *);
 gboolean seatd_switch(struct seatd_session *, guint);
+gboolean seatd_has_input(struct seatd_session *);
 gboolean seatd_enabled(struct seatd_session *);
 
 /* FreeBSD boundary. Path is newly allocated. */

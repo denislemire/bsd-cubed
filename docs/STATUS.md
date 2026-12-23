@@ -11,16 +11,20 @@ in bsddd and seatd. ConsoleKit activation is disabled in that clone.
 The first greeter went dark when the registry dropped its live worker.
 After installing the kqueue fix and restarting bsddd and GDM, the
 maintainer reached GNOME on VT 10. The greeter remained registered on
-VT 9. A fresh boot with the fix and a full VT round trip remain unverified.
+VT 9. A subsequent one-time boot reached the desktop with the fix.
 GDM initially failed to unlock after reauthentication. The retry uses
 a targeted Unlock signal after GDM authentication. With the power trial
 running, GNOME reported Power Off, Restart and Suspend available on VT 10
 and unavailable from the inactive desktop on VT 2. The maintainer confirmed
 a successful screen lock and unlock on the laptop. The same GNOME Shell
-remained registered on VT 10. Suspend and wake still need confirmation.
-See [the trial notes](native-power.md).
-Updated GNOME Session and Settings Daemon power binaries are staged for
-the next login. Automatic idle and lid suspend remain off in this trial.
+remained registered on VT 10. The first manual S0 wake returned to the
+lock screen with an unresponsive keyboard and trackpad. On the next
+native boot the maintainer confirmed a successful manual sleep and wake.
+The daemon waited for input release before suspend and logged nine fresh
+input acquisitions after wake. See [the trial notes](native-power.md).
+The maintainer also confirmed repeated console round trips after wake.
+The updated GNOME Session and Settings Daemon power binaries are running.
+Automatic idle and lid suspend remain off.
 The persistent default is still `bsd3-seatd-56-20261222`.
 
 ## Daily seatd trial, 22 December

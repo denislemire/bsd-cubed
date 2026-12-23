@@ -152,6 +152,8 @@ discard(struct request *r)
 static void
 finish(gboolean ok)
 {
+	if (pending->action == BSD3_SLEEP)
+		native_sleep_end(pending->session);
 	if (!ok || pending->action == BSD3_SLEEP)
 		notify(FALSE);
 	if (ok)
@@ -209,8 +211,11 @@ tick(gpointer unused)
 		finish(FALSE);
 		return (G_SOURCE_CONTINUE);
 	}
-	if (pending->action == BSD3_SLEEP && !locked)
-		return (G_SOURCE_CONTINUE);
+	if (pending->action == BSD3_SLEEP) {
+		if (!locked || !native_sleep_prepare(id))
+			return (G_SOURCE_CONTINUE);
+		g_printerr("native sleep: input released, dispatching suspend\n");
+	}
 	if (send(channel, &pending->action, 1, MSG_DONTWAIT | MSG_NOSIGNAL) != 1)
 		disconnect_helper();
 	else {

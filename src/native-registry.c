@@ -35,7 +35,7 @@ struct native_session {
 	pid_t leader;
 	int exit_queue;
 	uid_t uid, worker_uid;
-	gboolean greeter, active, locked;
+	gboolean greeter, active, locked, sleeping;
 	int jail;
 	guint vt;
 	guint64 created;
@@ -248,6 +248,30 @@ remove_session(GHashTableIter *it, struct native_session *s)
 }
 
 static gboolean
+session_active(struct native_session *s, guint vt)
+{
+	return (!s->sleeping && vt == s->vt && (!s->seat || seatd_enabled(s->seat)));
+}
+
+static void
+update_activity(struct native_session *s, guint vt)
+{
+	gboolean active = session_active(s, vt);
+	if (active == s->active)
+		return;
+	s->active = active;
+	g_autofree char *path = g_strconcat(SESSION, s->id, NULL);
+	GVariantBuilder changed;
+	g_variant_builder_init(&changed, G_VARIANT_TYPE_VARDICT);
+	g_variant_builder_add(&changed, "{sv}", "Active", g_variant_new_boolean(s->active));
+	g_variant_builder_add(&changed, "{sv}", "State",
+	    g_variant_new_string(s->active ? "active" : "online"));
+	g_dbus_connection_emit_signal(bus, NULL, path,
+	    "org.freedesktop.DBus.Properties", "PropertiesChanged",
+	    g_variant_new("(sa{sv}as)", LOGIN ".Session", &changed, NULL), NULL);
+}
+
+static gboolean
 expire(gpointer data)
 {
 	GHashTableIter it;
@@ -261,18 +285,7 @@ expire(gpointer data)
 			remove_session(&it, s);
 			continue;
 		}
-		if (s->active == (vt == s->vt))
-			continue;
-		s->active = vt == s->vt;
-		g_autofree char *path = g_strconcat(SESSION, s->id, NULL);
-		GVariantBuilder changed;
-		g_variant_builder_init(&changed, G_VARIANT_TYPE_VARDICT);
-		g_variant_builder_add(&changed, "{sv}", "Active", g_variant_new_boolean(s->active));
-		g_variant_builder_add(&changed, "{sv}", "State",
-		    g_variant_new_string(s->active ? "active" : "online"));
-		g_dbus_connection_emit_signal(bus, NULL, path,
-		    "org.freedesktop.DBus.Properties", "PropertiesChanged",
-		    g_variant_new("(sa{sv}as)", LOGIN ".Session", &changed, NULL), NULL);
+		update_activity(s, vt);
 	}
 	return (G_SOURCE_CONTINUE);
 }
@@ -366,7 +379,7 @@ registry_call(GDBusConnection *connection, const char *sender,
 		s = g_hash_table_lookup(sessions, id);
 		if (!display_manager(sender) || !s || !live(s) ||
 		    !s->controller || caller(s->controller) != s ||
-		    !seatd_enabled(s->seat) || seatd_current_vt() != s->vt) {
+		    !session_active(s, seatd_current_vt())) {
 			reject(call, "Active display and root GDM owner required");
 			return;
 		}
@@ -406,7 +419,7 @@ registry_call(GDBusConnection *connection, const char *sender,
 			if (s == own)
 				id = s->id;
 			g_variant_builder_add(&rows, "(suubtb)", s->id, (guint)s->uid,
-			    s->vt, active == s->vt, s->created, s->greeter);
+			    s->vt, session_active(s, active), s->created, s->greeter);
 		}
 		g_dbus_method_invocation_return_value(call,
 		    g_variant_new("(sa(suubtb))", id, &rows));
@@ -532,6 +545,36 @@ lookup(const char *id)
 	return (s && live(s) ? s : NULL);
 }
 
+#ifdef BSD3_NATIVE_POWER
+/* The kernel can switch away and back entirely between VT polls. Make
+ * Mutter suspend libinput before userspace freezes. Keep DRM leased. */
+gboolean
+native_sleep_prepare(const char *id)
+{
+	struct native_session *s = lookup(id);
+	if (!s || !s->seat || !seatd_enabled(s->seat))
+		return (FALSE);
+	if (!s->sleeping) {
+		s->sleeping = TRUE;
+		update_activity(s, seatd_current_vt());
+		g_printerr("native sleep: requested input release\n");
+		return (FALSE);
+	}
+	return (!seatd_has_input(s->seat));
+}
+
+void
+native_sleep_end(const char *id)
+{
+	struct native_session *s = sessions ? lookup(id) : NULL;
+	if (s && s->sleeping) {
+		s->sleeping = FALSE;
+		update_activity(s, seatd_current_vt());
+		g_printerr("native sleep: handoff ended, active=%d\n", s->active);
+	}
+}
+#endif
+
 int
 sd_pid_get_session(pid_t pid, char **out)
 {
@@ -573,7 +616,7 @@ int
 sd_session_is_active(const char *id)
 {
 	struct native_session *s = lookup(id);
-	return (!s ? -ENXIO : s->vt == seatd_current_vt());
+	return (!s ? -ENXIO : session_active(s, seatd_current_vt()));
 }
 
 static int
@@ -684,7 +727,7 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 	if (!strcmp(method, "TakeControl")) {
 		gboolean force;
 		g_variant_get(args, "(b)", &force);
-		if (force || s->vt != seatd_current_vt()) {
+		if (force || s->sleeping || s->vt != seatd_current_vt()) {
 			reject(call, "Active controller required, no forced takeover");
 			return;
 		}
@@ -707,6 +750,9 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 		}
 	} else if (g_strcmp0(sender, s->controller)) {
 		reject(call, "Controller connection required");
+		return;
+	} else if (s->sleeping && !strcmp(method, "TakeDevice")) {
+		reject(call, "Session preparing for sleep");
 		return;
 	} else if (!strcmp(method, "ReleaseControl")) {
 		drop_control(s);

@@ -67,6 +67,15 @@ seatd_enabled(struct seatd_session *s)
 	return (s->enabled && !s->invalid && !s->disable);
 }
 
+gboolean
+seatd_has_input(struct seatd_session *s)
+{
+	for (guint i = 0; i < s->leases->len; i++)
+		if (!g_array_index(s->leases, struct lease, i).drm)
+			return (TRUE);
+	return (FALSE);
+}
+
 static gboolean
 seatd_active(struct seatd_session *s)
 {

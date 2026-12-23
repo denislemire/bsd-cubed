@@ -110,6 +110,36 @@ def client(session):
     loop = GLib.MainLoop()
     errors = []
 
+    # The simulated VT never changes. Require an explicit activity cycle,
+    # with DRM retained, even when the broker replies immediately.
+    activity = []
+
+    def take_input():
+        fd, paused = control.TakeDevice(0, 1)
+        with os.fdopen(fd.take(), "rb") as stream:
+            assert not paused and stream.read(1) == b"T"
+
+    def changed(interface, values, invalidated):
+        if interface != NAME + ".Session" or "Active" not in values:
+            return
+        active = bool(values["Active"])
+        assert values["State"] == ("active" if active else "online")
+        if not active:
+            assert not policy.Authenticate(session)
+            if release:
+                control.ReleaseDevice(0, 1)
+                denied(control.TakeDevice, 0, 1)
+        elif release:
+            take_input()
+        activity.append(active)
+
+    drm, paused = control.TakeDevice(2, 1)
+    assert not paused
+    take_input()
+    bus.add_signal_receiver(changed, "PropertiesChanged",
+                            "org.freedesktop.DBus.Properties", NAME,
+                            ROOT + "/session/" + session)
+
     def prepare(start, sleep):
         events.append((sleep, bool(start)))
         if start:
@@ -119,15 +149,25 @@ def client(session):
 
     manager.connect_to_signal("PrepareForShutdown", lambda v: prepare(v, False))
     manager.connect_to_signal("PrepareForSleep", lambda v: prepare(v, True))
-    for method, sleep in [(manager.Reboot, False), (manager.Suspend, True),
-                          (manager.PowerOff, False)]:
+    for method, sleep, release in [(manager.Reboot, False, True),
+                                   (manager.Suspend, True, False),
+                                   (manager.Suspend, True, True),
+                                   (manager.PowerOff, False, True)]:
         delay = manager.Inhibit("sleep" if sleep else "shutdown",
                                 "test", "prepare", "delay").take()
         method(False, reply_handler=loop.quit,
                error_handler=lambda e: (errors.append(e), loop.quit()), timeout=8)
         loop.run()
+        if not release:
+            assert len(errors) == 1 and errors.pop().get_dbus_name() == (
+                "org.freedesktop.DBus.Error.Failed")
         assert not errors, errors
-    assert events == [(False, True), (True, True), (True, False), (False, True)], events
+    assert activity == [False, True] * 2, activity
+    assert events == [(False, True)] + [(True, True), (True, False)] * 2 + [
+        (False, True)], events
+    control.ReleaseDevice(0, 1)
+    control.ReleaseDevice(2, 1)
+    os.close(drm.take())
 
 
 def run():

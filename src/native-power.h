@@ -16,6 +16,10 @@ void bsd3_power_broker(int, int);
 /* Registry and transaction state are confined to the daemon main context.
  * Caller owns the returned session id. NULL means denied. */
 char *native_power_session(const char *, gboolean *);
+/* Begin or continue the handoff. FALSE means wait for input release.
+ * Always end the handoff on completion or cancellation. */
+gboolean native_sleep_prepare(const char *);
+void native_sleep_end(const char *);
 gboolean native_power_start(GDBusConnection *);
 void native_power_stop(void);
 void native_power_call(GDBusMethodInvocation *);
