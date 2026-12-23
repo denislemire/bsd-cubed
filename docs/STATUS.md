@@ -3,6 +3,43 @@
 Updated 22 December 2026. Dated notes in this directory are older lab
 scribbles. This page and the root README are the current story.
 
+## Native registry boot trial, 22 December
+
+A [one-boot experiment](native-sessions.md#trusted-display-trial-22-december-2026)
+in `bsd3-native-20261222` uses GDM/PAM enrollment, native session tracking
+in bsddd and seatd. ConsoleKit activation is disabled in that clone.
+The first greeter went dark when the registry dropped its live worker.
+After installing the kqueue fix and restarting bsddd and GDM, the
+maintainer reached GNOME on VT 10. The greeter remained registered on
+VT 9. A subsequent one-time boot reached the desktop with the fix.
+GDM initially failed to unlock after reauthentication. The retry uses
+a targeted Unlock signal after GDM authentication. With the power trial
+running, GNOME reported Power Off, Restart and Suspend available on VT 10
+and unavailable from the inactive desktop on VT 2. The maintainer confirmed
+a successful screen lock and unlock on the laptop. The same GNOME Shell
+remained registered on VT 10. The first manual S0 wake returned to the
+lock screen with an unresponsive keyboard and trackpad. On the next
+native boot the maintainer confirmed a successful manual sleep and wake.
+The daemon waited for input release before suspend and logged nine fresh
+input acquisitions after wake. See [the trial notes](native-power.md).
+The maintainer also confirmed repeated console round trips after wake.
+The updated GNOME Session and Settings Daemon power binaries are running.
+On the first lid test, UPower saw the lid close and reopen, but the
+power helper had exited and the laptop stayed awake. After restarting
+bsddd and GDM with `b71fc9a`, closing the lid suspended the laptop.
+The kernel confirmed button wake after about 104 seconds. The helper
+timed out waiting for devd but survived. All three power controls
+remained available and nine input devices were reacquired. Lid suspend
+is enabled for this session only. Idle suspend remains off. The revised
+wake timeouts are staged for the next daemon start.
+
+Airwave and the local WireGuard tile both depend on Airwave status.
+In the native trial, a read-only Polkit rule now checks the original
+subject against the active user session in bsddd. The desktop received a
+connected snapshot and an unrelated account was denied. Joining Wi-Fi
+networks remains unavailable through Airwave in this trial. No tunnel
+changes were tested.
+
 ## Packaged seatd candidate, 22 December
 
 The clean one-time boot of `bsd3-seatd-05d21d5` reached GNOME Shell on

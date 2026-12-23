@@ -1,0 +1,44 @@
+--- a/plugins/power/gsd-power-manager.c
++++ b/plugins/power/gsd-power-manager.c
+@@ -1444 +1444,2 @@
+-                action_suspend (manager);
++                if (g_strcmp0 (g_getenv ("BSD3_BUTTON_IDLE"), "1") == 0)
++                        action_suspend (manager);
+@@ -1675,2 +1676,3 @@
+-        if (suspend_on_lid_close (manager)) {
+-                gboolean is_inhibited;
++        if (manager->session_is_active && suspend_on_lid_close (manager) &&
++            manager->inhibit_lid_switch_timer_id == 0) {
++                gboolean is_inhibited = TRUE;
+@@ -1685,0 +1688,2 @@
++                } else if (g_strcmp0 (g_getenv ("BSD3_BUTTON_LID"), "1") == 0) {
++                        action_suspend (manager);
+@@ -1691,4 +1695 @@
+-logind_proxy_changed_cb (GDBusProxy *proxy,
+-                         GVariant   *changed_properties,
+-                         GStrv       invalidated_properties,
+-                         gpointer    user_data)
++bsd3_lid_changed (UpClient *client, GParamSpec *pspec, GsdPowerManager *manager)
+@@ -1696,9 +1697,2 @@
+-        GsdPowerManager *manager = user_data;
+-        g_autoptr(GVariant) lid_closed = NULL;
+-        gboolean tmp;
+-
+-        lid_closed = g_dbus_proxy_get_cached_property (proxy, "LidClosed");
+-        if (lid_closed == NULL)
+-            return;
+-
+-        tmp = g_variant_get_boolean (lid_closed);
++        gboolean tmp = up_client_get_lid_is_present (client) &&
++                       up_client_get_lid_is_closed (client);
+@@ -3158 +3151,0 @@
+-        g_autoptr(GVariant) variant = NULL;
+@@ -3167,5 +3160,3 @@
+-        variant = g_dbus_proxy_get_cached_property (manager->logind_proxy,
+-                                                    "LidClosed");
+-        manager->lid_is_closed = variant ? g_variant_get_boolean (variant) : FALSE;
+-        g_signal_connect (manager->logind_proxy, "g-properties-changed",
+-                          G_CALLBACK (logind_proxy_changed_cb), manager);
++        manager->lid_is_closed = up_client_get_lid_is_closed (manager->up_client);
++        g_signal_connect (manager->up_client, "notify::lid-is-closed",
++                          G_CALLBACK (bsd3_lid_changed), manager);

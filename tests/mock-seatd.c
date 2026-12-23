@@ -5,17 +5,33 @@
 #include <unistd.h>
 #include "seatd.h"
 
+#if defined(BSD3_NATIVE_LAB) || defined(BSD3_NATIVE_TEST)
+#include "hardening.h"
+
+/* Only the two pipe-backed fixtures have identities in the private lab. */
+bool
+bsd3_cdev_allowed(unsigned int maj, unsigned int min)
+{
+	return ((maj == 0 || maj == 2) && min == 1);
+}
+#endif
+
 struct libseat {
 	int events[2];
 	const struct libseat_seat_listener *listener;
 	void *data;
 	gboolean resumed, opened, drm;
+#ifdef BSD3_NATIVE_TEST
+	guint restore;
+#endif
 };
+
+static guint current = 10;
 
 guint
 seatd_current_vt(void)
 {
-	return (10);
+	return (current);
 }
 
 char *
@@ -98,9 +114,25 @@ libseat_close_device(struct libseat *s, int id)
 	return (0);
 }
 
+#ifdef BSD3_NATIVE_TEST
+static gboolean
+restore_vt(gpointer data)
+{
+	struct libseat *s = data;
+	s->restore = 0;
+	current = 10;
+	g_assert_cmpint(write(s->events[1], "E", 1), ==, 1);
+	return (G_SOURCE_REMOVE);
+}
+#endif
+
 int
 libseat_switch_session(struct libseat *s, int vt)
 {
+#ifdef BSD3_NATIVE_TEST
+	if (vt == 2)
+		current = 2;
+#endif
 	return (write(s->events[1], vt == 2 ? "D" : "X", 1) == 1 ? 0 : -1);
 }
 
@@ -108,7 +140,12 @@ int
 libseat_disable_seat(struct libseat *s)
 {
 	g_assert_false(s->opened);
+#ifdef BSD3_NATIVE_TEST
+	s->restore = g_timeout_add(800, restore_vt, s);
+	return (0);
+#else
 	return (write(s->events[1], "E", 1) == 1 ? 0 : -1);
+#endif
 }
 
 int
@@ -131,6 +168,11 @@ libseat_dispatch(struct libseat *s, int timeout)
 int
 libseat_close_seat(struct libseat *s)
 {
+#ifdef BSD3_NATIVE_TEST
+	if (s->restore)
+		g_source_remove(s->restore);
+	current = 10;
+#endif
 	close(s->events[0]);
 	close(s->events[1]);
 	g_free(s);

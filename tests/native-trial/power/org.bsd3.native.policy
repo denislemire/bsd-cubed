@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: BSD-2-Clause -->
+<policyconfig>
+  <vendor>BSD cubed native trial</vendor>
+  <action id="org.bsd3.native.power">
+    <description>Request a native desktop power transition</description>
+    <message>Power control requires an active local operator</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>no</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:_bsddd</annotate>
+  </action>
+  <action id="org.bsd3.native.inhibit">
+    <description>Inhibit a native desktop power transition</description>
+    <message>Power inhibition requires an active local operator</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>no</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:_bsddd</annotate>
+  </action>
+</policyconfig>

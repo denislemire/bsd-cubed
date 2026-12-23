@@ -1,0 +1,41 @@
+--- a/js/misc/loginManager.js
++++ b/js/misc/loginManager.js
+@@ -17,4 +16,0 @@
+-const ConsoleKitManagerIface = loadInterfaceXML('org.freedesktop.ConsoleKit.Manager');
+-const ConsoleKitSessionIface = loadInterfaceXML('org.freedesktop.ConsoleKit.Session');
+-const ConsoleKitManager = Gio.DBusProxy.makeProxyWrapper(ConsoleKitManagerIface);
+-const ConsoleKitSession = Gio.DBusProxy.makeProxyWrapper(ConsoleKitSessionIface);
+@@ -22,0 +19 @@
++
+@@ -101 +98 @@
+- * An abstraction over systemd/logind and ConsoleKit.
++ * An abstraction over systemd/logind and BSD³.
+@@ -110 +107 @@
+-            _loginManager = new LoginManagerConsoleKit();
++            _loginManager = new LoginManagerBSD3();
+@@ -116 +113 @@
+-class LoginManagerConsoleKit extends Signals.EventEmitter {
++class LoginManagerBSD3 extends Signals.EventEmitter {
+@@ -120,3 +117,3 @@
+-        this._proxy = new ConsoleKitManager(Gio.DBus.system,
+-            'org.freedesktop.ConsoleKit',
+-            '/org/freedesktop/ConsoleKit/Manager');
++        this._proxy = new SystemdLoginManager(Gio.DBus.system,
++            'org.freedesktop.login1',
++            '/org/freedesktop/login1');
+@@ -132,3 +129,3 @@
+-            const [objectPath] = await this._proxy.GetCurrentSessionAsync();
+-            this._currentSession = new ConsoleKitSession(Gio.DBus.system,
+-                'org.freedesktop.ConsoleKit', objectPath);
++            const [objectPath] = await this._proxy.GetSessionAsync(GLib.getenv('XDG_SESSION_ID'));
++            this._currentSession = new SystemdLoginSession(Gio.DBus.system,
++                'org.freedesktop.login1', objectPath);
+@@ -142 +139 @@
+-    // ConsoleKit has no per-user aggregate idle-state object. Do not
++    // BSD³ has no per-user aggregate idle-state object. Do not
+@@ -153 +150 @@
+-        throw new Error('Boot-loader menu selection is unsupported by ConsoleKit');
++        throw new Error('Boot-loader menu selection is unsupported by BSD³');
+@@ -180 +177 @@
+-        return new ConsoleKitSession(Gio.DBus.system, 'org.freedesktop.ConsoleKit', objectPath);
++        return new SystemdLoginSession(Gio.DBus.system, 'org.freedesktop.login1', objectPath);

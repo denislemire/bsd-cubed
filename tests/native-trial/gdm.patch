@@ -1,0 +1,25 @@
+--- a/daemon/gdm-session-worker.c
++++ b/daemon/gdm-session-worker.c
+@@ -58,0 +59 @@
++#include <native-display.h>
+@@ -2249 +2249,0 @@
+-        g_autofree char *cookie = NULL, *runtime_dir = NULL;
+@@ -2296,4 +2296,3 @@
+-        worker->ck_connection = bsd3_open_display_session (worker->uid, worker->service,
+-                worker->display_device, worker->session_vt,
+-                g_strcmp0 (worker->service, "gdm-launch-environment") == 0,
+-                &cookie, &session_id, &runtime_dir, error);
++        worker->ck_connection = bsd3_open_native_display (worker->uid, worker->service,
++                worker->session_tty_fd, worker->session_vt,
++                pam_getenv (worker->pam_handle, "XDG_RUNTIME_DIR"), &session_id, error);
+@@ -2307 +2305,0 @@
+-        gdm_session_worker_set_environment_variable (worker, "XDG_SESSION_COOKIE", cookie);
+@@ -2309 +2306,0 @@
+-        gdm_session_worker_set_environment_variable (worker, "XDG_RUNTIME_DIR", runtime_dir);
+--- a/meson.build
++++ b/meson.build
+@@ -85,2 +85,2 @@
+-  if not cc.has_function('bsd3_open_display_session',
+-                         prefix: '#include <bsd3/greeter-session.h>',
++  if not cc.has_function('bsd3_open_native_display',
++                         prefix: '#include <native-display.h>',

@@ -13,7 +13,13 @@
 #include "discovery.h"
 #include "bsd3/sd-login.h"
 #include "control.h"
+#include "native-registry.h"
+#ifdef BSD3_NATIVE_POWER
+#include "native-power.h"
+#endif
+#ifndef BSD3_NATIVE
 #include "power.h"
+#endif
 #include "seats.h"
 #ifdef BSD3_SEATD
 #include "seatd.h"
@@ -28,7 +34,11 @@ static GMainLoop *loop;
 static GDBusNodeInfo *schema;
 static int exit_status;
 static const char xml[] =
+#ifdef BSD3_NATIVE_TRUSTED
+#include "native-login1.inc"
+#else
 #include "login1.inc"
+#endif
     ;
 
 static void
@@ -194,6 +204,7 @@ discover(GDBusMethodInvocation *invocation)
 	free(id);
 }
 
+#ifndef BSD3_NATIVE
 static gint discovery_count;
 
 static void
@@ -212,13 +223,13 @@ discovery_worker(
 	g_task_return_boolean(task, TRUE);
 }
 
+#endif
+
 static void
 manager_call(GDBusConnection *bus, const char *sender, const char *path,
     const char *iface, const char *method, GVariant *parameters,
     GDBusMethodInvocation *invocation, gpointer data)
 {
-	GTask *task;
-
 	(void)bus;
 	(void)sender;
 	(void)path;
@@ -226,6 +237,28 @@ manager_call(GDBusConnection *bus, const char *sender, const char *path,
 	(void)method;
 	(void)parameters;
 	(void)data;
+#ifdef BSD3_NATIVE
+	/* The registry and its device leases live on this main context. */
+#ifdef BSD3_NATIVE_POWER
+	if (!g_str_has_prefix(method, "Get") && !g_str_has_prefix(method, "List")) {
+		native_power_call(invocation);
+		return;
+	}
+#else
+	if (g_str_has_prefix(method, "Can")) {
+		g_dbus_method_invocation_return_value(invocation,
+		    g_variant_new("(s)", "na"));
+		return;
+	}
+	if (!g_str_has_prefix(method, "Get") && !g_str_has_prefix(method, "List")) {
+		g_dbus_method_invocation_return_error_literal(invocation,
+		    G_DBUS_ERROR, G_DBUS_ERROR_NOT_SUPPORTED, "No native power backend");
+		return;
+	}
+#endif
+	discover(invocation);
+#else
+	GTask *task;
 	if (bsd3_power_call(invocation))
 		return;
 	/* Keep the main loop available for revocation and client death. */
@@ -240,6 +273,7 @@ manager_call(GDBusConnection *bus, const char *sender, const char *path,
 	g_task_set_task_data(task, invocation, NULL);
 	g_task_run_in_thread(task, discovery_worker);
 	g_object_unref(task);
+#endif
 }
 
 static GVariant *
@@ -257,7 +291,7 @@ property(GDBusConnection *bus, const char *sender, const char *path,
 	(void)data;
 	if (id == NULL || sd_session_get_uid(++id, &uid) < 0) {
 		g_set_error_literal(error, G_DBUS_ERROR,
-		    G_DBUS_ERROR_UNKNOWN_OBJECT, "No such ConsoleKit session");
+		    G_DBUS_ERROR_UNKNOWN_OBJECT, "No such session");
 		return (NULL);
 	}
 	if (strcmp(name, "Id") == 0)
@@ -409,7 +443,25 @@ bus_ready(GDBusConnection *bus, const char *name, gpointer data)
 	(void)name;
 	(void)data;
 	bsd3_controls_start(bus);
+#ifdef BSD3_NATIVE_POWER
+	if (!native_power_start(bus)) {
+		g_printerr("Native power channel unavailable\n");
+		exit_status = 1;
+		g_main_loop_quit(loop);
+		return;
+	}
+#endif
+#ifdef BSD3_NATIVE
+	if (!bsd3_native_export(bus, &error)) {
+		g_printerr("Native registry: %s\n", error->message);
+		g_error_free(error);
+		exit_status = 1;
+		g_main_loop_quit(loop);
+		return;
+	}
+#else
 	bsd3_power_start(bus);
+#endif
 	if (g_dbus_connection_register_object(bus, ROOT, schema->interfaces[0],
 	        &manager_vtable, NULL, NULL, &error) == 0 ||
 	    g_dbus_connection_register_subtree(bus, SESSION, &subtree,
@@ -464,6 +516,7 @@ ignore_bus_override(void)
 	g_unsetenv("DBUS_SYSTEM_BUS_ADDRESS");
 }
 
+#ifndef BSD3_NATIVE
 static int
 probe(void)
 {
@@ -490,6 +543,8 @@ probe(void)
 	return (0);
 }
 
+#endif
+#if !defined(BSD3_NATIVE) || (defined(BSD3_NATIVE_TRUSTED) && !defined(BSD3_NATIVE_TEST))
 /* A service readiness check, not a claim that a desktop/session is usable. */
 static int
 check_owner(const char *text)
@@ -534,6 +589,8 @@ failed:
 	return (1);
 }
 
+#endif
+#ifndef BSD3_NATIVE
 static void
 usage(void)
 {
@@ -542,12 +599,16 @@ usage(void)
 	    "[--power-group NAME | --power-group-file PATH] | --check-owner PID\n");
 }
 
+#endif
+
 int
 main(int argc, char **argv)
 {
 	GError *error = NULL;
 	guint owner;
+#ifndef BSD3_NATIVE
 	const char *power_group = NULL, *power_file = NULL;
+#endif
 #ifdef BSD3_SEATD
 	/* Before creating any threads, disallow fallback to our own login1. */
 	g_unsetenv("SEATD_SOCK");
@@ -555,6 +616,23 @@ main(int argc, char **argv)
 		return (1);
 #endif
 	ignore_bus_override();
+#if defined(BSD3_NATIVE_TRUSTED) && !defined(BSD3_NATIVE_TEST)
+	if (argc == 3 && !strcmp(argv[1], "--check-owner"))
+		return (check_owner(argv[2]));
+	if (argc == 2 && !strcmp(argv[1], "--check-vt")) {
+		guint vt = seatd_current_vt();
+		g_print("Native active VT %u\n", vt);
+		return (vt == 0);
+	}
+	if (argc != 2 || strcmp(argv[1], "--foreground") ||
+	    getuid() != 829 || geteuid() != 829 || !seatd_current_vt())
+		return (64);
+#elif defined(BSD3_NATIVE)
+	if (argc != 2 || strcmp(argv[1], "--private-lab") ||
+	    getuid() == 0 || getuid() != geteuid() ||
+	    !g_getenv("DBUS_SESSION_BUS_ADDRESS"))
+		return (64);
+#else
 #ifdef BSD3_SEATD
 	if (argc == 2 && strcmp(argv[1], "--check-vt") == 0) {
 		guint vt = seatd_current_vt();
@@ -591,6 +669,7 @@ main(int argc, char **argv)
 		g_printerr("bsddd: invalid power group file\n");
 		return (64);
 	}
+#endif
 	schema = g_dbus_node_info_new_for_xml(xml, &error);
 	if (schema == NULL) {
 		g_printerr("bsddd: %s\n", error->message);
@@ -600,10 +679,17 @@ main(int argc, char **argv)
 	loop = g_main_loop_new(NULL, FALSE);
 	g_unix_signal_add(SIGINT, stop, NULL);
 	g_unix_signal_add(SIGTERM, stop, NULL);
+#ifdef BSD3_NATIVE
+	owner = g_bus_own_name(BSD3_NATIVE_BUS, BSD3_LAB_NAME,
+#else
 	owner = g_bus_own_name(G_BUS_TYPE_SYSTEM, LOGIN,
+#endif
 	    G_BUS_NAME_OWNER_FLAGS_DO_NOT_QUEUE, bus_ready, name_ready,
 	    name_lost, NULL, NULL);
 	g_main_loop_run(loop);
+#ifdef BSD3_NATIVE_POWER
+	native_power_stop();
+#endif
 	bsd3_controls_stop();
 	g_bus_unown_name(owner);
 	g_main_loop_unref(loop);

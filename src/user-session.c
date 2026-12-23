@@ -19,6 +19,11 @@
 #include <time.h>
 #include <unistd.h>
 
+#ifdef BSD3_NATIVE_LAB
+#include "native-registry.h"
+
+#endif
+
 #ifndef BSD3_DINIT
 #define BSD3_DINIT "/usr/local/sbin/dinit"
 #endif
@@ -48,6 +53,10 @@ main(int argc, char **argv)
 	int child_done = 0, probe_done = 0, start_ok = 0, stopping = 0,
 	    forced = 0;
 	char ready_number[32];
+#ifdef BSD3_NATIVE_LAB
+	g_autoptr(GDBusConnection) registration = NULL;
+	g_auto(GStrv) environment = NULL;
+#endif
 
 	if (argc != 3 || argv[1][0] != '/' || argv[2][0] == '-' || !*argv[2]) {
 		fprintf(stderr,
@@ -106,6 +115,11 @@ main(int argc, char **argv)
 	sigaction(SIGINT, &action, NULL);
 	sigaction(SIGHUP, &action, NULL);
 	sigaction(SIGCHLD, &action, NULL);
+#ifdef BSD3_NATIVE_LAB
+	registration = bsd3_lab_register(&environment);
+	if (!registration)
+		goto cleanup;
+#endif
 	if (pipe(ready) < 0) {
 		perror("bsd3-user-session: readiness pipe");
 		goto cleanup;
@@ -116,9 +130,15 @@ main(int argc, char **argv)
 	if (child == 0) {
 		close(ready[0]);
 		sigprocmask(SIG_SETMASK, &old, NULL);
+#ifdef BSD3_NATIVE_LAB
+		execle(BSD3_DINIT, BSD3_DINIT, "--user", "--container",
+		    "--services-dir", argv[1], "--socket-path", socket,
+		    "--ready-fd", ready_number, argv[2], (char *)NULL, environment);
+#else
 		execl(BSD3_DINIT, BSD3_DINIT, "--user", "--container",
 		    "--services-dir", argv[1], "--socket-path", socket,
 		    "--ready-fd", ready_number, argv[2], (char *)NULL);
+#endif
 		perror("bsd3-user-session: dinit");
 		_exit(127);
 	}
@@ -157,6 +177,10 @@ main(int argc, char **argv)
 	while (!child_done || !probe_done) {
 		struct timespec delay = { 0, 100000000 };
 		clock_gettime(CLOCK_MONOTONIC, &now);
+#ifdef BSD3_NATIVE_LAB
+		if (!stopping && bsd3_lab_lost(registration))
+			requested_signal = SIGTERM;
+#endif
 		if (requested_signal) {
 			/* HUP also means end this login; never reload arbitrary services. */
 			if (!child_done)
