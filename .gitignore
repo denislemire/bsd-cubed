@@ -41,3 +41,8 @@
 /packaging/freebsd/*/work/
 
 __pycache__/
+
+/bsddd-seatd
+/mock-bsddd-seatd
+/seatd-smoke
+/bsd3-seatd-launch

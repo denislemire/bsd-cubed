@@ -1745,6 +1745,95 @@ test_power_authorization(void)
 	g_free(foreign);
 }
 
+/* Wait for asynchronous controller teardown without assuming callback order. */
+static void
+seatd_reacquire(GDBusConnection *client)
+{
+	for (int i = 0; i < 100; i++) {
+		GError *error = NULL;
+		GVariant *reply = g_dbus_connection_call_sync(client,
+		    "org.freedesktop.login1", "/org/freedesktop/login1/session/Session6",
+		    "org.freedesktop.login1.Session", "TakeControl", g_variant_new("(b)", FALSE),
+		    G_VARIANT_TYPE("()"), 0, 3000, NULL, &error);
+		if (reply) {
+			g_variant_unref(reply);
+			return;
+		}
+		g_autofree char *remote = g_dbus_error_get_remote_error(error);
+		g_assert_cmpstr(remote, ==, "org.freedesktop.login1.SessionBusy");
+		g_error_free(error);
+		g_usleep(20000);
+	}
+	g_error("Controller was never released");
+}
+
+static void
+test_seatd(void)
+{
+	const char *denied = "org.freedesktop.DBus.Error.AccessDenied";
+	const char *failed = "org.freedesktop.DBus.Error.Failed";
+	GDBusConnection *client = client_connection(), *other = client_connection();
+	struct signal_capture *capture = start_capture(client);
+	struct signal_capture *observer = start_capture(other);
+	GUnixFDList *fds = NULL;
+	GVariant *r;
+	guint takes, releases, active;
+
+	mode("control"); /* Session6 has no VT. */
+	control(client, "Session6", "TakeControl", FALSE, failed);
+	mode("wrong-vt");
+	control(client, "Session6", "TakeControl", FALSE, failed);
+	mode("seatd");
+	emit_test("EmitActive", g_variant_new("(b)", FALSE));
+	control(client, "Session6", "TakeControl", FALSE, failed);
+	emit_test("EmitActive", g_variant_new("(b)", TRUE));
+	control(client, "Session6", "TakeControl", FALSE, NULL);
+	control(other, "Session6", "TakeControl", FALSE,
+	    "org.freedesktop.login1.SessionBusy");
+	r = call(CK, MANAGER, "org.bsd3.Test", "GetCounters", NULL, "(uuu)");
+	g_variant_get(r, "(uuu)", &takes, &releases, &active);
+	g_assert_cmpuint(takes, ==, 0);
+	g_assert_cmpuint(active, ==, 0);
+	g_variant_unref(r);
+	(void)device_request(other, "TakeDevice", 0, 1, &fds, denied);
+	(void)device_request(client, "TakeDevice", 1, 1, &fds, denied);
+	take_pipe(client, 1, FALSE);
+	switch_vt(other, "seat0", 2, denied);
+	switch_vt(client, "seat0", 2, NULL);
+	expect_pause(capture, "force");
+	expect_resume(capture);
+	g_assert_null(g_async_queue_timeout_pop(observer->queue, 100000));
+	plain_device(client, "PauseDeviceComplete", 1,
+	    "org.freedesktop.DBus.Error.InvalidArgs");
+	plain_device(client, "ReleaseDevice", 1, NULL);
+	/* Wrong device identity must also invalidate the controller. */
+	(void)device_request(client, "TakeDevice", 0, 2, &fds, failed);
+	g_assert_null(fds);
+	control(client, "Session6", "ReleaseControl", FALSE, denied);
+	control(other, "Session6", "TakeControl", FALSE, NULL);
+	take_pipe(other, 1, FALSE);
+	/* The original sender must still belong to the session on each open. */
+	mode("no-session");
+	(void)device_request(other, "TakeDevice", 0, 2, &fds, failed);
+	control(other, "Session6", "ReleaseControl", FALSE, denied);
+	mode("seatd");
+	control(other, "Session6", "TakeControl", FALSE, NULL);
+	take_pipe(other, 1, FALSE);
+	/* Simulated loss of the seatd socket, then frontend connection death. */
+	switch_vt(other, "seat0", 3, NULL);
+	seatd_reacquire(client);
+	take_pipe(client, 1, FALSE);
+	g_dbus_connection_remove_filter(client, capture->filter);
+	g_dbus_connection_close_sync(client, NULL, NULL);
+	seatd_reacquire(other);
+	take_pipe(other, 1, FALSE);
+	control(other, "Session6", "ReleaseControl", FALSE, NULL);
+	g_dbus_connection_remove_filter(other, observer->filter);
+	g_dbus_connection_close_sync(other, NULL, NULL);
+	g_object_unref(client);
+	g_object_unref(other);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -1770,6 +1859,8 @@ main(int argc, char **argv)
 			g_variant_unref(r);
 	}
 #endif
+	if (g_getenv("BSD3_TEST_SEATD"))
+		g_test_add_func("/bsd3/seatd", test_seatd);
 	g_test_add_func("/bsd3/readiness-arguments", test_owner_arguments);
 	g_test_add_func("/bsd3/readiness-owner", test_owner_readiness);
 	g_test_add_func("/bsd3/supervision", test_supervision);

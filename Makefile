@@ -84,8 +84,29 @@ src/login1.inc: src/login1.xml
 	sed 's/\\/\\\\/g; s/"/\\"/g; s/^/"/; s/$$/\\n"/' src/login1.xml > $@.tmp
 	mv $@.tmp $@
 
-bsddd: src/login1.inc src/bsddd.c src/discovery.h src/ck-owner.h src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
-	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/bsddd.c src/device-allow.c src/peer-cred.c src/control.c src/power.c src/seats.c libbsd3-login.a power-auth.o $(BSD3_LIBS)
+DAEMON_DEPS = src/login1.inc src/bsddd.c src/discovery.h src/ck-owner.h src/control.c src/device-allow.c src/peer-cred.c src/hardening.h src/control.h src/power.c src/power.h src/power-auth.c src/power-auth.h src/seats.c src/seats.h src/seat-name.h libbsd3-login.a power-auth.o
+DAEMON_SRC = src/bsddd.c src/device-allow.c src/peer-cred.c src/control.c src/power.c src/seats.c libbsd3-login.a power-auth.o
+DAEMON_CC = $(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS)
+SEATD_CC = $(DAEMON_CC) -DBSD3_SEATD -Isrc `$(PKG_CONFIG) --cflags libseat`
+
+bsddd: $(DAEMON_DEPS)
+	$(DAEMON_CC) -o $@ $(DAEMON_SRC) $(BSD3_LIBS)
+
+# Lab binaries only. Never installed or selected by the default build.
+bsd3-seatd-launch: src/seatd-launch.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) -DBSD3_SEATD_DAEMON='"$(PREFIX)/libexec/bsddd-seatd"' $(LDFLAGS) -o $@ src/seatd-launch.c
+
+bsddd-seatd: $(DAEMON_DEPS) src/seatd.h src/seatd.c src/seatd-freebsd.c
+	$(SEATD_CC) -o $@ $(DAEMON_SRC) src/seatd.c src/seatd-freebsd.c $(BSD3_LIBS) `$(PKG_CONFIG) --libs libseat`
+
+mock-bsddd-seatd: $(DAEMON_DEPS) src/seatd.h src/seatd.c tests/mock-seatd.c
+	$(SEATD_CC) -o $@ $(DAEMON_SRC) src/seatd.c tests/mock-seatd.c $(BSD3_LIBS)
+
+seatd-smoke: src/seatd.c src/seatd.h src/hardening.h src/device-allow.c tests/seatd-smoke.c
+	$(SEATD_CC) -o $@ src/seatd.c src/device-allow.c tests/seatd-smoke.c $(BSD3_LIBS) `$(PKG_CONFIG) --libs libseat`
+
+test-seatd: bsd3-seatd-launch seatd-smoke bsddd-seatd mock-bsddd-seatd mock-ck test-login hardening-preload.so system-bus-path
+	dbus-run-session --config-file=tests/dbus.conf -- sh tests/run-seatd.sh
 
 bsd3ctl: src/bsd3ctl.c
 	$(CC) $(CPPFLAGS) $(BSD3_CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(LDFLAGS) -o $@ src/bsd3ctl.c $(BSD3_LIBS)
@@ -146,6 +167,6 @@ install: all
 	$(INSTALL) -m 644 packaging/polkit/org.bsd3.login1.rules $(DESTDIR)$(PREFIX)/share/polkit-1/rules.d/org.bsd3.login1.rules
 
 clean:
-	rm -f src/login1.inc src/login1.inc.tmp bsddd bsd3ctl bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
+	rm -f bsd3-seatd-launch seatd-smoke bsddd-seatd mock-bsddd-seatd src/login1.inc src/login1.inc.tmp bsddd bsd3ctl bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
 	rm -f test-hardening hardening-preload.so system-bus-path
 	rm -f bsd3-user-session user-session-api.o libbsd3-user-session.a bsd3-user-session.pc test-user-session-client bsd3-bus-ready bsd3-session-initialized test-bus-ready-client

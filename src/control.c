@@ -15,6 +15,9 @@
 #include "ck-owner.h"
 #include "hardening.h"
 #include "seats.h"
+#ifdef BSD3_SEATD
+#include "seatd.h"
+#endif
 
 #define CK "org.freedesktop.ConsoleKit"
 #define CK_SESSION CK ".Session"
@@ -38,6 +41,9 @@ struct controller {
 	char *backend_owner;
 	GDBusConnection *backend;
 	guint watch;
+#ifdef BSD3_SEATD
+	struct seatd_session *seat;
+#endif
 };
 static GHashTable *controllers;
 static GDBusConnection *front_bus;
@@ -75,6 +81,9 @@ destroy_controller(gpointer data)
 {
 	struct controller *c = data;
 	c->closing = TRUE;
+#ifdef BSD3_SEATD
+	seatd_stop(c->seat);
+#endif
 	if (c->watch != 0)
 		g_bus_unwatch_name(c->watch);
 	if (c->backend != NULL) {
@@ -83,8 +92,7 @@ destroy_controller(gpointer data)
 			    c->backend, c->signal_match);
 		if (c->filter != 0)
 			g_dbus_connection_remove_filter(c->backend, c->filter);
-		/* ConsoleKit sees a distinct controller connection close and revokes
-		 * only its leases. The proxy never retains a device descriptor. */
+		/* Close only this controller's private ConsoleKit connection. */
 		g_dbus_connection_close_sync(c->backend, NULL, NULL);
 		g_clear_object(&c->backend);
 	}
@@ -321,11 +329,49 @@ backend_call(struct controller *c, const char *method, GVariant *args,
 	    G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, NULL, error));
 }
 
+#ifdef BSD3_SEATD
+static guint
+active_local_vt(void *data)
+{
+	struct controller *c = data;
+	g_autofree char *path = bsd3_switch_path(c->backend, c->backend_owner,
+	    c->path, "seat0", NULL);
+	g_autoptr(GVariant) vt = NULL;
+	const char *checks[] = { "IsLocal", "IsActive" };
+	guint number;
+
+	if (!path)
+		return (0);
+	for (guint i = 0; i < G_N_ELEMENTS(checks); i++) {
+		g_autoptr(GVariant) answer = backend_call(c, checks[i], NULL, "(b)", NULL);
+		gboolean ok;
+		if (!answer)
+			return (0);
+		g_variant_get(answer, "(b)", &ok);
+		if (!ok)
+			return (0);
+	}
+	vt = backend_call(c, "GetVTNr", NULL, "(u)", NULL);
+	if (!vt || !controller_authorized(c))
+		return (0);
+	g_variant_get(vt, "(u)", &number);
+	return (number);
+}
+
+static void
+seat_lost(void *data)
+{
+	struct controller *c = data;
+	g_hash_table_remove(controllers, c->id);
+}
+#else
 static guint64
 device_key(guint32 major, guint32 minor)
 {
 	return (((guint64)major << 32) | minor);
 }
+
+#endif
 
 struct queued_signal {
 	struct controller *controller;
@@ -346,15 +392,18 @@ relay_signal(gpointer data)
 {
 	struct queued_signal *queued = data;
 	struct controller *c = queued->controller;
-	GDBusMessage *message = queued->message, *forward;
+	GDBusMessage *message = queued->message;
 	GVariant *body = g_dbus_message_get_body(message);
 	GUnixFDList *fds = g_dbus_message_get_unix_fd_list(message);
 	const char *member = g_dbus_message_get_member(message);
 	char *path;
+#ifndef BSD3_SEATD
+	GDBusMessage *forward;
 	guint32 major, minor;
 	guint64 key;
 	struct device *device;
 	gint handle;
+#endif
 	if (c->closing || g_hash_table_lookup(controllers, c->id) != c)
 		return (G_SOURCE_REMOVE);
 	path = g_strconcat("/org/freedesktop/login1/session/", c->id, NULL);
@@ -375,9 +424,20 @@ relay_signal(gpointer data)
 		    g_variant_new(
 		        "(sa{sv}as)", LOGIN ".Session", &changed, NULL),
 		    NULL);
+#ifdef BSD3_SEATD
+		/* Refuse to retain a live lease on disagreement about activity. */
+		if (!active && seatd_enabled(c->seat)) {
+			g_printerr("seatd trial: inactive session with enabled seat\n");
+			goto invalid;
+		}
+#endif
 		g_free(path);
 		return (G_SOURCE_REMOVE);
 	}
+#ifdef BSD3_SEATD
+	/* ConsoleKit supplies activity only. Never relay its device signals. */
+	goto invalid;
+#else
 	if (strcmp(member, "PauseDevice") == 0) {
 		const char *kind;
 		if (!g_variant_is_of_type(body, G_VARIANT_TYPE("(uus)")) ||
@@ -430,6 +490,7 @@ relay_signal(gpointer data)
 done:
 	g_free(path);
 	return (G_SOURCE_REMOVE);
+#endif
 invalid:
 	g_free(path);
 	/* A malformed descriptor bundle or ordering error cannot preserve a safe
@@ -486,6 +547,7 @@ matched_signal(GDBusConnection *bus, const char *sender, const char *path,
 	(void)data;
 }
 
+#ifndef BSD3_SEATD
 static void
 device_call(struct controller *c, const char *method, GVariant *args,
     GDBusMethodInvocation *invocation)
@@ -615,14 +677,18 @@ device_call(struct controller *c, const char *method, GVariant *args,
 	g_dbus_method_invocation_return_value(invocation, NULL);
 }
 
+#endif
+
 static struct controller *
 new_controller(
     const char *id, const char *sender, const char *owner, GError **error)
 {
 	struct controller *c = g_new0(struct controller, 1);
 	char *address;
+#ifndef BSD3_SEATD
 	GVariant *reply;
 	gboolean capable;
+#endif
 	g_atomic_ref_count_init(&c->refs);
 	c->devices =
 	    g_hash_table_new_full(g_int64_hash, g_int64_equal, g_free, g_free);
@@ -644,6 +710,7 @@ new_controller(
 	if (c->backend == NULL)
 		goto fail;
 	g_dbus_connection_set_exit_on_close(c->backend, FALSE);
+#ifndef BSD3_SEATD
 	reply = backend_call(c, "CanControlSession", NULL, "(b)", error);
 	if (reply == NULL)
 		goto fail;
@@ -654,16 +721,24 @@ new_controller(
 		    "ConsoleKit session controller is unavailable");
 		goto fail;
 	}
+#endif
 	c->filter = g_dbus_connection_add_filter(
 	    c->backend, filter_signal, controller_ref(c), controller_unref);
 	c->signal_match = g_dbus_connection_signal_subscribe(c->backend,
 	    c->backend_owner, CK_SESSION, NULL, c->path, NULL,
 	    G_DBUS_SIGNAL_FLAGS_NONE, matched_signal, NULL, NULL);
+#ifdef BSD3_SEATD
+	c->seat = seatd_start(front_bus, sender, id, active_local_vt, seat_lost,
+	    c, error);
+	if (!c->seat)
+		goto fail;
+#else
 	reply = backend_call(
 	    c, "TakeControl", g_variant_new("(b)", FALSE), "()", error);
 	if (reply == NULL)
 		goto fail;
 	g_variant_unref(reply);
+#endif
 	return (c);
 fail:
 	destroy_controller(c);
@@ -677,7 +752,9 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 	const char *sender = g_dbus_method_invocation_get_sender(invocation);
 	struct controller *c = g_hash_table_lookup(controllers, id);
 	GError *error = NULL;
+#ifndef BSD3_SEATD
 	GVariant *reply;
+#endif
 	if (strcmp(method, "TakeControl") == 0) {
 		gboolean force;
 		g_autofree char *owner = NULL;
@@ -742,9 +819,17 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 		return;
 	}
 	if (strcmp(method, "ReleaseControl") != 0) {
+#ifdef BSD3_SEATD
+		if (!seatd_device(c->seat, method, args, invocation))
+			seat_lost(c);
+#else
 		device_call(c, method, args, invocation);
+#endif
 		return;
 	}
+#ifdef BSD3_SEATD
+	seat_lost(c);
+#else
 	reply = backend_call(c, "ReleaseControl", NULL, "()", &error);
 	/* Drop local ownership even if the backend fails; close releases the unique
 	 * backend sender. A stale local controller must never survive a failure. */
@@ -756,6 +841,7 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 		return;
 	}
 	g_variant_unref(reply);
+#endif
 	g_dbus_method_invocation_return_value(invocation, NULL);
 }
 
@@ -798,6 +884,10 @@ bsd3_seat_call(
 	g_clear_pointer(&reply, g_variant_unref);
 	if (!active || !controller_authorized(c))
 		goto denied;
+#ifdef BSD3_SEATD
+	if (strcmp(component, "seat0") || !seatd_switch(c->seat, vt))
+		goto denied;
+#else
 	/* Backend/kernel supplies the platform's VT range. No Linux VT limit. */
 	reply = g_dbus_connection_call_sync(c->backend, c->backend_owner,
 	    seat_path, CK ".Seat", "SwitchTo", g_variant_new("(u)", vt),
@@ -805,6 +895,7 @@ bsd3_seat_call(
 	    &error);
 	if (reply == NULL)
 		goto failed;
+#endif
 	g_dbus_method_invocation_return_value(invocation, NULL);
 	goto done;
 denied:

@@ -3,6 +3,7 @@
  */
 #include <errno.h>
 #include <signal.h>
+#include <unistd.h>
 #include <pwd.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,6 +15,9 @@
 #include "control.h"
 #include "power.h"
 #include "seats.h"
+#ifdef BSD3_SEATD
+#include "seatd.h"
+#endif
 
 #define ROOT "/org/freedesktop/login1"
 #define SESSION ROOT "/session"
@@ -544,7 +548,20 @@ main(int argc, char **argv)
 	GError *error = NULL;
 	guint owner;
 	const char *power_group = NULL, *power_file = NULL;
+#ifdef BSD3_SEATD
+	/* Before creating any threads, disallow fallback to our own login1. */
+	g_unsetenv("SEATD_SOCK");
+	if (!g_setenv("LIBSEAT_BACKEND", "seatd", TRUE))
+		return (1);
+#endif
 	ignore_bus_override();
+#ifdef BSD3_SEATD
+	if (argc == 2 && strcmp(argv[1], "--check-vt") == 0) {
+		guint vt = seatd_current_vt();
+		g_print("seatd trial: uid=%u VT_GETACTIVE=%u\n", (guint)getuid(), vt);
+		return (vt == 0);
+	}
+#endif
 	if (argc == 2 && strcmp(argv[1], "--probe") == 0)
 		return (probe());
 	if (argc == 3 && strcmp(argv[1], "--check-owner") == 0)
@@ -559,6 +576,13 @@ main(int argc, char **argv)
 		usage();
 		return (64);
 	}
+#ifdef BSD3_SEATD
+	if (!seatd_current_vt()) {
+		g_printerr("seatd trial: missing restricted active VT query\n");
+		return (1);
+	}
+	g_printerr("seatd trial: starting with restricted VT query\n");
+#endif
 	if (power_group != NULL && bsd3_power_set_group(power_group) < 0) {
 		g_printerr("bsddd: invalid power group\n");
 		return (64);
