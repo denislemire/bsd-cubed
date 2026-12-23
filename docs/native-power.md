@@ -55,7 +55,10 @@ GNOME Session 51, seatd and make check passed. Two host-specific credential
 cases skipped. The previous GDM pidfile briefly prevented startup until
 the old processes exited. Retrying brought up the greeter and desktop.
 GNOME Session reported all three actions available while active and none
-after switching away. Hardware unlock, shutdown, restart, S0 wake and
+after switching away. The maintainer confirmed screen lock and unlock on
+the laptop after the GDM fix. GNOME Shell and GNOME Session retained their
+original PIDs, and ConsoleKit had no bus owner. This test used the running
+desktop before the next-login updates. Shutdown, restart, S0 wake and
 automatic suspend remain unverified. The desktop still has a ConsoleKit
 call in its installed GNOME Settings Daemon suspend path.
 

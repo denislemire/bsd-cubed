@@ -15,8 +15,10 @@ VT 9. A fresh boot with the fix and a full VT round trip remain unverified.
 GDM initially failed to unlock after reauthentication. The retry uses
 a targeted Unlock signal after GDM authentication. With the power trial
 running, GNOME reported Power Off, Restart and Suspend available on VT 10
-and unavailable from the inactive desktop on VT 2. A physical unlock and
-power cycle still need confirmation. See [the trial notes](native-power.md).
+and unavailable from the inactive desktop on VT 2. The maintainer confirmed
+a successful screen lock and unlock on the laptop. The same GNOME Shell
+remained registered on VT 10. Suspend and wake still need confirmation.
+See [the trial notes](native-power.md).
 Updated GNOME Session and Settings Daemon power binaries are staged for
 the next login. Automatic idle and lid suspend remain off in this trial.
 The persistent default is still `bsd3-seatd-56-20261222`.
