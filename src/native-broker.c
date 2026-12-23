@@ -7,6 +7,7 @@
 #include <sys/un.h>
 #include <sys/wait.h>
 #include <errno.h>
+#include <err.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <stdbool.h>
@@ -69,6 +70,11 @@ events(void)
 	struct sockaddr_un addr = { .sun_family = AF_UNIX,
 	    .sun_len = sizeof(addr), .sun_path = "/var/run/devd.seqpacket.pipe" };
 	int fd = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
+	/* devd disconnects a reader on the first full queue. Reserve room
+	 * for the device burst while userspace is resuming. */
+	int space = 256 * 1024;
+	if (fd >= 0 && setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &space, sizeof(space)))
+		warn("native sleep: using default devd receive buffer");
 	if (fd >= 0 && connect(fd, (struct sockaddr *)&addr, sizeof(addr))) {
 		close(fd);
 		return (-1);
@@ -81,17 +87,25 @@ static bool
 button_sleep(void)
 {
 	int mode = 2;
-	if (!button_ready())
+	if (!button_ready()) {
+		warnx("native sleep: S0 selector unavailable or busy");
 		return (false);
+	}
 	int fd = events();
-	if (fd < 0)
+	if (fd < 0) {
+		warn("native sleep: cannot subscribe to devd");
 		return (false);
+	}
 	bool ok = false;
-	if (sysctlbyname(HP_NEXT, NULL, NULL, &mode, sizeof(mode)))
+	if (sysctlbyname(HP_NEXT, NULL, NULL, &mode, sizeof(mode))) {
+		warn("native sleep: setting selector");
 		goto done;
+	}
 	if (!execute("/usr/sbin/zzz", NULL)) {
+		warnx("native sleep: zzz failed");
 		mode = 0;
-		(void)sysctlbyname(HP_NEXT, NULL, NULL, &mode, sizeof(mode));
+		if (sysctlbyname(HP_NEXT, NULL, NULL, &mode, sizeof(mode)))
+			warn("native sleep: resetting selector");
 		goto done;
 	}
 	struct pollfd p = { .fd = fd, .events = POLLIN };
@@ -100,21 +114,48 @@ button_sleep(void)
 	for (;;) {
 		char data[1024];
 		clock_gettime(CLOCK_MONOTONIC, &now);
-		if (now.tv_sec - start.tv_sec >= 60 || poll(&p, 1, 60000) <= 0)
+		int remaining = 60000 - (int)((now.tv_sec - start.tv_sec) * 1000 +
+		    (now.tv_nsec - start.tv_nsec) / 1000000);
+		int ready = remaining > 0 ? poll(&p, 1, remaining) : 0;
+		if (ready < 0 && errno == EINTR)
+			continue;
+		if (ready <= 0) {
+			warnx("native sleep: devd %s", ready ? "poll failed" : "timeout");
 			break;
-		ssize_t n = recv(fd, data, sizeof(data) - 1, 0);
-		if (n <= 0)
+		}
+		ssize_t n = recv(fd, data, sizeof(data) - 1, MSG_DONTWAIT);
+		if (n < 0 && (errno == EINTR || errno == EAGAIN))
+			continue;
+		if (n <= 0) {
+			warnx("native sleep: devd stream lost before Resume");
 			break;
+		}
 		data[n] = 0;
 		const char prefix[] = "!system=ACPI subsystem=Resume ";
-		if (!strncmp(data, prefix, sizeof(prefix) - 1) && button_ready()) {
-			ok = true;
+		if (!strncmp(data, prefix, sizeof(prefix) - 1)) {
+			ok = button_ready();
+			warnx("native sleep: ACPI Resume, selector ready=%d", ok);
 			break;
 		}
 	}
 done:
 	close(fd);
 	return (ok);
+}
+
+static bool
+run_action(unsigned char action)
+{
+	switch (action) {
+	case BSD3_OFF:
+		return (execute("/sbin/shutdown", "-p"));
+	case BSD3_REBOOT:
+		return (execute("/sbin/shutdown", "-r"));
+	case BSD3_SLEEP:
+		return (button_sleep());
+	default:
+		return (false);
+	}
 }
 
 void
@@ -129,27 +170,5 @@ bsd3_power_broker(int socket_fd, int allow_button)
 			mask |= BSD3_SLEEP;
 		}
 	}
-	if (send(socket_fd, &mask, 1, MSG_NOSIGNAL) != 1)
-		return;
-	for (;;) {
-		unsigned char cmd[2], result;
-		if (recv(socket_fd, cmd, sizeof(cmd), 0) != 1 || !(cmd[0] & mask))
-			break;
-		switch (cmd[0]) {
-		case BSD3_OFF:
-			result = execute("/sbin/shutdown", "-p");
-			break;
-		case BSD3_REBOOT:
-			result = execute("/sbin/shutdown", "-r");
-			break;
-		case BSD3_SLEEP:
-			result = button_sleep();
-			break;
-		default:
-			return;
-		}
-		if (send(socket_fd, &result, 1, MSG_NOSIGNAL) != 1 || !result ||
-		    cmd[0] != BSD3_SLEEP)
-			break;
-	}
+	bsd3_power_serve(socket_fd, mask, run_action);
 }

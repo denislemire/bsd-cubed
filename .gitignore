@@ -65,5 +65,6 @@ __pycache__/
 /src/native-login1.inc
 /src/native-login1.inc.tmp
 /bsd3-power-launch
+/native-power-channel-test
 /mock-bsddd-power
 /bsddd-native-power

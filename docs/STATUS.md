@@ -24,7 +24,11 @@ The daemon waited for input release before suspend and logged nine fresh
 input acquisitions after wake. See [the trial notes](native-power.md).
 The maintainer also confirmed repeated console round trips after wake.
 The updated GNOME Session and Settings Daemon power binaries are running.
-Automatic idle and lid suspend remain off.
+Lid suspend is enabled for this session only. UPower saw the lid close
+and reopen, but the laptop stayed awake. The power helper had exited.
+Suspend, restart and power off now report unavailable in the native
+session. The replacement launcher and daemon are staged for a fresh
+session. Idle suspend remains off.
 The persistent default is still `bsd3-seatd-56-20261222`.
 
 ## Daily seatd trial, 22 December

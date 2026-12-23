@@ -149,21 +149,28 @@ def client(session):
 
     manager.connect_to_signal("PrepareForShutdown", lambda v: prepare(v, False))
     manager.connect_to_signal("PrepareForSleep", lambda v: prepare(v, True))
-    for method, sleep, release in [(manager.Reboot, False, True),
-                                   (manager.Suspend, True, False),
-                                   (manager.Suspend, True, True),
-                                   (manager.PowerOff, False, True)]:
+    # First hold input until cancellation. Then the broker rejects one
+    # dispatched sleep before two successful cycles on the same channel.
+    for method, sleep, release, success in [
+            (manager.Reboot, False, True, True),
+            (manager.Suspend, True, False, False),
+            (manager.Suspend, True, True, False),
+            (manager.Suspend, True, True, True),
+            (manager.Suspend, True, True, True),
+            (manager.PowerOff, False, True, True)]:
         delay = manager.Inhibit("sleep" if sleep else "shutdown",
                                 "test", "prepare", "delay").take()
         method(False, reply_handler=loop.quit,
                error_handler=lambda e: (errors.append(e), loop.quit()), timeout=8)
         loop.run()
-        if not release:
+        if not success:
             assert len(errors) == 1 and errors.pop().get_dbus_name() == (
                 "org.freedesktop.DBus.Error.Failed")
         assert not errors, errors
-    assert activity == [False, True] * 2, activity
-    assert events == [(False, True)] + [(True, True), (True, False)] * 2 + [
+        if sleep:
+            assert manager.CanSuspend() == manager.CanReboot() == manager.CanPowerOff() == "yes"
+    assert activity == [False, True] * 4, activity
+    assert events == [(False, True)] + [(True, True), (True, False)] * 4 + [
         (False, True)], events
     control.ReleaseDevice(0, 1)
     control.ReleaseDevice(2, 1)
@@ -196,7 +203,7 @@ def run():
         parent.setblocking(False)
         runs = [("./test-native-display", user, "power")
                 for user in ("gdm", "nobody", os.environ["SUDO_USER"])]
-        expected = [2, 4, 1]
+        expected = [2, 4, 4, 4, 1]
         if os.path.exists("./test-native-gsm"):
             runs.append(("./test-native-gsm", os.environ["SUDO_USER"], "shutdown"))
             expected.append(2)
@@ -210,13 +217,19 @@ def run():
                     cmd = parent.recv(4)
                     assert len(cmd) == 1
                     commands.append(cmd[0])
-                    parent.send(b"\x01")
+                    parent.send(b"\x00" if commands == [2, 4] else b"\x01")
                 except BlockingIOError:
                     pass
                 time.sleep(.003)
             assert proc.returncode == 0
         assert commands == expected, commands
-        print("PASS native power authorization, inhibitors, lock and simulated transitions")
+        # An unsolicited reply still tears down the private channel.
+        parent.settimeout(2)
+        parent.send(b"\x01")
+        assert parent.recv(4) == b""
+        manager = dbus.Interface(bus.get_object(NAME, ROOT), NAME + ".Manager")
+        assert manager.CanSuspend() == manager.CanPowerOff() == manager.CanReboot() == "na"
+        print("PASS native power authorization, inhibitors, lock, recovery and disconnect")
     finally:
         parent.close()
         os.kill(daemon, 15)

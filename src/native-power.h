@@ -3,13 +3,17 @@
 #define BSD3_NATIVE_POWER_H
 
 /* Private SOCK_SEQPACKET channel inherited from the rc launcher. Each
- * request and reply is one byte. Initial reply is the capability mask. */
+ * request and reply is one byte. Initial reply is the capability mask.
+ * Sleep replies 0 (failed) and 1 (confirmed) both keep the channel open.
+ * Other replies, EOF and framing errors invalidate the channel. */
 #define BSD3_POWER_FD 4
 #define BSD3_OFF 1
 #define BSD3_REBOOT 2
 #define BSD3_SLEEP 4
 
 #ifdef BSD3_POWER_LAUNCH
+#include <stdbool.h>
+void bsd3_power_serve(int, unsigned char, bool (*)(unsigned char));
 void bsd3_power_broker(int, int);
 #else
 #include <gio/gio.h>

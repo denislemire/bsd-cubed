@@ -41,8 +41,9 @@ cancellation. Idle blocks noninteractive sleep. Sleep also requires the
 compositor's locked hint. The helper runs shutdown with fixed arguments.
 The opt-in button kernel uses the existing HP S0 one-shot selector and zzz.
 FreeBSD queues the transition asynchronously. The helper waits for devd
-ACPI Resume before reporting wake. Failure disables further requests on
-the channel. The selector is machine-global, so competing sleep requests
+ACPI Resume before reporting wake. A failed sleep returns an error.
+Loss of the private channel disables further power requests. The selector
+is machine-global, so competing sleep requests
 outside bsddd remain a risk. Do not assume firmware S3 is safe.
 
 ## Validation
@@ -59,8 +60,8 @@ after switching away. The maintainer confirmed screen lock and unlock on
 the laptop after the GDM fix. GNOME Shell and GNOME Session retained their
 original PIDs, and ConsoleKit had no bus owner. This test used the running
 desktop before the next-login updates. Shutdown, restart and
-automatic suspend remain unverified. The desktop still has a ConsoleKit
-call in its installed GNOME Settings Daemon suspend path.
+automatic suspend were still unverified at that point. The original
+GNOME Settings Daemon suspend path still called ConsoleKit.
 
 ## Next login changes, 22 December
 
@@ -80,8 +81,8 @@ Two replacements were staged atomically in the same BE from the
   upstream login1 suspend call and takes lid notifications from UPower.
   The patch replay matched the built source. Only gsd-power was staged.
   The experiment requires BSD3_BUTTON_IDLE=1 in gsd-power's environment
-  for automatic sleep and BSD3_BUTTON_LID=1 for lid sleep. Both remain
-  unset for manual testing. The kernel lid
+  for automatic sleep and BSD3_BUTTON_LID=1 for lid sleep. Both were
+  unset during the manual S0 test. The kernel lid
   action on this laptop remains NONE.
 
 ## Manual S0 trial and input recovery, 22 December
@@ -118,3 +119,49 @@ The maintainer confirmed repeated console round trips after wake. On two
 returns to VT 10, the daemon resumed the retained DRM descriptor and
 reacquired all nine input devices each time. Repeated sleep cycles and
 automatic suspend remain unverified.
+
+## Lid test and loss of power controls, 22 December
+
+For the attended lid test, only the running user session’s gsd-power
+was restarted with `BSD3_BUTTON_LID=1`. The session dependency was restored
+and the Dinit environment override removed after launch. Idle suspend
+remains disabled. A fresh login returns to manual suspend only.
+
+UPower reported both lid closure and reopening. No suspend was dispatched.
+The helper was a zombie and the daemon had closed its inherited power
+channel. CanSuspend, CanReboot and CanPowerOff all returned `na`. The
+earlier manual wake restored input, but that also happens when the helper
+fails. At wake devd dropped an unresponsive client. The logs do not
+identify that client or establish why the helper exited. Check all three
+capabilities before and after the next wake. Replacing the private channel
+requires a fresh daemon and display session.
+
+## Power helper recovery trial, 22 December
+
+The earlier helper exited on a failed sleep reply. The daemon treated
+that reply as a lost connection. A private bus replay with a zero reply
+reproduced the disconnect on the old daemon. The revised helper reports
+failure for that request and waits for another authorized operation. It
+checks the S0 selector anew on every attempt. There is no automatic retry.
+The daemon restores session activity on failure and keeps the channel.
+Unsolicited or malformed replies, channel loss and a missing reply past the
+deadline still disable power operations.
+
+The helper requests a 256 KiB devd receive buffer for resume bursts and
+logs the outcome of the ACPI wait. A larger buffer is a precaution. The
+original devd disconnect remains unattributed. The daemon automatically
+reaps an exited helper. Only the launcher child waits for actuator exits.
+
+Run `make test-power-channel` to test the production packet loop with a
+recording callback. The private power fixture now checks input recovery,
+all three capabilities after a rejected sleep and two successful simulated
+cycles, and refusal after an unsolicited packet. Neither test invokes zzz
+or shutdown. Hardware validation requires a fresh daemon and login.
+
+The clean FreeBSD 16 amd64 build (Clang 21.1.8) from tree
+`4cf7268785a639c6dad88574c35a62f9c8e3dccb` passed both tests, the
+native registry, trusted display with GNOME Session 51, seatd and
+`make check`. Two host-specific credential cases skipped. Both trial
+binaries were staged in `bsd3-native-20261222` and compared byte for
+byte with the build. The installed launcher's VT probe returned VT 10.
+The running session still uses the older daemon.

@@ -2,6 +2,7 @@
 /* All state belongs to the bsddd main context. Calls retain their original
  * unique sender across PolicyKit and the preparation interval. */
 #include <sys/socket.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <string.h>
@@ -186,11 +187,18 @@ tick(gpointer unused)
 	struct pollfd p = { .fd = channel, .events = POLLIN };
 	if (poll(&p, 1, 0) > 0) {
 		guint8 result[2];
-		if (!dispatched || recv(channel, result, sizeof(result), MSG_DONTWAIT) != 1 ||
-		    result[0] != 1)
+		ssize_t n = recv(channel, result, sizeof(result), MSG_DONTWAIT);
+		if (n < 0 && errno == EINTR)
+			return (G_SOURCE_CONTINUE);
+		if (!dispatched || n != 1 || result[0] > 1 ||
+		    (!result[0] && pending->action != BSD3_SLEEP)) {
+			g_printerr("native power: invalid reply or helper disconnected\n");
 			disconnect_helper();
-		else
-			finish(TRUE);
+		} else {
+			if (!result[0])
+				g_printerr("native sleep: unconfirmed, retaining power channel\n");
+			finish(result[0] == 1);
+		}
 		return (G_SOURCE_CONTINUE);
 	}
 	if (!pending)
@@ -216,7 +224,10 @@ tick(gpointer unused)
 			return (G_SOURCE_CONTINUE);
 		g_printerr("native sleep: input released, dispatching suspend\n");
 	}
-	if (send(channel, &pending->action, 1, MSG_DONTWAIT | MSG_NOSIGNAL) != 1)
+	ssize_t sent = send(channel, &pending->action, 1, MSG_DONTWAIT | MSG_NOSIGNAL);
+	if (sent < 0 && errno == EINTR)
+		return (G_SOURCE_CONTINUE);
+	if (sent != 1)
 		disconnect_helper();
 	else {
 		dispatched = TRUE;

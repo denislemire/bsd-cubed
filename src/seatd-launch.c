@@ -3,6 +3,7 @@
 #include <sys/types.h>
 #ifdef BSD3_POWER_LAUNCH
 #include <sys/socket.h>
+#include <signal.h>
 #include "native-power.h"
 #endif
 #include <sys/stat.h>
@@ -103,6 +104,10 @@ main(int argc, char **argv)
 			_exit(0);
 		}
 		close(pair[1]);
+		/* Only the daemon ignores child exits. The broker must still
+		 * wait for its own zzz and shutdown children. */
+		if (signal(SIGCHLD, SIG_IGN) == SIG_ERR)
+			err(1, "Setting power helper exit disposition");
 	}
 #endif
 	if (setgroups(1, &group) || setgid(group) || setuid(829) ||
