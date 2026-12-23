@@ -1,0 +1,230 @@
+--- a/meson.build
++++ b/meson.build
+@@ -199,3 +199,5 @@
+ session_tracking = get_option('session_tracking')
+-enable_logind = (session_tracking != 'ConsoleKit')
++enable_bsd3 = session_tracking == 'bsd3'
++config_data.set('HAVE_BSD3', enable_bsd3)
++enable_logind = session_tracking in ['logind', 'elogind']
+ if enable_logind
+@@ -396,2 +398,9 @@
+ subdir('data')
++if enable_bsd3
++  bsd3_inc = include_directories('bsd3')
++  bsd3_login = static_library('bsd3-login', 'bsd3/native-login.c',
++    include_directories: bsd3_inc, dependencies: gio_dep,
++    c_args: ['-DBSD3_NATIVE_TRUSTED'], pic: true, gnu_symbol_visibility: 'hidden')
++  logind_dep = declare_dependency(include_directories: bsd3_inc, link_with: bsd3_login)
++endif
+ subdir('src')
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -1,2 +1,2 @@
+-option('session_tracking', type: 'combo', choices: ['logind', 'elogind', 'ConsoleKit'], value: 'logind', description: 'session tracking (logind/elogind/ConsoleKit)')
++option('session_tracking', type: 'combo', choices: ['logind', 'elogind', 'ConsoleKit', 'bsd3'], value: 'logind', description: 'session tracking (logind/elogind/ConsoleKit/bsd3)')
+ option('systemdsystemunitdir', type: 'string', value: '', description: 'custom directory for systemd system units')
+--- a/src/polkit/meson.build
++++ b/src/polkit/meson.build
+@@ -79,3 +79,3 @@
+-
++
+-if enable_logind
++if enable_logind or enable_bsd3
+   sources += 'polkitunixsession-systemd.c'
+--- a/src/polkit/polkitunixsession-systemd.c
++++ b/src/polkit/polkitunixsession-systemd.c
+@@ -28,3 +28,7 @@
+-
++
++#ifdef HAVE_BSD3
++#include <bsd3/sd-login.h>
++#else
+ #include <systemd/sd-login.h>
++#endif
+-
++
+@@ -449,3 +453,5 @@
+   char *s;
++#ifndef HAVE_BSD3
+   uid_t uid;
++#endif
+-
++
+@@ -458,2 +464,6 @@
+-
++
++#ifdef HAVE_BSD3
++  if (session->pid <= 0)
++    goto error;
++#endif
+   if (sd_pid_get_session (session->pid, &s) == 0)
+@@ -466,2 +476,3 @@
+-
++
++#ifndef HAVE_BSD3
+   /* Now do process -> uid -> graphical session (systemd version 213)*/
+@@ -478,2 +489,3 @@
+-
++
++#endif
+ error:
+--- a/src/polkitbackend/meson.build
++++ b/src/polkitbackend/meson.build
+@@ -37,5 +37,8 @@
+-
++
+-if enable_logind
++if enable_logind or enable_bsd3
+   sources += files('polkitbackendsessionmonitor-systemd.c')
+   deps += logind_dep
++  if enable_bsd3
++    sources += files('../../bsd3/bsd3-subject.c')
++  endif
+ else
+--- a/src/polkitbackend/polkitbackendduktapeauthority.c
++++ b/src/polkitbackend/polkitbackendduktapeauthority.c
+@@ -26,2 +26,5 @@
+ #include "polkitbackendcommon.h"
++#ifdef HAVE_BSD3
++#include "bsd3-subject.h"
++#endif
+-
++
+@@ -417,3 +420,7 @@
+-
++
+-#ifdef HAVE_LIBSYSTEMD
++#ifdef HAVE_BSD3
++  session_str = bsd3_polkit_session (subject);
++  if (session_str)
++    sd_session_get_seat (session_str, &seat_str);
++#elif defined(HAVE_LIBSYSTEMD)
+ #if HAVE_SD_PIDFD_GET_SESSION
+--- a/src/polkitbackend/polkitbackendsessionmonitor-systemd.c
++++ b/src/polkitbackend/polkitbackendsessionmonitor-systemd.c
+@@ -26,3 +26,7 @@
+ #include <glib/gstdio.h>
++#ifdef HAVE_BSD3
++#include <bsd3/sd-login.h>
++#else
+ #include <systemd/sd-login.h>
++#endif
+ #include <stdlib.h>
+@@ -41,2 +45,5 @@
+-
++
++#ifdef HAVE_BSD3
++#include "bsd3-subject.h"
++#else
+ typedef struct
+@@ -124,2 +131,4 @@
+-
++
++#endif
++
+ struct _PolkitBackendSessionMonitor
+@@ -130,3 +139,7 @@
+-
++
++#ifdef HAVE_BSD3
++  guint registry_events, owner_events;
++#else
+   GSource *sd_source;
++#endif
+ };
+@@ -153,2 +166,12 @@
+-
++
++#ifdef HAVE_BSD3
++static void
++bsd3_changed (GDBusConnection *bus, const gchar *sender, const gchar *path,
++              const gchar *iface, const gchar *member, GVariant *args, gpointer data)
++{
++  if (g_str_equal (member, "SessionNew") || g_str_equal (member, "SessionRemoved") ||
++      g_str_equal (member, "PropertiesChanged") || g_str_equal (member, "NameOwnerChanged"))
++    g_signal_emit (data, signals[CHANGED_SIGNAL], 0);
++}
++#else
+ static gboolean
+@@ -164,2 +187,3 @@
+-
++
++#endif
+ static void
+@@ -177,2 +201,13 @@
+-
++
++#ifdef HAVE_BSD3
++  if (!monitor->system_bus)
++    return;
++  monitor->registry_events = g_dbus_connection_signal_subscribe (monitor->system_bus,
++      "org.freedesktop.login1", NULL, NULL, NULL, NULL, G_DBUS_SIGNAL_FLAGS_NONE,
++      bsd3_changed, monitor, NULL);
++  monitor->owner_events = g_dbus_connection_signal_subscribe (monitor->system_bus,
++      "org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged",
++      "/org/freedesktop/DBus", "org.freedesktop.login1", G_DBUS_SIGNAL_FLAGS_NONE,
++      bsd3_changed, monitor, NULL);
++#else
+   monitor->sd_source = sd_source_new ();
+@@ -180,2 +215,3 @@
+   g_source_attach (monitor->sd_source, NULL);
++#endif
+ }
+@@ -187,4 +223,11 @@
+-
++
++#ifdef HAVE_BSD3
++  if (monitor->registry_events)
++    g_dbus_connection_signal_unsubscribe (monitor->system_bus, monitor->registry_events);
++  if (monitor->owner_events)
++    g_dbus_connection_signal_unsubscribe (monitor->system_bus, monitor->owner_events);
++#endif
+   if (monitor->system_bus != NULL)
+     g_object_unref (monitor->system_bus);
++#ifndef HAVE_BSD3
+-
++
+@@ -195,2 +238,3 @@
+     }
++#endif
+-
++
+@@ -241,4 +285,13 @@
+ {
++#ifdef HAVE_BSD3
++  g_auto(GStrv) ids = NULL;
++  GList *sessions = NULL;
++  int count = sd_get_sessions (&ids);
++  for (int i = 0; i < count; i++)
++    sessions = g_list_prepend (sessions, polkit_unix_session_new (ids[i]));
++  return sessions;
++#else
+   /* TODO */
+   return NULL;
++#endif
+ }
+@@ -347,2 +400,6 @@
+ {
++#ifdef HAVE_BSD3
++  g_autofree char *id = bsd3_polkit_session (subject);
++  return id ? polkit_unix_session_new (id) : NULL;
++#else
+   PolkitUnixProcess *tmp_process = NULL;
+@@ -434,2 +491,3 @@
+   return session;
++#endif
+ }
+@@ -456,2 +514,6 @@
+ {
++#ifdef HAVE_BSD3
++  const char *id = polkit_unix_session_get_session_id (POLKIT_UNIX_SESSION (session));
++  return sd_session_is_active (id) == 1;
++#else
+   const char *session_id;
+@@ -488,3 +550,4 @@
+   return sd_session_is_active (session_id);
+-}
+-
++#endif
++}
++

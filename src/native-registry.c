@@ -373,6 +373,20 @@ registry_call(GDBusConnection *connection, const char *sender,
 	(void)iface;
 	(void)data;
 #ifdef BSD3_NATIVE_TRUSTED
+	/* Resolve the original bus subject, never the intermediary's login.
+	 * This is discovery only. No control or authorization is delegated. */
+	if (!strcmp(method, "SessionForBusName")) {
+		const char *name;
+		g_variant_get(args, "(&s)", &name);
+		s = g_dbus_is_unique_name(name) ? caller(name) : NULL;
+		if (!s || s->greeter) {
+			reject(call, "Registered user connection required");
+			return;
+		}
+		g_dbus_method_invocation_return_value(call,
+		    g_variant_new("(su)", s->id, (guint)s->uid));
+		return;
+	}
 	if (!strcmp(method, "ConfirmActive") || !strcmp(method, "UnlockActive")) {
 		const char *id;
 		g_variant_get(args, "(&s)", &id);
@@ -490,6 +504,8 @@ bsd3_native_export(GDBusConnection *connection, GError **error)
 	registry = g_dbus_node_info_new_for_xml(
 	    "<node><interface name='" BSD3_LAB_IFACE "'>"
 #ifdef BSD3_NATIVE_TRUSTED
+	    "<method name='SessionForBusName'><arg type='s' direction='in'/>"
+	    "<arg type='s' direction='out'/><arg type='u' direction='out'/></method>"
 	    "<method name='ConfirmActive'><arg type='s' direction='in'/></method>"
 	    "<method name='UnlockActive'><arg type='s' direction='in'/></method>"
 	    "<method name='OpenDisplay'><arg type='u' direction='in'/>"
