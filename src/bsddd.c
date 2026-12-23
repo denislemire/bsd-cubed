@@ -14,6 +14,9 @@
 #include "bsd3/sd-login.h"
 #include "control.h"
 #include "native-registry.h"
+#ifdef BSD3_NATIVE_POWER
+#include "native-power.h"
+#endif
 #ifndef BSD3_NATIVE
 #include "power.h"
 #endif
@@ -31,7 +34,11 @@ static GMainLoop *loop;
 static GDBusNodeInfo *schema;
 static int exit_status;
 static const char xml[] =
+#ifdef BSD3_NATIVE_TRUSTED
+#include "native-login1.inc"
+#else
 #include "login1.inc"
+#endif
     ;
 
 static void
@@ -232,6 +239,12 @@ manager_call(GDBusConnection *bus, const char *sender, const char *path,
 	(void)data;
 #ifdef BSD3_NATIVE
 	/* The registry and its device leases live on this main context. */
+#ifdef BSD3_NATIVE_POWER
+	if (!g_str_has_prefix(method, "Get") && !g_str_has_prefix(method, "List")) {
+		native_power_call(invocation);
+		return;
+	}
+#else
 	if (g_str_has_prefix(method, "Can")) {
 		g_dbus_method_invocation_return_value(invocation,
 		    g_variant_new("(s)", "na"));
@@ -242,6 +255,7 @@ manager_call(GDBusConnection *bus, const char *sender, const char *path,
 		    G_DBUS_ERROR, G_DBUS_ERROR_NOT_SUPPORTED, "No native power backend");
 		return;
 	}
+#endif
 	discover(invocation);
 #else
 	GTask *task;
@@ -429,6 +443,14 @@ bus_ready(GDBusConnection *bus, const char *name, gpointer data)
 	(void)name;
 	(void)data;
 	bsd3_controls_start(bus);
+#ifdef BSD3_NATIVE_POWER
+	if (!native_power_start(bus)) {
+		g_printerr("Native power channel unavailable\n");
+		exit_status = 1;
+		g_main_loop_quit(loop);
+		return;
+	}
+#endif
 #ifdef BSD3_NATIVE
 	if (!bsd3_native_export(bus, &error)) {
 		g_printerr("Native registry: %s\n", error->message);
@@ -665,6 +687,9 @@ main(int argc, char **argv)
 	    G_BUS_NAME_OWNER_FLAGS_DO_NOT_QUEUE, bus_ready, name_ready,
 	    name_lost, NULL, NULL);
 	g_main_loop_run(loop);
+#ifdef BSD3_NATIVE_POWER
+	native_power_stop();
+#endif
 	bsd3_controls_stop();
 	g_bus_unown_name(owner);
 	g_main_loop_unref(loop);

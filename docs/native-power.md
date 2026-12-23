@@ -1,0 +1,60 @@
+# Native power and screen unlock trial
+
+On FreeBSD 16-CURRENT amd64, the 22 December 2026 trial used Clang 21.1.8
+and local unsigned binaries in `bsd3-native-20261222`. The default boot
+environment is unchanged. Source tree `173e8de3655c4291aa60490916f34cb19a494b0c`
+was exported for validation. The desktop stack follows the
+[native display trial](native-sessions.md), including the separate GDM
+51.2 and GNOME Shell 51.2 patches under tests/native-trial.
+
+## Why the unlock appeared frozen
+
+After switching back to VT 10, seatd resumed DRM and input. Shell answered
+a D-Bus ping but remained locked. GDM logged an unsupported activation
+request during reauthentication. Its manager requires activation before
+unlock, even when the session already owns the active VT.
+
+The rebuilt GDM adapter asks bsddd to confirm the current foreground
+session. Only the root owner of org.gnome.DisplayManager may request
+unlock. The daemon rechecks membership, seat activity and the compositor
+that reported the locked hint. It unicasts Unlock to that connection and
+consumes the hint. Cross-VT activation remains unsupported. The private
+test covers the signal, wrong sender, wrong target and replay.
+
+## Power path
+
+Build with `make native-power-trial`. The trial rc script starts
+`bsd3-power-launch --reserve-ttyvb --hp-button --foreground` and tracks
+bsddd-native-power. Both switches are hardware specific. The root child
+accepts fixed one-byte operations over an inherited socket. The bus daemon
+runs under _bsddd and verifies the original peer's native session,
+foreground VT and operator credentials. PolicyKit checks the unique
+sender with interaction disabled. The private policy and rule in
+tests/native-trial/power go under share/polkit-1/actions and
+share/polkit-1/rules.d respectively. The rule only checks group membership.
+Only bsddd verifies login and activity, so other services must never use
+these action IDs as proof of a local active login.
+
+Inhibitors are pipes owned by a D-Bus connection and login. Block prevents
+a request. Delay allows up to five seconds after the prepare signal before
+cancellation. Idle blocks noninteractive sleep. Sleep also requires the
+compositor's locked hint. The helper runs shutdown with fixed arguments.
+The opt-in button kernel uses the existing HP S0 one-shot selector and zzz.
+FreeBSD queues the transition asynchronously. The helper waits for devd
+ACPI Resume before reporting wake. Failure disables further requests on
+the channel. The selector is machine-global, so competing sleep requests
+outside bsddd remain a risk. Do not assume firmware S3 is safe.
+
+## Validation
+
+Build mock-bsddd-power and test-native-display as a normal user, then run
+`sudo /bin/sh tests/native-power.sh` from an operator account. The test
+uses a private bus, synthetic devices, mock authority and recording socket.
+It never executes a power operation. Native registry, trusted display with
+GNOME Session 51, seatd and make check passed. Two host-specific credential
+cases skipped. The previous GDM pidfile briefly prevented startup until
+the old processes exited. Retrying brought up the greeter and desktop.
+GNOME Session reported all three actions available while active and none
+after switching away. Hardware unlock, shutdown, restart, S0 wake and
+automatic suspend remain unverified. The desktop still has a ConsoleKit
+call in its installed GNOME Settings Daemon suspend path.

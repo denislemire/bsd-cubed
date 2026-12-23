@@ -167,6 +167,7 @@ install: all
 	$(INSTALL) -m 644 packaging/polkit/org.bsd3.login1.rules $(DESTDIR)$(PREFIX)/share/polkit-1/rules.d/org.bsd3.login1.rules
 
 clean:
+	rm -f src/native-login1.inc src/native-login1.inc.tmp bsddd-native-power mock-bsddd-power bsd3-power-launch
 	rm -f bsddd-native bsd3-native-launch display-login.o native-display.o libbsd3-display-login.a mock-bsddd-native test-native-display test-native-gsm
 	rm -f native-clock.so native-reaper-probe native-login.o libbsd3-native-login.a test-native-registry-client bsddd-native-lab bsd3-native-user-session
 	rm -f bsd3-seatd-launch seatd-smoke bsddd-seatd mock-bsddd-seatd src/login1.inc src/login1.inc.tmp bsddd bsd3ctl bsd3-vt-guard bsd3-session bsd3-sddm-session login.o greeter-session.o vt.o power-auth.o libbsd3-login.a mock-ck test-login bsd3-login.pc
@@ -201,7 +202,7 @@ native-reaper-probe: tests/native-reaper-probe.c
 
 # Separate trusted enrollment build for an isolated boot environment.
 NATIVE_COMMON = src/bsddd.c src/native-registry.c src/bus-credentials.c src/peer-cred.c src/seatd.c
-NATIVE_HEADERS = src/login1.inc src/native-registry.h src/seatd.h src/seats.h src/control.h src/hardening.h src/discovery.h
+NATIVE_HEADERS = src/native-login1.inc src/native-registry.h src/seatd.h src/seats.h src/control.h src/hardening.h src/discovery.h
 NATIVE_FLAGS = -DBSD3_NATIVE_TRUSTED
 
 bsddd-native: $(NATIVE_COMMON) $(NATIVE_HEADERS) src/device-allow.c src/seatd-freebsd.c
@@ -231,3 +232,23 @@ test-native-display: tests/native-display.c src/native-display.c src/native-logi
 test-native-gsm: tests/native-display.c src/native-display.c src/native-login.c src/gnome49-system.c src/native-display.h src/native-registry.h
 	test -f "$(GSM_SOURCE)/out/config.h"
 	$(DAEMON_CC) $(NATIVE_FLAGS) -DBSD3_NATIVE_TEST -DBSD3_GSM_SYSTEM_CLASS -Isrc -I$(GSM_SOURCE)/out -I$(GSM_SOURCE)/gnome-session -Wno-unused-parameter -o $@ tests/native-display.c src/native-display.c src/native-login.c src/gnome49-system.c $(GSM_SOURCE)/gnome-session/gsm-system.c $(BSD3_LIBS)
+
+# Native power is confined to separately built trial binaries.
+src/native-login1.inc: src/login1.xml Makefile
+	awk '/<method name="TakeControl">/ {print "    <signal name=\"Unlock\"/><method name=\"SetLockedHint\"><arg type=\"b\" direction=\"in\"/></method>"} {print}' src/login1.xml | sed 's/\\/\\\\/g; s/"/\\"/g; s/^/"/; s/$$/\\n"/' > $@.tmp
+	mv $@.tmp $@
+
+NATIVE_POWER = $(NATIVE_COMMON) src/native-power.c
+POWER_HEADERS = $(NATIVE_HEADERS) src/native-power.h
+POWER_FLAGS = $(NATIVE_FLAGS) -DBSD3_NATIVE_POWER
+
+bsddd-native-power: $(NATIVE_POWER) $(POWER_HEADERS) src/device-allow.c src/seatd-freebsd.c
+	$(SEATD_CC) $(POWER_FLAGS) -o $@ $(NATIVE_POWER) src/device-allow.c src/seatd-freebsd.c $(BSD3_LIBS) -lutil `$(PKG_CONFIG) --libs libseat`
+
+mock-bsddd-power: $(NATIVE_POWER) $(POWER_HEADERS) tests/mock-seatd.c
+	$(SEATD_CC) $(POWER_FLAGS) -DBSD3_NATIVE_TEST -o $@ $(NATIVE_POWER) tests/mock-seatd.c $(BSD3_LIBS) -lutil
+
+bsd3-power-launch: src/seatd-launch.c src/native-broker.c src/native-power.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(BSD3_CFLAGS) $(POWER_FLAGS) -DBSD3_POWER_LAUNCH -DBSD3_SEATD_DAEMON='"$(PREFIX)/libexec/bsddd-native-power"' $(LDFLAGS) -o $@ src/seatd-launch.c src/native-broker.c
+
+native-power-trial: bsd3-power-launch bsddd-native-power

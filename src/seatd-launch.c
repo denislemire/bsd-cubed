@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 /* Lab only. Run by rc as root, never setuid. No client-controlled commands. */
 #include <sys/types.h>
+#ifdef BSD3_POWER_LAUNCH
+#include <sys/socket.h>
+#include "native-power.h"
+#endif
 #include <sys/stat.h>
 #include <sys/capsicum.h>
 #include <sys/ioctl.h>
@@ -53,6 +57,13 @@ main(int argc, char **argv)
 		argc--;
 		argv++;
 	}
+#ifdef BSD3_POWER_LAUNCH
+	int button = argc > 1 && !strcmp(argv[1], "--hp-button");
+	if (button) {
+		argc--;
+		argv++;
+	}
+#endif
 	int check = argc == 2 && strcmp(argv[1], "--check-vt") == 0;
 
 #ifdef BSD3_NATIVE_TRUSTED
@@ -76,6 +87,24 @@ main(int argc, char **argv)
 	cap_rights_init(&rights, CAP_IOCTL);
 	if (cap_ioctls_limit(fd, &query, 1) || cap_rights_limit(fd, &rights))
 		err(1, "Limiting console to VT_GETACTIVE");
+#ifdef BSD3_POWER_LAUNCH
+	if (!check) {
+		int pair[2];
+		if (socketpair(AF_UNIX, SOCK_SEQPACKET, 0, pair) ||
+		    pair[0] != BSD3_POWER_FD)
+			err(1, "Creating private power channel");
+		pid_t child = fork();
+		if (child < 0)
+			err(1, "Forking power helper");
+		if (child == 0) {
+			close(fd);
+			close(pair[0]);
+			bsd3_power_broker(pair[1], button);
+			_exit(0);
+		}
+		close(pair[1]);
+	}
+#endif
 	if (setgroups(1, &group) || setgid(group) || setuid(829) ||
 	    getuid() != 829 || geteuid() != 829 || getgid() != group ||
 	    getegid() != group || getgroups(0, NULL) != 1)

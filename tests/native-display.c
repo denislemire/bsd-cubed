@@ -3,6 +3,7 @@
 #include <sys/procctl.h>
 #include <sys/wait.h>
 #include <pwd.h>
+#include <grp.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -99,12 +100,18 @@ main(int argc, char **argv)
 	    greeter ? 9 : 10, argv[2], &id, &error);
 	g_assert_no_error(error);
 	g_assert_nonnull(owner);
+	gboolean power = !strcmp(argv[3], "power");
 	pid_t pid = fork();
 	g_assert_cmpint(pid, >=, 0);
 	if (!pid) {
-		if (setgroups(1, &gid) || setgid(gid) || setuid(uid))
+		if ((power ? initgroups(argv[1], gid) : setgroups(1, &gid)) ||
+		    setgid(gid) || setuid(uid))
 			_exit(1);
-		execl(argv[0], argv[0], argv[1], argv[2], id, (char *)NULL);
+		if (power)
+			execl("/usr/local/bin/python3.12", "python3.12", "-I",
+			    "power.py", "client", id, (char *)NULL);
+		else
+			execl(argv[0], argv[0], argv[1], argv[2], id, (char *)NULL);
 		_exit(127);
 	}
 	int status;

@@ -18,6 +18,10 @@
 #include "discovery.h"
 #include "hardening.h"
 #include "native-registry.h"
+#ifdef BSD3_NATIVE_POWER
+#include "native-power.h"
+#include <grp.h>
+#endif
 #include "seatd.h"
 #include "seats.h"
 
@@ -27,11 +31,11 @@
 #define MAX_SESSIONS 32
 
 struct native_session {
-	char *id, *owner, *controller;
+	char *id, *owner, *controller, *lock_owner;
 	pid_t leader;
 	int exit_queue;
 	uid_t uid, worker_uid;
-	gboolean greeter, active;
+	gboolean greeter, active, locked;
 	int jail;
 	guint vt;
 	guint64 created;
@@ -156,10 +160,64 @@ caller(const char *sender)
 	return (s && s->uid == uid ? s : NULL);
 }
 
+#ifdef BSD3_NATIVE_POWER
+/* Only the active local user's operator processes may request power. */
+char *
+native_power_session(const char *sender, gboolean *locked)
+{
+	pid_t pid;
+	uid_t uid;
+	int fd;
+	if (!peer(sender, &pid, &fd, &uid))
+		return (NULL);
+	struct native_session *s = member(pid);
+	g_autofree struct kinfo_proc *k = kinfo_getproc(pid);
+	struct group *group = getgrnam("operator");
+	gboolean grouped = FALSE;
+	if (group && k && k->ki_uid == uid && k->ki_ruid == uid) {
+		for (int i = 0; i < k->ki_ngroups && i < KI_NGROUPS; i++)
+			if (k->ki_groups[i] == group->gr_gid)
+				grouped = TRUE;
+	}
+	if (fd >= 0) {
+		if (!bsd3_process_fd_still(fd, pid))
+			grouped = FALSE;
+		close(fd);
+	}
+	if (!uid || !grouped || !s || s->greeter || uid != s->uid ||
+	    s->vt != seatd_current_vt())
+		return (NULL);
+	*locked = s->locked && s->controller && caller(s->controller) == s;
+	return (g_strdup(s->id));
+}
+
+#endif
+
+#ifdef BSD3_NATIVE_TRUSTED
+static gboolean
+controller_process(struct native_session *s, const char *sender)
+{
+	pid_t a, b;
+	uid_t uid;
+	int fd;
+	if (!s->controller || !peer(s->controller, &a, &fd, &uid))
+		return (FALSE);
+	if (fd >= 0)
+		close(fd);
+	if (uid != s->uid || !peer(sender, &b, &fd, &uid))
+		return (FALSE);
+	if (fd >= 0)
+		close(fd);
+	return (uid == s->uid && a == b);
+}
+#endif
+
 static void
 drop_control(void *data)
 {
 	struct native_session *s = data;
+	s->locked = FALSE;
+	g_clear_pointer(&s->lock_owner, g_free);
 	seatd_stop(s->seat);
 	s->seat = NULL;
 	g_clear_pointer(&s->controller, g_free);
@@ -183,6 +241,9 @@ remove_session(GHashTableIter *it, struct native_session *s)
 	g_autofree char *path = g_strconcat(SESSION, s->id, NULL);
 	g_dbus_connection_emit_signal(bus, NULL, BSD3_LAB_ROOT, LOGIN ".Manager",
 	    "SessionRemoved", g_variant_new("(so)", s->id, path), NULL);
+#ifdef BSD3_NATIVE_POWER
+	native_power_forget(NULL, s->id);
+#endif
 	g_hash_table_iter_remove(it);
 }
 
@@ -232,6 +293,9 @@ vanished(GDBusConnection *connection, const char *sender, const char *path,
 	g_variant_get(args, "(&s&s&s)", &name, &old, &next);
 	if (*name != ':' || !*old || *next)
 		return;
+#ifdef BSD3_NATIVE_POWER
+	native_power_forget(name, NULL);
+#endif
 	g_hash_table_iter_init(&it, sessions);
 	while (g_hash_table_iter_next(&it, NULL, &value)) {
 		struct native_session *s = value;
@@ -239,6 +303,10 @@ vanished(GDBusConnection *connection, const char *sender, const char *path,
 			remove_session(&it, s);
 		else if (!g_strcmp0(s->controller, name))
 			drop_control(s);
+		else if (!g_strcmp0(s->lock_owner, name)) {
+			s->locked = FALSE;
+			g_clear_pointer(&s->lock_owner, g_free);
+		}
 	}
 }
 
@@ -248,6 +316,31 @@ reject(GDBusMethodInvocation *call, const char *reason)
 	g_dbus_method_invocation_return_error_literal(call, G_DBUS_ERROR,
 	    G_DBUS_ERROR_ACCESS_DENIED, reason);
 }
+
+#ifdef BSD3_NATIVE_TRUSTED
+static gboolean
+display_manager(const char *sender)
+{
+	pid_t pid;
+	uid_t uid;
+	int fd;
+	if (!peer(sender, &pid, &fd, &uid))
+		return (FALSE);
+	if (fd >= 0)
+		close(fd);
+	if (uid != 0)
+		return (FALSE);
+	g_autoptr(GVariant) owner = g_dbus_connection_call_sync(bus,
+	    "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+	    "GetNameOwner", g_variant_new("(s)", "org.gnome.DisplayManager"),
+	    G_VARIANT_TYPE("(s)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, 1000, NULL, NULL);
+	const char *name;
+	if (!owner)
+		return (FALSE);
+	g_variant_get(owner, "(&s)", &name);
+	return (!strcmp(sender, name));
+}
+#endif
 
 static void
 registry_call(GDBusConnection *connection, const char *sender,
@@ -266,6 +359,34 @@ registry_call(GDBusConnection *connection, const char *sender,
 	(void)path;
 	(void)iface;
 	(void)data;
+#ifdef BSD3_NATIVE_TRUSTED
+	if (!strcmp(method, "ConfirmActive") || !strcmp(method, "UnlockActive")) {
+		const char *id;
+		g_variant_get(args, "(&s)", &id);
+		s = g_hash_table_lookup(sessions, id);
+		if (!display_manager(sender) || !s || !live(s) ||
+		    !s->controller || caller(s->controller) != s ||
+		    !seatd_enabled(s->seat) || seatd_current_vt() != s->vt) {
+			reject(call, "Active display and root GDM owner required");
+			return;
+		}
+		if (!strcmp(method, "UnlockActive")) {
+			object = g_strconcat(SESSION, s->id, NULL);
+			if (s->greeter || !s->locked || !s->lock_owner ||
+			    !controller_process(s, s->lock_owner) ||
+			    seatd_current_vt() != s->vt ||
+			    !g_dbus_connection_emit_signal(bus, s->lock_owner, object,
+			    LOGIN ".Session", "Unlock", NULL, NULL)) {
+				reject(call, "Locked foreground compositor required");
+				return;
+			}
+			s->locked = FALSE;
+			g_clear_pointer(&s->lock_owner, g_free);
+		}
+		g_dbus_method_invocation_return_value(call, NULL);
+		return;
+	}
+#endif
 	if (!strcmp(method, "Snapshot")) {
 		GVariantBuilder rows;
 		guint query, active = seatd_current_vt();
@@ -356,6 +477,8 @@ bsd3_native_export(GDBusConnection *connection, GError **error)
 	registry = g_dbus_node_info_new_for_xml(
 	    "<node><interface name='" BSD3_LAB_IFACE "'>"
 #ifdef BSD3_NATIVE_TRUSTED
+	    "<method name='ConfirmActive'><arg type='s' direction='in'/></method>"
+	    "<method name='UnlockActive'><arg type='s' direction='in'/></method>"
 	    "<method name='OpenDisplay'><arg type='u' direction='in'/>"
 	    "<arg type='u' direction='in'/><arg type='b' direction='in'/>"
 #else
@@ -545,6 +668,19 @@ bsd3_control_call(const char *id, const char *method, GVariant *args,
 		reject(call, "Caller is outside the login");
 		return;
 	}
+#ifdef BSD3_NATIVE_TRUSTED
+	if (!strcmp(method, "SetLockedHint")) {
+		if (!controller_process(s, sender)) {
+			reject(call, "Only the compositor may report locking");
+			return;
+		}
+		g_variant_get(args, "(b)", &s->locked);
+		g_free(s->lock_owner);
+		s->lock_owner = s->locked ? g_strdup(sender) : NULL;
+		g_dbus_method_invocation_return_value(call, NULL);
+		return;
+	}
+#endif
 	if (!strcmp(method, "TakeControl")) {
 		gboolean force;
 		g_variant_get(args, "(b)", &force);

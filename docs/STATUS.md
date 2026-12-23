@@ -12,6 +12,11 @@ The first greeter went dark when the registry dropped its live worker.
 After installing the kqueue fix and restarting bsddd and GDM, the
 maintainer reached GNOME on VT 10. The greeter remained registered on
 VT 9. A fresh boot with the fix and a full VT round trip remain unverified.
+GDM initially failed to unlock after reauthentication. The retry uses
+a targeted Unlock signal after GDM authentication. With the power trial
+running, GNOME reported Power Off, Restart and Suspend available on VT 10
+and unavailable from the inactive desktop on VT 2. A physical unlock and
+power cycle still need confirmation. See [the trial notes](native-power.md).
 The persistent default is still `bsd3-seatd-56-20261222`.
 
 ## Daily seatd trial, 22 December

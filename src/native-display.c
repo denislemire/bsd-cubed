@@ -85,26 +85,39 @@ invalid:
 	return (NULL);
 }
 
-/* Until GDM has a native unlock protocol, refuse reauthentication actions. */
+/* The display manager calls this only after authenticating the user.
+ * Confirm an already foreground login. Cross-VT activation is separate. */
+static gboolean
+display_request(GDBusConnection *bus, const char *id, const char *method,
+    GCancellable *cancel, GError **error)
+{
+	if (getuid() || geteuid() || !G_IS_DBUS_CONNECTION(bus) ||
+	    !id || !*id || !g_dbus_is_unique_name(g_dbus_connection_get_unique_name(bus))) {
+		g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED,
+		    "Expected a root display manager and an existing session");
+		return (FALSE);
+	}
+	g_autoptr(GVariant) result = g_dbus_connection_call_sync(bus,
+	    BSD3_LAB_NAME, BSD3_LAB_ROOT, BSD3_LAB_IFACE, method,
+	    g_variant_new("(s)", id), G_VARIANT_TYPE_UNIT,
+	    G_DBUS_CALL_FLAGS_NO_AUTO_START, 3000, cancel, error);
+	return (result != NULL);
+}
+
 gboolean
 bsd3_unlock_display_session(GDBusConnection *bus, const char *id, GError **error)
 {
-	(void)bus;
-	(void)id;
-	g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
-	    "Native display unlock is unavailable");
-	return (FALSE);
+	return (display_request(bus, id, "UnlockActive", NULL, error));
 }
 
 gboolean
 bsd3_activate_display_session(GDBusConnection *bus, const char *seat,
     const char *id, GCancellable *cancel, GError **error)
 {
-	(void)bus;
-	(void)seat;
-	(void)id;
-	(void)cancel;
-	g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
-	    "Native display activation is unavailable");
-	return (FALSE);
+	if (g_strcmp0(seat, "seat0")) {
+		g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
+		    "Only the local seat is supported");
+		return (FALSE);
+	}
+	return (display_request(bus, id, "ConfirmActive", cancel, error));
 }

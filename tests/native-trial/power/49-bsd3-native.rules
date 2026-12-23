@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+/* Private trial actions only. bsddd separately verifies the active VT,
+ * registered user, kernel groups and original sender. No other service
+ * should treat this group check as proof of an active local login. */
+polkit.addRule(function(action, subject) {
+    if (action.id !== "org.bsd3.native.power" &&
+        action.id !== "org.bsd3.native.inhibit")
+        return;
+    if (subject.user !== "root" && subject.isInGroup("operator"))
+        return polkit.Result.YES;
+    return polkit.Result.NO;
+});

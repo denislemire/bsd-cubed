@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+#ifndef BSD3_NATIVE_POWER_H
+#define BSD3_NATIVE_POWER_H
+
+/* Private SOCK_SEQPACKET channel inherited from the rc launcher. Each
+ * request and reply is one byte. Initial reply is the capability mask. */
+#define BSD3_POWER_FD 4
+#define BSD3_OFF 1
+#define BSD3_REBOOT 2
+#define BSD3_SLEEP 4
+
+#ifdef BSD3_POWER_LAUNCH
+void bsd3_power_broker(int, int);
+#else
+#include <gio/gio.h>
+/* Registry and transaction state are confined to the daemon main context.
+ * Caller owns the returned session id. NULL means denied. */
+char *native_power_session(const char *, gboolean *);
+gboolean native_power_start(GDBusConnection *);
+void native_power_stop(void);
+void native_power_call(GDBusMethodInvocation *);
+void native_power_forget(const char *, const char *);
+#endif
+#endif
