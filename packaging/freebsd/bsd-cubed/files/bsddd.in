@@ -36,6 +36,9 @@ command_args="$command_args --foreground --power-group ${bsddd_power_group}"
 # Stop and status must still find the old daemon after an rc.conf edit.
 case "$1" in
 *stop|*status)
+    # check_pidfile consults the service jail setting before run_rc_command
+    # has applied the global default.
+    : ${bsddd_svcj:=${svcj_all_enable:-NO}}
     if [ -n "$(check_pidfile "$pidfile" "$other")" ]; then
         procname=$other
     fi

@@ -3,6 +3,24 @@
 Updated 22 December 2026. Dated notes in this directory are older lab
 scribbles. This page and the root README are the current story.
 
+## Packaged seatd candidate, 22 December
+
+The running environment during staging was `bsd3-native-20261222`.
+The separate `bsd3-seatd-rc11-20261222` clone of the persistent default
+selects seatd with a dedicated socket and reserved ttyvb. Only the locked
+`bsd-cubed` package changes from 0.2.0.a3_10 to 0.2.0.a3_11. This is a
+private signed FreeBSD 16 amd64 trial, pending a real boot and four signed
+release builds. The desktop results below belong to the earlier experiment.
+
+During staging, a private runtime directory initially hid the linker
+hints and a root-only D-Bus directory prevented service access. Restoring
+the hints and allowing directory traversal fixed the fixture. Both rc
+paths acquired login1. The seatd variant refused a missing socket and
+reacquired the name after a forced exit and manual start with no clients.
+The first package emitted a service jail warning because the status and
+stop probes preceded rc initialization. The revised script applies the
+same per-service or global default before those probes.
+
 ## Daily seatd trial, 22 December
 
 The laptop now boots `bsd3-seatd-56-20261222` by default on FreeBSD 16

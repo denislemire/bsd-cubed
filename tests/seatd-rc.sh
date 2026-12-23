@@ -11,7 +11,12 @@ load_rc_config() { :; }
 warn() { :; }
 id() { echo 929; }
 stat() { echo "${socket-0:929:770:Socket}"; }
-check_pidfile() { [ "$2" != "${running-}" ] || echo 123; }
+check_pidfile() {
+    if [ -n "${expected_svcj-}" ]; then
+        [ "${bsddd_svcj-}" = "$expected_svcj" ] || return 1
+    fi
+    [ "$2" != "${running-}" ] || echo 123
+}
 run_rc_command() {
     echo "$procname $command_args"
     [ "$1" = status ] || bsddd_prestart
@@ -32,7 +37,13 @@ case "$args" in
 esac
 running=/opt/test/sbin/bsddd
 if config start >/dev/null; then exit 1; fi
+unset bsddd_svcj svcj_all_enable
+expected_svcj=NO
 [ "$(config status | cut -d' ' -f1)" = "$running" ]
+svcj_all_enable=YES
+expected_svcj=YES
+[ "$(config status | cut -d' ' -f1)" = "$running" ]
+unset svcj_all_enable expected_svcj
 unset running
 socket=0:44:770:Socket
 if config start >/dev/null; then exit 1; fi
