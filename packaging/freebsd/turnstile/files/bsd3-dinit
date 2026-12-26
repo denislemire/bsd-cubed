@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-2-Clause
+set -eu
+case "$1" in
+run)
+	umask 077
+	exec %%PREFIX%%/sbin/dinit --user --services-dir %%PREFIX%%/libexec/turnstile/services \
+	    --socket-path "$3/control" --ready-fd 3 3>"$2"
+	;;
+ready) exec %%PREFIX%%/sbin/dinitctl --socket-path "$2" start boot ;;
+stop) kill -TERM "$2" ;;
+*) exit 64 ;;
+esac

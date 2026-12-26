@@ -1,0 +1,2 @@
+Turnstile tracks PAM logins and can supervise a separate per-user Dinit
+instance until the last enrolled login closes. Enrollment is opt-in.

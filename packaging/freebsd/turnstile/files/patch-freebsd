@@ -1,0 +1,120 @@
+--- meson.build
++++ meson.build
+@@ -12,5 +12,5 @@ project(
+ cpp = meson.get_compiler('cpp')
+
+-pam_dep = dependency('pam', required: true)
++pam_dep = cpp.find_library('pam', required: true)
+ # could be openpam, in which case pam_misc is not present
+ pam_misc_dep = dependency('pam_misc', required: false)
+--- src/exec_utils.cc
++++ src/exec_utils.cc
+@@ -44,5 +44,5 @@ static bool exec_backend(
+     /* child process */
+     if (getuid() == 0) {
+-        if (setgid(gid) != 0) {
++        if (setgroups(0, nullptr) != 0 || setgid(gid) != 0) {
+             perror("srv: failed to set gid");
+             exit(1);
+@@ -109,6 +109,4 @@ static void sanitize_limits() {
+     print_dbg("srv: sanitize rlimits");
+
+-    setrlimit(RLIMIT_NICE, &l);
+-    setrlimit(RLIMIT_RTPRIO, &l);
+
+     l.rlim_cur = RLIM_INFINITY;
+@@ -154,5 +152,5 @@ static void dpam_finalize(pam_handle_t *pamh) {
+     }
+     /* end with success */
+-    pam_end(pamh, PAM_SUCCESS | PAM_DATA_SILENT);
++    pam_end(pamh, PAM_SUCCESS);
+ }
+
+--- src/pam_turnstile.cc
++++ src/pam_turnstile.cc
+@@ -27,7 +27,8 @@
+ #include <sys/un.h>
+
++#include <security/pam_appl.h>
+ #include <security/pam_modules.h>
+-#include <security/pam_misc.h>
+-#include <security/pam_ext.h>
++#include <security/openpam.h>
++#define pam_syslog(handle, level, ...) ((void)(handle), syslog(level, __VA_ARGS__))
+
+ #include "protocol.hh"
+@@ -72,6 +73,15 @@ static bool open_session(
+
+     /* blocking socket and a simple protocol */
+-    *sock = socket(AF_UNIX, SOCK_STREAM, 0);
++    *sock = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+     if (*sock == -1) {
++        free(sock);
++        return false;
++    }
++
++    /* Bound an optional PAM hook even if the daemon stops responding. */
++    timeval timeout{8, 0};
++    if (setsockopt(*sock, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) ||
++        setsockopt(*sock, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout))) {
++        free_sock(pamh, sock, 0);
+         return false;
+     }
+@@ -81,4 +91,5 @@ static bool open_session(
+         pamh, "pam_turnstile_session", sock, free_sock
+     ) != PAM_SUCCESS) {
++        free_sock(pamh, sock, 0);
+         return false;
+     }
+@@ -93,5 +104,5 @@ static bool open_session(
+         auto *cbuf = static_cast<unsigned char const *>(buf);
+         while (len) {
+-            auto n = write(*sock, cbuf, len);
++            auto n = send(*sock, cbuf, len, MSG_NOSIGNAL);
+             if (n < 0) {
+                 if (errno == EINTR) {
+@@ -417,7 +428,4 @@ extern "C" PAMAPI int pam_sm_open_session(
+     }
+     char const *display = nullptr;
+-    if (!get_pamitem(PAM_XDISPLAY, "PAM_XDISPLAY", &display)) {
+-        return PAM_SESSION_ERR;
+-    }
+     char const *tty = nullptr;
+     if (!get_pamitem(PAM_TTY, "PAM_TTY", &tty)) {
+@@ -602,4 +610,5 @@ extern "C" PAMAPI int pam_sm_close_session(
+     }
+     /* close the session */
++    *static_cast<int *>(const_cast<void *>(data)) = -1;
+     close(sock);
+     return PAM_SUCCESS;
+--- src/turnstiled.cc
++++ src/turnstiled.cc
+@@ -46,5 +46,5 @@
+  * it would be nice to get this implemented on other systems
+  */
+-#define CSOCK_MODE 0666
++#define CSOCK_MODE 0600
+
+ #define DEFAULT_CFG_PATH CONF_PATH "/turnstiled.conf"
+@@ -487,5 +487,5 @@ static bool send_full(int fd, void const *buf, size_t len) {
+     auto *cbuf = static_cast<unsigned char const *>(buf);
+     while (len) {
+-        auto ret = send(fd, cbuf, len, 0);
++        auto ret = send(fd, cbuf, len, MSG_NOSIGNAL);
+         if (ret < 0) {
+             if (sock_block(fd, POLLOUT)) {
+--- src/utils.cc
++++ src/utils.cc
+@@ -10,5 +10,5 @@
+
+ #include <unistd.h>
+-#include <sys/sysmacros.h>
++#include <sys/ucred.h>
+ #include <sys/socket.h>
+ #include <sys/un.h>
+@@ -157,4 +157,4 @@ unsigned long get_pid_vtnr(pid_t pid) {
+     }
+ #else
+-#error Please add your implementation here
++    (void)pid; // No VT inference. GDM supplies XDG_VTNR when available.
+ #endif
