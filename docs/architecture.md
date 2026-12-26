@@ -44,7 +44,7 @@ environment with console recovery.
 
 The [native laptop trial](native-sessions.md) also changes GDM enrollment,
 greeter return, [Polkit](native-polkit.md) and [power](native-power.md).
-Installing the optional packages leaves those changes outside the packaged
+Enabling these packages preserves the existing
 session path. See [hardware observations](STATUS.md) for the tested scope.
 
 ## Decision: C11 and a small native bridge

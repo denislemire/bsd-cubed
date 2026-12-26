@@ -2,8 +2,8 @@
   "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
   "as_of": "2026-12-26",
   "sources": {
-    "15": "311032b96f7d88d6cf53034e230da9fa0e76085e",
-    "16": "311032b96f7d88d6cf53034e230da9fa0e76085e"
+    "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+    "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
   },
   "packages": {
     "accountsservice": {
@@ -369,16 +369,18 @@
       "origin": "sysutils/bsd-cubed",
       "recipe": "bsd-cubed",
       "stock": null,
-      "description": "ConsoleKit session and device bridge for GNOME on FreeBSD",
+      "description": "GNOME session bridge with ConsoleKit and optional seatd device control",
       "history": [
         {
           "date": "2026-12-22",
           "version": "0.2.0.a3_11",
-          "group": "pending",
+          "group": "desktop",
           "section": "seatd",
-          "build": true,
-          "note": "Desktop preview for FreeBSD 15 and 16 on amd64 and aarch64. ConsoleKit remains the default. Test the optional seatd device backend in a separate boot environment with a dedicated socket and spare VT. Four signed builds and desktop validation pending.",
-          "source": "https://github.com/denislemire/bsd-cubed/pull/57"
+          "note": "Desktop preview for FreeBSD 15 and 16 on amd64 and aarch64. ConsoleKit remains the default. Test the optional seatd device backend in a separate boot environment with a dedicated socket and spare VT. The native registry and power helper remain experimental.",
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         },
         {
           "date": "2026-12-19",
@@ -429,16 +431,18 @@
         {
           "date": "2026-12-26",
           "version": "0.1.0",
-          "group": "pending",
+          "group": "signed",
           "section": "desktop-dec26",
-          "build": true,
           "note": "Install separately with a supported reader. Keep password access for recovery and keyring unlock. Hardware trial used a custom FreeBSD 16 amd64 build.",
-          "source": "release/desktop-dec26"
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         }
       ],
       "standalone": true,
       "guide": "fingerprint",
-      "ref": "release/desktop-dec26"
+      "ref": "46885a329f2cd55c03cfae9f742a528c1a197f17"
     },
     "bsd3-gnome51-desktop": {
       "origin": "x11/bsd3-gnome51-desktop",
@@ -843,11 +847,13 @@
         {
           "date": "2026-12-26",
           "version": "50.3",
-          "group": "pending",
+          "group": "signed",
           "section": "desktop-dec26",
-          "build": true,
           "note": "Fix delayed backup notifications. Check scheduled backups after upgrading.",
-          "source": "release/desktop-dec26"
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         },
         {
           "date": "2026-12-19",
@@ -1191,11 +1197,13 @@
         {
           "date": "2026-12-26",
           "version": "44.8,1",
-          "group": "pending",
+          "group": "signed",
           "section": "desktop-dec26",
-          "build": true,
           "note": "Fix TAR handling with 7zip. Preserve package epoch 1.",
-          "source": "release/desktop-dec26"
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         }
       ]
     },
@@ -1372,11 +1380,13 @@
         {
           "date": "2026-12-26",
           "version": "51.2_2",
-          "group": "pending",
+          "group": "desktop",
           "section": "desktop-dec26",
-          "build": true,
           "note": "Allow the optional fingerprint service only for named local seat0 users. Preserve password login.",
-          "source": "release/desktop-dec26"
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         },
         {
           "date": "2026-12-20",
@@ -2486,11 +2496,13 @@
         {
           "date": "2026-12-26",
           "version": "51.2_1",
-          "group": "pending",
+          "group": "desktop",
           "section": "desktop-dec26",
-          "build": true,
           "note": "Discover fingerprint readers at login with the optional PAM service. Keep the account chooser visible.",
-          "source": "release/desktop-dec26"
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         },
         {
           "date": "2026-12-19",
@@ -2534,11 +2546,13 @@
         {
           "date": "2026-12-26",
           "version": "0.7.0",
-          "group": "pending",
+          "group": "signed",
           "section": "desktop-dec26",
-          "build": true,
           "note": "Search installed extensions and browse unified details. Check extension compatibility separately.",
-          "source": "release/desktop-dec26"
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         }
       ]
     },
@@ -2711,11 +2725,13 @@
         {
           "date": "2026-12-26",
           "version": "49.0",
-          "group": "pending",
+          "group": "signed",
           "section": "desktop-dec26",
-          "build": true,
           "note": "Fix theme discovery and font preferences. Reopen Tweaks after upgrade.",
-          "source": "release/desktop-dec26"
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         }
       ]
     },
@@ -3371,11 +3387,13 @@
         {
           "date": "2026-12-26",
           "version": "50.1",
-          "group": "pending",
+          "group": "signed",
           "section": "desktop-dec26",
-          "build": true,
           "note": "Use the org.gnome.Manuals application ID. Foundry 1.0 lacks the end-of-life badge. Flatpak SDK installation remains unavailable.",
-          "source": "release/desktop-dec26"
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         }
       ]
     },
@@ -3847,11 +3865,13 @@
         {
           "date": "2026-12-26",
           "version": "50.1.1",
-          "group": "pending",
+          "group": "signed",
           "section": "desktop-dec26",
-          "build": true,
           "note": "Resume playback after seeking and handle symlinked videos. Check codecs after upgrade.",
-          "source": "release/desktop-dec26"
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         }
       ]
     },
@@ -3864,11 +3884,13 @@
         {
           "date": "2026-12-26",
           "version": "50.0",
-          "group": "pending",
+          "group": "signed",
           "section": "desktop-dec26",
-          "build": true,
           "note": "Retain scanner selection after failures and improve batch scans. Physical scanners remain untested.",
-          "source": "release/desktop-dec26"
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         }
       ]
     },
@@ -4074,14 +4096,17 @@
         {
           "date": "2026-12-23",
           "version": "0.1.11",
-          "group": "pending",
+          "group": "signed",
           "section": "turnstile",
-          "note": "Optional GDM login trial with a separate Dinit instance per user. Keep pam_xdg and the GNOME bus unchanged. Four release builds pending.",
-          "source": "75f2b1c4c9e88a674edaa6f95b483a6656b960ba"
+          "note": "Optional GDM login trial with a separate Dinit instance per user. Keep pam_xdg and the GNOME bus unchanged. The service defaults to off. Enable only in a trial boot environment.",
+          "source": {
+            "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
+            "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+          }
         }
       ],
       "guide": "turnstile",
-      "ref": "ports/turnstile"
+      "ref": "46885a329f2cd55c03cfae9f742a528c1a197f17"
     },
     "valuta": {
       "origin": "finance/valuta",
@@ -4423,11 +4448,11 @@
     }
   },
   "snapshots": {
-    "15": "311032b96f7d88d6cf53034e230da9fa0e76085e-579",
-    "16": "311032b96f7d88d6cf53034e230da9fa0e76085e-583"
+    "15": "46885a329f2cd55c03cfae9f742a528c1a197f17-630",
+    "16": "46885a329f2cd55c03cfae9f742a528c1a197f17-631"
   },
   "arm_snapshots": {
-    "15": "311032b96f7d88d6cf53034e230da9fa0e76085e-20261222115515",
-    "16": "311032b96f7d88d6cf53034e230da9fa0e76085e-20261222115516"
+    "15": "46885a329f2cd55c03cfae9f742a528c1a197f17-20261226151915",
+    "16": "46885a329f2cd55c03cfae9f742a528c1a197f17-20261226151916"
   }
 }

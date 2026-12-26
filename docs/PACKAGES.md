@@ -2,7 +2,7 @@
 
 Compared on 2026-12-26 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
-[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/311032b96f7d88d6cf53034e230da9fa0e76085e/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/311032b96f7d88d6cf53034e230da9fa0e76085e/packaging/freebsd/gnome51/laptop.ports)
+[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/46885a329f2cd55c03cfae9f742a528c1a197f17/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/46885a329f2cd55c03cfae9f742a528c1a197f17/packaging/freebsd/gnome51/laptop.ports)
 
 - **Desktop** — The desktop metapackage, its direct dependencies and GDM for both releases on amd64 and aarch64.
 - **Available** — In all four signed snapshots. Install separately or as a dependency.
@@ -25,8 +25,8 @@ Compared on 2026-12-26 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [blanket](https://bsd3.sh/packages/blanket/) | 0.8.0 | — | Available | Listen to ambient sounds |
 | [boatswain](https://bsd3.sh/packages/boatswain/) | 6.0 | — | Available | Configure Elgato Stream Decks |
 | [bobby](https://bsd3.sh/packages/bobby/) | 51.0.2 | — | Available | Browse SQLite databases |
-| [bsd-cubed](https://bsd3.sh/packages/bsd-cubed/) | 0.2.0.a3_10 | — | Desktop | ConsoleKit session and device bridge for GNOME on FreeBSD |
-| [bsd3-gdm-fingerprint](https://bsd3.sh/packages/bsd3-gdm-fingerprint/) | 0.1.0 | — | Pending | Optional GDM fingerprint login |
+| [bsd-cubed](https://bsd3.sh/packages/bsd-cubed/) | 0.2.0.a3_11 | — | Desktop | GNOME session bridge with ConsoleKit and optional seatd device control |
+| [bsd3-gdm-fingerprint](https://bsd3.sh/packages/bsd3-gdm-fingerprint/) | 0.1.0 | — | Available | Optional GDM fingerprint login |
 | [bsd3-gnome51-desktop](https://bsd3.sh/packages/bsd3-gnome51-desktop/) | 51.2 | — | Desktop | Native BSD³ GNOME 51 desktop session and applications |
 | [bsd3-wireguard](https://bsd3.sh/packages/bsd3-wireguard/) | 0.1.0 | — | Available | WireGuard in Quick Settings |
 | [bsdisks](https://bsd3.sh/packages/bsdisks/) | 0.41_2 | 0.41 | Available | UDisks2 service implementation for FreeBSD |
@@ -39,7 +39,7 @@ Compared on 2026-12-26 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [dconf](https://bsd3.sh/packages/dconf/) | 51.0 | 0.49.0 | Desktop | Configuration database system for GNOME |
 | [dconf-editor](https://bsd3.sh/packages/dconf-editor/) | 49.0 | 45.0.1 | Available | GNOME editor for dconf settings |
 | [decibels](https://bsd3.sh/packages/decibels/) | 49.6.1 | — | Available | Play audio files |
-| [deja-dup](https://bsd3.sh/packages/deja-dup/) | 50.2 | — | Available | Back up personal files with GNOME |
+| [deja-dup](https://bsd3.sh/packages/deja-dup/) | 50.3 | — | Available | Back up personal files with GNOME |
 | [dinit](https://bsd3.sh/packages/dinit/) | 0.19.4 | — | Available | Service supervisor for explicit ordinary-user desktop sessions |
 | [drum-machine](https://bsd3.sh/packages/drum-machine/) | 2.2.0 | — | Available | Create and play drum beats |
 | [eartag](https://bsd3.sh/packages/eartag/) | 1.0.3 | — | Available | Edit audio file metadata |
@@ -49,13 +49,13 @@ Compared on 2026-12-26 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [epiphany](https://bsd3.sh/packages/epiphany/) | 51.3 | 47.7_4 | Desktop | Extremely lightweight and simple web browser for GNOME |
 | [evolution](https://bsd3.sh/packages/evolution/) | 3.62.2 | 3.56.2_4 | Desktop | Integrated mail, calendar and address book distributed suite |
 | [evolution-data-server](https://bsd3.sh/packages/evolution-data-server/) | 3.62.2 | 3.56.2_5 | Available | Centralized access to appointments and contacts |
-| [file-roller](https://bsd3.sh/packages/file-roller/) | 44.8,1 | 44.6_1,1 | Pending | Archive Manager |
+| [file-roller](https://bsd3.sh/packages/file-roller/) | 44.8,1 | 44.6_1,1 | Available | Archive Manager |
 | [folks](https://bsd3.sh/packages/folks/) | 0.15.12_1 | 0.15.12 | Available | Library to aggregates people from multiple sources |
 | [forge-sparks](https://bsd3.sh/packages/forge-sparks/) | 1.0.1 | — | Available | Read Git forge notifications |
 | [freebsd-airwave](https://bsd3.sh/packages/freebsd-airwave/) | 0.1.0.a4_3 | — | Available | Airwave Wi-Fi controls for GNOME |
 | [freebsd-bluewave](https://bsd3.sh/packages/freebsd-bluewave/) | 0.1.0 | — | Available | Bluetooth devices and headset battery levels in GNOME |
 | [gcr](https://bsd3.sh/packages/gcr/) | 4.4.1 | 4.4.0.1 | Available | Library for bits of crypto UI and parsing |
-| [gdm](https://bsd3.sh/packages/gdm/) | 51.2_1 | 47.0_2 | Desktop | GNOME display manager with native FreeBSD seat and session support |
+| [gdm](https://bsd3.sh/packages/gdm/) | 51.2_2 | 47.0_2 | Desktop | GNOME display manager with native FreeBSD seat and session support |
 | [git-commit](https://bsd3.sh/packages/git-commit/) | 4.6 | — | Available | Write Git commit messages |
 | [gjs](https://bsd3.sh/packages/gjs/) | 1.90.2 | 1.82.3 | Available | GNOME Javascript binding |
 | [glib](https://bsd3.sh/packages/glib/) | 2.90.2,2 | 2.88.3_1,2 | Available | Some useful routines of C programming (current stable version) |
@@ -86,14 +86,14 @@ Compared on 2026-12-26 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [gnome-qr](https://bsd3.sh/packages/gnome-qr/) | 51.0 | — | Available | GNOME QR code library and introspection data for GNOME Shell |
 | [gnome-session](https://bsd3.sh/packages/gnome-session/) | 51.0_3 | 47.0.1 | Desktop | GNOME 51 session with native BSD3/ConsoleKit service lifecycle |
 | [gnome-settings-daemon](https://bsd3.sh/packages/gnome-settings-daemon/) | 51.1_2 | 47.2_1 | Desktop | GNOME settings daemon |
-| [gnome-shell](https://bsd3.sh/packages/gnome-shell/) | 51.2 | 47.10_1 | Desktop | Next generation GNOME desktop shell |
-| [gnome-shell-extension-manager](https://bsd3.sh/packages/gnome-shell-extension-manager/) | 0.7.0 | 0.6.5 | Pending | Extension Manager |
+| [gnome-shell](https://bsd3.sh/packages/gnome-shell/) | 51.2_1 | 47.10_1 | Desktop | Next generation GNOME desktop shell |
+| [gnome-shell-extension-manager](https://bsd3.sh/packages/gnome-shell-extension-manager/) | 0.7.0 | 0.6.5 | Available | Extension Manager |
 | [gnome-shell-extensions](https://bsd3.sh/packages/gnome-shell-extensions/) | 51.0 | 47.6_1 | Desktop | GNOME desktop shell extensions |
 | [gnome-software](https://bsd3.sh/packages/gnome-software/) | 51.1 | — | Available | Browse and install applications with GNOME |
 | [gnome-system-monitor](https://bsd3.sh/packages/gnome-system-monitor/) | 51.1_1 | 47.1 | Desktop | GNOME system monitor program |
 | [gnome-text-editor](https://bsd3.sh/packages/gnome-text-editor/) | 51.0 | 47.4 | Desktop | Small but powerful text editor for the GNOME Desktop Environment |
 | [gnome-tour](https://bsd3.sh/packages/gnome-tour/) | 50.0 | — | Available | Tour the GNOME desktop |
-| [gnome-tweaks](https://bsd3.sh/packages/gnome-tweaks/) | 49.0 | 46.1_1 | Pending | GNOME Tweaks |
+| [gnome-tweaks](https://bsd3.sh/packages/gnome-tweaks/) | 49.0 | 46.1_1 | Available | GNOME Tweaks |
 | [gnome-user-docs](https://bsd3.sh/packages/gnome-user-docs/) | 51.2 | 47.6 | Desktop | GNOME user documentation |
 | [gnome-weather](https://bsd3.sh/packages/gnome-weather/) | 50.0 | 47.0_1 | Desktop | Weather application for GNOME |
 | [gradia](https://bsd3.sh/packages/gradia/) | 1.14.0 | — | Available | Annotate screenshots |
@@ -112,7 +112,7 @@ Compared on 2026-12-26 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [libsoup3](https://bsd3.sh/packages/libsoup3/) | 3.8.2 | 3.7.3_1 | Available | HTTP client/server library for GNOME |
 | [localsearch](https://bsd3.sh/packages/localsearch/) | 3.12.0 | 3.8.2_5 | Available | collection of data extractors for Tracker/Nepomuk |
 | [loupe](https://bsd3.sh/packages/loupe/) | 51.2_1 | — | Desktop | GNOME image viewer |
-| [manuals](https://bsd3.sh/packages/manuals/) | 50.1 | 49.0 | Pending | Developer documentation browser |
+| [manuals](https://bsd3.sh/packages/manuals/) | 50.1 | 49.0 | Available | Developer documentation browser |
 | [mutter](https://bsd3.sh/packages/mutter/) | 51.2 | 47.10_2 | Desktop | Window and compositing manager based on Clutter |
 | [nautilus](https://bsd3.sh/packages/nautilus/) | 51.2 | 47.6_2 | Desktop | File manager for the GNOME desktop |
 | [obfuscate](https://bsd3.sh/packages/obfuscate/) | 0.0.10 | — | Available | Censor private information in images |
@@ -127,15 +127,15 @@ Compared on 2026-12-26 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [py312-python-yubico](https://bsd3.sh/packages/py312-python-yubico/) | 1.3.3 | — | Available | Python library for Yubico USB keys |
 | [py312-sudoku-engine](https://bsd3.sh/packages/py312-sudoku-engine/) | 2.1.0 | — | Available | Generate and solve Sudoku puzzles in Python |
 | [raider](https://bsd3.sh/packages/raider/) | 3.1.0 | — | Available | Overwrite and delete files |
-| [showtime](https://bsd3.sh/packages/showtime/) | 50.1.1 | 48.1_1 | Pending | Video Player |
-| [simple-scan](https://bsd3.sh/packages/simple-scan/) | 50.0 | 46.0 | Pending | Document Scanner |
+| [showtime](https://bsd3.sh/packages/showtime/) | 50.1.1 | 48.1_1 | Available | Video Player |
+| [simple-scan](https://bsd3.sh/packages/simple-scan/) | 50.0 | 46.0 | Available | Document Scanner |
 | [snapshot](https://bsd3.sh/packages/snapshot/) | 51.0 | — | Available | Take pictures and videos |
 | [sudokugame](https://bsd3.sh/packages/sudokugame/) | 1.8.0 | — | Available | Solve Sudoku puzzles |
 | [sushi](https://bsd3.sh/packages/sushi/) | 51.2 | 50.0_2 | Desktop | Quick previewer for different kinds of files |
 | [tangram](https://bsd3.sh/packages/tangram/) | 3.6 | — | Available | Browser for pinned web apps |
 | [tecla](https://bsd3.sh/packages/tecla/) | 51.0 | 47.0 | Desktop | Keyboard layout viewer for the GNOME desktop |
 | [tinysparql](https://bsd3.sh/packages/tinysparql/) | 3.12.0 | 3.10.1 | Available | RDF triple store library with SPARQL 1.1 interface |
-| [turnstile](https://bsd3.sh/packages/turnstile/) | 0.1.11 | — | Pending | PAM login tracking and shared per-user Dinit supervision |
+| [turnstile](https://bsd3.sh/packages/turnstile/) | 0.1.11 | — | Available | PAM login tracking and shared per-user Dinit supervision |
 | [valuta](https://bsd3.sh/packages/valuta/) | 1.4.2 | — | Available | Convert between currencies |
 | [webfont-kit-generator](https://bsd3.sh/packages/webfont-kit-generator/) | 1.3.0 | — | Available | Generate Webfont kits |
 | [webkit2-gtk_60](https://bsd3.sh/packages/webkit2-gtk_60/) | 2.54.5 | 2.46.6_10 | Desktop | Opensource browser engine using the GTK 3 toolkit |

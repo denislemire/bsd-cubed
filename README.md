@@ -13,6 +13,7 @@ covers the signed FreeBSD 15.2-RELEASE and 16-CURRENT previews.
 See the [maintenance build notes](docs/GNOME51-UPDATE.md) for targeted
 CircleCI updates and the GNOME 51.2 release. Check the
 [release manifest](https://bsd3.sh/releases/) before choosing a snapshot.
+See the [December desktop refresh](docs/desktop-refresh-2026-12-26.md) for the build and upgrade checks.
 The FreeBSD 16-CURRENT laptop now runs Shell, Mutter and GDM 51.2.
 Login worked. See [desktop status](docs/STATUS.md) for remaining checks.
 
@@ -51,7 +52,7 @@ separate FreeBSD 16 amd64 laptop trial.
 See the [combined session architecture](docs/architecture.md) for login, Turnstile, device ownership and logout. The diagram below shows the package configurations. The laptop also tests
 [native GDM enrollment](docs/native-sessions.md) and a
 [power helper](docs/native-power.md) in place of ConsoleKit. The separate
-[Turnstile port](https://github.com/denislemire/bsd-cubed/pull/58)
+[Turnstile port](docs/turnstile.md)
 starts a per-user Dinit instance for enrolled logins. The graphical Dinit
 continues to supervise GNOME for each login.
 

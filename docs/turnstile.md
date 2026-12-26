@@ -13,6 +13,9 @@ VT from a PID. Keep controller authorization, VT checks, session identity
 and device leases in bsddd and seatd. No Polkit grants apply to the new
 manager. Only root may connect to the enrollment socket.
 
+See the [session diagram](architecture.md) and [fingerprint login notes](fingerprint.md)
+when enrolling a second graphical login method.
+
 ## Offline regression
 
 Use a disposable mounted FreeBSD root with the package and Dinit installed,

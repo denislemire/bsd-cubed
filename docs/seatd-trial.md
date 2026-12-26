@@ -3,10 +3,11 @@
 The default device backend uses ConsoleKit2. The alternate daemon selects only the seatd backend of libseat.
 It keeps the login1 interface, original D-Bus caller checks and the
 ConsoleKit2 session, activity, seat inventory and power services. Neither
-build requires systemd. A future native session registry would still need
-trusted login registration, PID membership, activity and logout tracking.
+build requires systemd. The separate [native trial](native-sessions.md) uses trusted GDM workers
+and process reapers for login registration, PID membership and logout.
+See the [architecture diagram](architecture.md) for the three configurations.
 
-## Package preview for PR #57
+## Packaged backend and rollback
 
 FreeBSD package `bsd-cubed-0.2.0.a3_11` includes both implementations.
 The existing ConsoleKit path remains the default and does not start seatd.
