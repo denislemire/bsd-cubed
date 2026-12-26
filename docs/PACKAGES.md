@@ -1,6 +1,6 @@
 # GNOME 51 package catalog
 
-Compared on 2026-12-22 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
+Compared on 2026-12-26 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
 [FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/311032b96f7d88d6cf53034e230da9fa0e76085e/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/311032b96f7d88d6cf53034e230da9fa0e76085e/packaging/freebsd/gnome51/laptop.ports)
 
@@ -26,6 +26,7 @@ Compared on 2026-12-22 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [boatswain](https://bsd3.sh/packages/boatswain/) | 6.0 | — | Available | Configure Elgato Stream Decks |
 | [bobby](https://bsd3.sh/packages/bobby/) | 51.0.2 | — | Available | Browse SQLite databases |
 | [bsd-cubed](https://bsd3.sh/packages/bsd-cubed/) | 0.2.0.a3_10 | — | Desktop | ConsoleKit session and device bridge for GNOME on FreeBSD |
+| [bsd3-gdm-fingerprint](https://bsd3.sh/packages/bsd3-gdm-fingerprint/) | 0.1.0 | — | Pending | Optional GDM fingerprint login |
 | [bsd3-gnome51-desktop](https://bsd3.sh/packages/bsd3-gnome51-desktop/) | 51.2 | — | Desktop | Native BSD³ GNOME 51 desktop session and applications |
 | [bsd3-wireguard](https://bsd3.sh/packages/bsd3-wireguard/) | 0.1.0 | — | Available | WireGuard in Quick Settings |
 | [bsdisks](https://bsd3.sh/packages/bsdisks/) | 0.41_2 | 0.41 | Available | UDisks2 service implementation for FreeBSD |
@@ -48,6 +49,7 @@ Compared on 2026-12-22 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [epiphany](https://bsd3.sh/packages/epiphany/) | 51.3 | 47.7_4 | Desktop | Extremely lightweight and simple web browser for GNOME |
 | [evolution](https://bsd3.sh/packages/evolution/) | 3.62.2 | 3.56.2_4 | Desktop | Integrated mail, calendar and address book distributed suite |
 | [evolution-data-server](https://bsd3.sh/packages/evolution-data-server/) | 3.62.2 | 3.56.2_5 | Available | Centralized access to appointments and contacts |
+| [file-roller](https://bsd3.sh/packages/file-roller/) | 44.8,1 | 44.6_1,1 | Pending | Archive Manager |
 | [folks](https://bsd3.sh/packages/folks/) | 0.15.12_1 | 0.15.12 | Available | Library to aggregates people from multiple sources |
 | [forge-sparks](https://bsd3.sh/packages/forge-sparks/) | 1.0.1 | — | Available | Read Git forge notifications |
 | [freebsd-airwave](https://bsd3.sh/packages/freebsd-airwave/) | 0.1.0.a4_3 | — | Available | Airwave Wi-Fi controls for GNOME |
@@ -85,11 +87,13 @@ Compared on 2026-12-22 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [gnome-session](https://bsd3.sh/packages/gnome-session/) | 51.0_3 | 47.0.1 | Desktop | GNOME 51 session with native BSD3/ConsoleKit service lifecycle |
 | [gnome-settings-daemon](https://bsd3.sh/packages/gnome-settings-daemon/) | 51.1_2 | 47.2_1 | Desktop | GNOME settings daemon |
 | [gnome-shell](https://bsd3.sh/packages/gnome-shell/) | 51.2 | 47.10_1 | Desktop | Next generation GNOME desktop shell |
+| [gnome-shell-extension-manager](https://bsd3.sh/packages/gnome-shell-extension-manager/) | 0.7.0 | 0.6.5 | Pending | Extension Manager |
 | [gnome-shell-extensions](https://bsd3.sh/packages/gnome-shell-extensions/) | 51.0 | 47.6_1 | Desktop | GNOME desktop shell extensions |
 | [gnome-software](https://bsd3.sh/packages/gnome-software/) | 51.1 | — | Available | Browse and install applications with GNOME |
 | [gnome-system-monitor](https://bsd3.sh/packages/gnome-system-monitor/) | 51.1_1 | 47.1 | Desktop | GNOME system monitor program |
 | [gnome-text-editor](https://bsd3.sh/packages/gnome-text-editor/) | 51.0 | 47.4 | Desktop | Small but powerful text editor for the GNOME Desktop Environment |
 | [gnome-tour](https://bsd3.sh/packages/gnome-tour/) | 50.0 | — | Available | Tour the GNOME desktop |
+| [gnome-tweaks](https://bsd3.sh/packages/gnome-tweaks/) | 49.0 | 46.1_1 | Pending | GNOME Tweaks |
 | [gnome-user-docs](https://bsd3.sh/packages/gnome-user-docs/) | 51.2 | 47.6 | Desktop | GNOME user documentation |
 | [gnome-weather](https://bsd3.sh/packages/gnome-weather/) | 50.0 | 47.0_1 | Desktop | Weather application for GNOME |
 | [gradia](https://bsd3.sh/packages/gradia/) | 1.14.0 | — | Available | Annotate screenshots |
@@ -108,6 +112,7 @@ Compared on 2026-12-22 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [libsoup3](https://bsd3.sh/packages/libsoup3/) | 3.8.2 | 3.7.3_1 | Available | HTTP client/server library for GNOME |
 | [localsearch](https://bsd3.sh/packages/localsearch/) | 3.12.0 | 3.8.2_5 | Available | collection of data extractors for Tracker/Nepomuk |
 | [loupe](https://bsd3.sh/packages/loupe/) | 51.2_1 | — | Desktop | GNOME image viewer |
+| [manuals](https://bsd3.sh/packages/manuals/) | 50.1 | 49.0 | Pending | Developer documentation browser |
 | [mutter](https://bsd3.sh/packages/mutter/) | 51.2 | 47.10_2 | Desktop | Window and compositing manager based on Clutter |
 | [nautilus](https://bsd3.sh/packages/nautilus/) | 51.2 | 47.6_2 | Desktop | File manager for the GNOME desktop |
 | [obfuscate](https://bsd3.sh/packages/obfuscate/) | 0.0.10 | — | Available | Censor private information in images |
@@ -122,6 +127,8 @@ Compared on 2026-12-22 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [py312-python-yubico](https://bsd3.sh/packages/py312-python-yubico/) | 1.3.3 | — | Available | Python library for Yubico USB keys |
 | [py312-sudoku-engine](https://bsd3.sh/packages/py312-sudoku-engine/) | 2.1.0 | — | Available | Generate and solve Sudoku puzzles in Python |
 | [raider](https://bsd3.sh/packages/raider/) | 3.1.0 | — | Available | Overwrite and delete files |
+| [showtime](https://bsd3.sh/packages/showtime/) | 50.1.1 | 48.1_1 | Pending | Video Player |
+| [simple-scan](https://bsd3.sh/packages/simple-scan/) | 50.0 | 46.0 | Pending | Document Scanner |
 | [snapshot](https://bsd3.sh/packages/snapshot/) | 51.0 | — | Available | Take pictures and videos |
 | [sudokugame](https://bsd3.sh/packages/sudokugame/) | 1.8.0 | — | Available | Solve Sudoku puzzles |
 | [sushi](https://bsd3.sh/packages/sushi/) | 51.2 | 50.0_2 | Desktop | Quick previewer for different kinds of files |

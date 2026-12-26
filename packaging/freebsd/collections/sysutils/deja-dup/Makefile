@@ -1,7 +1,7 @@
 PORTNAME=	deja-dup
-DISTVERSION=	50.2
+DISTVERSION=	50.3
 CATEGORIES=	sysutils gnome
-MASTER_SITES=	https://gitlab.gnome.org/World/deja-dup/-/archive/50.2/
+MASTER_SITES=	https://gitlab.gnome.org/World/deja-dup/-/archive/50.3/
 
 MAINTAINER=	denis@lemire.name
 COMMENT=	Back up personal files with GNOME

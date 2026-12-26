@@ -3,3 +3,4 @@ freebsd-airwave|0.1.0.a4_3|net-mgmt/freebsd-airwave|freebsd-airwave|gnome-shell|
 gmarkdown|0.1.0_2|deskutils/gmarkdown|gmarkdown|webkit2-gtk_60|desktop-file-utils cmark-gfm
 freebsd-bluewave|0.1.0|net-mgmt/freebsd-bluewave|freebsd-bluewave|gnome-shell gnome-console|sudo cairo gdk-pixbuf2 graphene vulkan-loader
 turnstile|0.1.11|sysutils/turnstile|turnstile|dinit|meson ninja
+bsd3-gdm-fingerprint|0.1.0|security/bsd3-gdm-fingerprint|bsd3-gdm-fingerprint|gdm gnome-keyring gnome-shell|fprintd

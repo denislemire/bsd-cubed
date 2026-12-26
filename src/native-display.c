@@ -24,7 +24,8 @@ bsd3_open_native_display(uid_t uid, const char *service, int fd, unsigned vt,
 	guint daemon_uid;
 	gboolean greeter = !g_strcmp0(service, "gdm-launch-environment");
 	if (getuid() || geteuid() || !uid || uid == (uid_t)-1 || !session ||
-	    !vt || vt > 32 || (!greeter && g_strcmp0(service, "gdm-password")))
+	    !vt || vt > 32 || (!greeter && g_strcmp0(service, "gdm-password") &&
+	    g_strcmp0(service, "gdm-fingerprint")))
 		goto invalid;
 #ifndef BSD3_NATIVE_TEST
 	int index;

@@ -1,0 +1,5 @@
+auth     requisite %%LOCALBASE%%/lib/security/pam_fprintd.so
+account  include  login
+password required pam_deny.so
+session  include  login
+session  optional %%LOCALBASE%%/lib/pam_gnome_keyring.so auto_start

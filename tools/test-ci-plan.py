@@ -12,10 +12,10 @@ class Routing(unittest.TestCase):
 
     def test_explicit(self):
         names = {'nautilus', 'gdm', 'bsd-cubed', 'consolekit2'}
-        for targets in ['nautilus', 'gdm nautilus']:
+        for targets in ['nautilus', 'gdm nautilus', 'bsd-cubed', 'bsd-cubed gdm']:
             self.assertEqual(route(targets, False, ['src/main.c'], names), {'native-tests': False})
         self.assertEqual(route('', True, [], names), {'native-tests': False})
-        for targets in [' ', 'typo', 'gdm typo', 'consolekit2', 'bsd-cubed']:
+        for targets in [' ', 'typo', 'gdm typo', 'consolekit2']:
             with self.assertRaises(ValueError):
                 route(targets, False, [], names)
         with self.assertRaises(ValueError):

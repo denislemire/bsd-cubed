@@ -1,0 +1,2 @@
+Optional PAM service for local, named GDM users with an enrolled reader.
+Keep password login available. Fingerprints cannot unlock a password keyring.

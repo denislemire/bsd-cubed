@@ -227,7 +227,7 @@
          pam_end (worker->pam_handle, status);
          worker->pam_handle = NULL;
  
-@@ -1242,7 +1111,20 @@
+@@ -1242,7 +1111,24 @@
                   username ? username : "(null)",
                   seat_id ? seat_id : "(null)");
  
@@ -238,6 +238,10 @@
 +                pam_service = "bsd3-gdm-launch";
 +        else if (!worker->is_program_session && g_strcmp0 (service, "gdm-password") == 0)
 +                pam_service = "bsd3-gdm-password";
++        else if (!worker->is_program_session && display_is_local &&
++                 !g_strcmp0 (seat_id, "seat0") && username != NULL && username[0] != '\0' &&
++                 g_strcmp0 (service, "gdm-fingerprint") == 0)
++                pam_service = "bsd3-gdm-fingerprint";
 +        else {
 +                g_set_error_literal (error, GDM_SESSION_WORKER_ERROR,
 +                                     GDM_SESSION_WORKER_ERROR_SERVICE_UNAVAILABLE,

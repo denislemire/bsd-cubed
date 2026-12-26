@@ -11,7 +11,7 @@ def route(targets, full, paths, available):
         names = targets.split()
         if full or not names or set(names) - available:
             raise ValueError('Use either a full build or names from the desktop and standalone plans')
-        if {'bsd-cubed', 'consolekit2'}.intersection(names):
+        if 'consolekit2' in names:
             raise ValueError('Use the native provider jobs')
         return {'native-tests': False}
     if full:

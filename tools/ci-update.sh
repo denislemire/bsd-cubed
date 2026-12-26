@@ -27,9 +27,9 @@ export ASSUME_ALWAYS_YES=yes
 # Binary Rust on both builders is still 1.99.1. Keep the previous
 # framework for the Rust targets until the package repositories catch up.
 case " $TARGETS " in
-    *" freebsd-airwave "*)
+    *" freebsd-airwave "*|*" bsd-cubed "*)
         "$pkg" install -Uy sudo
-        export BSD3_PORTS_TEST_USER=airwavetest
+        export BSD3_PORTS_TEST_USER=bsd3test
         pw useradd "$BSD3_PORTS_TEST_USER" -m -s /bin/sh
         ;;
 esac
