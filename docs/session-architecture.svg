@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 850" role="img" aria-labelledby="title desc">
+<title id="title">BSD³ login, service supervision and seat ownership</title>
+<desc id="desc">GDM opens a PAM session. Each login gets its own Dinit tree and bus. Enrolled logins also share a Turnstile manager per user. Mutter requests devices from bsddd over login1. FreeBSD rc selects ConsoleKit or seatd. Only the native laptop trial replaces ConsoleKit session and power handling.</desc>
+<defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#566c81"/></marker></defs>
+<rect width="850" height="850" rx="20" fill="#f5f8fc"/>
+<g font-family="system-ui, sans-serif" fill="#132c48">
+<text x="28" y="43" font-size="27" font-weight="750" fill="#132c48">BSD³  /  GNOME 51 on FreeBSD</text>
+<rect x="28" y="67" width="794" height="92" rx="12" fill="#e3effb" stroke="#155d9d"/>
+<text x="45" y="97" font-size="20" font-weight="700" fill="#155d9d">GDM → OpenPAM  ·  local seat0</text>
+<text x="45" y="124" font-size="17" font-weight="450" fill="#132c48">Password or optional fingerprint service → account checks → session hooks</text>
+<text x="45" y="147" font-size="17" font-weight="450" fill="#132c48">pam_xdg manages the runtime directory. A fingerprint supplies no keyring password.</text>
+<path d="M218 159V191" stroke="#566c81" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<path d="M627 159V191" stroke="#566c81" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="28" y="195" width="380" height="116" rx="12" fill="#e3effb" stroke="#155d9d"/>
+<text x="45" y="225" font-size="20" font-weight="700" fill="#155d9d">Per graphical login</text>
+<text x="45" y="252" font-size="17" font-weight="450" fill="#132c48">bsd3-user-session → Dinit</text>
+<text x="45" y="275" font-size="17" font-weight="450" fill="#132c48">Private session bus and GNOME services</text>
+<text x="45" y="298" font-size="17" font-weight="450" fill="#132c48">Shell / Mutter runs in this login.</text>
+<rect x="442" y="195" width="380" height="116" rx="12" fill="#e0f5ed" stroke="#006956"/>
+<text x="459" y="225" font-size="20" font-weight="700" fill="#006956">Optional  ·  per user ID</text>
+<text x="459" y="252" font-size="17" font-weight="450" fill="#132c48">pam_turnstile → turnstiled → Dinit</text>
+<text x="459" y="275" font-size="17" font-weight="450" fill="#132c48">First enrolled login starts the manager.</text>
+<text x="459" y="298" font-size="17" font-weight="450" fill="#132c48">Last disconnect stops it. Empty target.</text>
+<path d="M218 311V364" stroke="#566c81" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<text x="232" y="344" font-size="16" font-weight="600" fill="#132c48">login1 on the system bus</text>
+<rect x="28" y="368" width="794" height="91" rx="12" fill="#e3effb" stroke="#155d9d"/>
+<text x="45" y="398" font-size="20" font-weight="700" fill="#155d9d">bsddd  ·  controller and session checks</text>
+<text x="45" y="425" font-size="17" font-weight="450" fill="#132c48">Verify the original sender, active session and controller. Release on disconnect.</text>
+<text x="45" y="448" font-size="17" font-weight="450" fill="#132c48">FreeBSD rc selects one device backend at startup.</text>
+<path d="M218 459V493" stroke="#566c81" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<path d="M627 459V493" stroke="#566c81" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="28" y="497" width="380" height="112" rx="12" fill="#e3effb" stroke="#155d9d"/>
+<text x="45" y="527" font-size="20" font-weight="700" fill="#155d9d">Default  ·  ConsoleKit2</text>
+<text x="45" y="554" font-size="17" font-weight="450" fill="#132c48">Sessions, activity and power</text>
+<text x="45" y="577" font-size="17" font-weight="450" fill="#132c48">ConsoleKit owns the device leases</text>
+<text x="45" y="600" font-size="17" font-weight="450" fill="#132c48">and VT switching.</text>
+<rect x="442" y="497" width="380" height="112" rx="12" fill="#e0f5ed" stroke="#006956"/>
+<text x="459" y="527" font-size="20" font-weight="700" fill="#006956">Optional  ·  libseat → seatd</text>
+<text x="459" y="554" font-size="17" font-weight="450" fill="#132c48">ConsoleKit keeps sessions and power.</text>
+<text x="459" y="577" font-size="17" font-weight="450" fill="#132c48">seatd owns device leases and VT</text>
+<text x="459" y="600" font-size="17" font-weight="450" fill="#132c48">switching via a private socket.</text>
+<path d="M218 609V640" stroke="#566c81" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<path d="M627 609V640" stroke="#566c81" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="28" y="644" width="794" height="71" rx="12" fill="#e3effb" stroke="#155d9d"/>
+<text x="45" y="674" font-size="20" font-weight="700" fill="#155d9d">FreeBSD kernel</text>
+<text x="45" y="701" font-size="17" font-weight="450" fill="#132c48">Virtual terminals, devfs, DRM graphics and input devices</text>
+<rect x="28" y="741" width="794" height="88" rx="12" fill="#fff0df" stroke="#894208"/>
+<text x="45" y="771" font-size="20" font-weight="700" fill="#894208">Laptop trial only  ·  FreeBSD 16 amd64</text>
+<text x="45" y="798" font-size="17" font-weight="450" fill="#132c48">GDM workers → native bsddd registry and process reapers. A separate helper handles</text>
+<text x="45" y="821" font-size="17" font-weight="450" fill="#132c48">power. This trial replaces ConsoleKit session tracking while retaining seatd.</text>
+</g></svg>

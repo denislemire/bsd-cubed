@@ -1,4 +1,51 @@
-# Architecture
+# Session and device architecture
+
+![Login, supervision and device control on FreeBSD](session-architecture.svg)
+
+## Which components run together?
+
+| Configuration | Session identity and activity | Device and VT owner | Power |
+| --- | --- | --- | --- |
+| Package default | ConsoleKit2 | ConsoleKit2 | ConsoleKit2 |
+| Packaged seatd option | ConsoleKit2 plus the kernel VT check | libseat and seatd | ConsoleKit2 |
+| Native laptop trial | Trusted GDM workers, process reapers and the registry in bsddd | libseat and seatd | Native helper and trial Polkit integration |
+
+FreeBSD rc starts one login1 provider. The greeter and desktop each have a
+Mutter controller. The bridge authenticates the original system-bus sender
+and checks its session and controller ownership. An unavailable seatd
+backend fails closed. Never run two device owners on the same seat.
+
+### Login and logout
+
+1. GDM opens the password conversation or the [optional fingerprint service](fingerprint.md).
+   The latter requires a named local seat0 user. A keyring protected with
+   the login password may still prompt after fingerprint authentication.
+2. Each graphical login has a service supervisor, Dinit tree and session bus.
+   FreeBSD pam_xdg manages the runtime directory. The greeter has a separate
+   service graph.
+3. [Turnstile](turnstile.md) can enroll selected PAM sessions. Its root-only
+   socket tracks overlapping logins. It starts one additional Dinit manager per
+   UID with a private control socket and an empty boot target. No graphical
+   service or bus moves into that manager. Two logins by the same user share
+   this manager while keeping separate session identities and controllers.
+4. A controller disconnect releases its leases even if another login keeps
+   the user manager alive. The last enrolled disconnect stops that manager.
+   Turnstile records grant no seat, power or device privileges.
+
+### Switching away and back
+
+With [seatd](seatd-trial.md), the launcher reserves an unused VT, limits
+its descriptor to VT_GETACTIVE and drops to _bsddd. On disable the bridge
+pauses the controller, closes revoked input leases and retains the DRM
+open file description. On enable it checks the active VT again, reopens
+input and returns a duplicate of the retained DRM descriptor. Backend loss
+or a failed reopen may end the controller. Test from a separate boot
+environment with console recovery.
+
+The [native laptop trial](native-sessions.md) also changes GDM enrollment,
+greeter return, [Polkit](native-polkit.md) and [power](native-power.md).
+Installing the optional packages leaves those changes outside the packaged
+session path. See [hardware observations](STATUS.md) for the tested scope.
 
 ## Decision: C11 and a small native bridge
 
@@ -7,25 +54,6 @@ could help a larger state machine, but it adds toolchain and FFI work before thi
 prototype has a confirmed need for it. Keep that decision open if the device and
 session ownership model grows substantially.
 
-The current components fit together as follows.
-
-```
-GNOME/Mutter clients
-    | typed login1 D-Bus + selected sd-login ABI
-    v
-BSD³ compatibility layer
-    | session discovery          | device ownership       | session startup
-    v                            v                        v
-ConsoleKit/PAM              ConsoleKit device leases   Dinit user graph
-    |                            |                        |
-FreeBSD sessions            DRM/input/devfs/VT         ordinary processes
-```
-
-Session discovery, controller lifetime, Seat objects, descriptor
-transport/pause-resume and the shared GNOME 49/51 user-service graph exist. KVM can revoke
-input and switch VTs; my laptop drew real frames. ConsoleKit2 is the session
-source of truth. Do not run ConsoleKit, seatd and BSD³ as competing DRM/VT
-owners.
 
 What I actually use day to day is in [STATUS.md](STATUS.md). The numbered
 list below is how the work was planned, including items that later landed.

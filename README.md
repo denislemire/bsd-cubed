@@ -48,7 +48,7 @@ separate FreeBSD 16 amd64 laptop trial.
 
 ## How BSD³ fits into GNOME
 
-The diagram shows the package configurations. The laptop also tests
+See the [combined session architecture](docs/architecture.md) for login, Turnstile, device ownership and logout. The diagram below shows the package configurations. The laptop also tests
 [native GDM enrollment](docs/native-sessions.md) and a
 [power helper](docs/native-power.md) in place of ConsoleKit. The separate
 [Turnstile port](https://github.com/denislemire/bsd-cubed/pull/58)
