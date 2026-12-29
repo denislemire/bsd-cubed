@@ -532,8 +532,8 @@
           "section": "desktop-dec29",
           "note": "Mount options for FAT and ISO 9660 use whitespace separators. Quoted arguments are unsupported. Both BSD³ drive and ZFS object path fixes remain. Awaiting validation on FreeBSD 15 and 16 for amd64 and aarch64. Keep the current signed release until publication.",
           "source": {
-            "15": "83005191796f91806f5235c8bd794fc8f04e5659",
-            "16": "83005191796f91806f5235c8bd794fc8f04e5659"
+            "15": "5f9a08034c0d6883e61b907feaab1a48a86b0a7d",
+            "16": "5f9a08034c0d6883e61b907feaab1a48a86b0a7d"
           }
         },
         {
@@ -1265,8 +1265,8 @@
           "section": "desktop-dec29",
           "note": "Forge Sparks improves Forgejo notifications and fetches updates faster. The port compiles TypeScript offline. Awaiting validation on FreeBSD 15 and 16 for amd64 and aarch64. Keep the current signed release until publication.",
           "source": {
-            "15": "83005191796f91806f5235c8bd794fc8f04e5659",
-            "16": "83005191796f91806f5235c8bd794fc8f04e5659"
+            "15": "5f9a08034c0d6883e61b907feaab1a48a86b0a7d",
+            "16": "5f9a08034c0d6883e61b907feaab1a48a86b0a7d"
           }
         },
         {
@@ -1541,8 +1541,8 @@
           "section": "desktop-dec29",
           "note": "GLib fixes security issues in file replacement and D-Bus message handling, and corrects Dublin time with slim timezone data. Awaiting validation on FreeBSD 15 and 16 for amd64 and aarch64. Keep the current signed release until publication.",
           "source": {
-            "15": "83005191796f91806f5235c8bd794fc8f04e5659",
-            "16": "83005191796f91806f5235c8bd794fc8f04e5659"
+            "15": "5f9a08034c0d6883e61b907feaab1a48a86b0a7d",
+            "16": "5f9a08034c0d6883e61b907feaab1a48a86b0a7d"
           }
         },
         {
@@ -4222,8 +4222,8 @@
           "section": "desktop-dec29",
           "note": "WebKitGTK fixes change events after touch drags and finds hyphenation dictionaries in XDG data directories. Awaiting validation on FreeBSD 15 and 16 for amd64 and aarch64. Keep the current signed release until publication.",
           "source": {
-            "15": "83005191796f91806f5235c8bd794fc8f04e5659",
-            "16": "83005191796f91806f5235c8bd794fc8f04e5659"
+            "15": "5f9a08034c0d6883e61b907feaab1a48a86b0a7d",
+            "16": "5f9a08034c0d6883e61b907feaab1a48a86b0a7d"
           }
         },
         {
