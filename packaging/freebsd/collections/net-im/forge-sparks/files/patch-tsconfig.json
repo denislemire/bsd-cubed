@@ -1,0 +1,20 @@
+# Emit JavaScript offline. The npm dependencies provide development types and tooling.
+
+--- tsconfig.json.orig
++++ tsconfig.json
+@@ -8,12 +8,3 @@
+-        "types": [
+-            "@girs/gjs",
+-            "@girs/gjs/dom",
+-            "@girs/gio-2.0",
+-            "@girs/glib-2.0",
+-            "@girs/gtk-4.0",
+-            "@girs/adw-1",
+-            "@girs/soup-3.0",
+-            "@girs/secret-1",
+-            "@girs/xdp-1.0",
+-            "@girs/xdpgtk4-1.0",
+-        ],
++        "types": [],
++        "noCheck": true,
++        "rootDir": "src",

@@ -1,9 +1,9 @@
 {
-  "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
-  "as_of": "2026-12-26",
+  "ports": "60b67820ec3189e84757634a80175e7f45b95b1f",
+  "as_of": "2026-12-29",
   "sources": {
-    "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
-    "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
+    "15": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58",
+    "16": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58"
   },
   "packages": {
     "accountsservice": {
@@ -521,9 +521,20 @@
     "bsdisks": {
       "origin": "sysutils/bsdisks",
       "recipe": "collections/sysutils/bsdisks",
-      "stock": "0.41",
+      "stock": "0.42",
       "description": "UDisks2 service implementation for FreeBSD",
       "history": [
+        {
+          "date": "2026-12-29",
+          "version": "0.42",
+          "group": "signed",
+          "section": "desktop-dec29",
+          "note": "Mount options for FAT and ISO 9660 use whitespace separators. Quoted arguments are unsupported. Both BSD³ drive and ZFS object path fixes remain. Available in the signed repositories for FreeBSD 15 and 16 on amd64 and aarch64. FreeBSD 16 aarch64 requires userland 1600034 or newer. Preview the upgrade in a new boot environment. Desktop use has not been tested.",
+          "source": {
+            "15": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58",
+            "16": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58"
+          }
+        },
         {
           "date": "2026-12-19",
           "version": "0.41_2",
@@ -1019,7 +1030,7 @@
     "electron45": {
       "origin": "devel/electron45",
       "recipe": "electron45",
-      "stock": "45.7.0_1",
+      "stock": "45.8.2",
       "description": "Electron 45 runtime for desktop applications on FreeBSD 16 amd64",
       "builder_revision": "fa045c80e510e14f7185f27e3b332e8a78905e28",
       "history": [
@@ -1245,6 +1256,17 @@
       "stock": null,
       "description": "Read Git forge notifications",
       "history": [
+        {
+          "date": "2026-12-29",
+          "version": "1.1.0",
+          "group": "signed",
+          "section": "desktop-dec29",
+          "note": "Forge Sparks improves Forgejo notifications and fetches updates faster. The port compiles TypeScript offline. Available in the signed repositories for FreeBSD 15 and 16 on amd64 and aarch64. FreeBSD 16 aarch64 requires userland 1600034 or newer. Preview the upgrade in a new boot environment. Desktop use has not been tested.",
+          "source": {
+            "15": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58",
+            "16": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58"
+          }
+        },
         {
           "date": "2026-12-19",
           "version": "1.0.1",
@@ -1509,6 +1531,17 @@
       "stock": "2.88.3_1,2",
       "description": "Some useful routines of C programming (current stable version)",
       "history": [
+        {
+          "date": "2026-12-29",
+          "version": "2.90.3,2",
+          "group": "signed",
+          "section": "desktop-dec29",
+          "note": "GLib fixes security issues in file replacement and D-Bus message handling, and corrects Dublin time with slim timezone data. Available in the signed repositories for FreeBSD 15 and 16 on amd64 and aarch64. FreeBSD 16 aarch64 requires userland 1600034 or newer. Preview the upgrade in a new boot environment. Desktop use has not been tested.",
+          "source": {
+            "15": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58",
+            "16": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58"
+          }
+        },
         {
           "date": "2026-12-19",
           "version": "2.90.2,2",
@@ -2880,7 +2913,7 @@
     "gtk4": {
       "origin": "x11-toolkits/gtk40",
       "recipe": "gtk4051",
-      "stock": "4.22.5_1",
+      "stock": "4.22.5_2",
       "description": "Gimp Toolkit for X11 GUI (current stable version)",
       "history": [
         {
@@ -2951,7 +2984,7 @@
     "gvfs": {
       "origin": "filesystems/gvfs",
       "recipe": "gvfs51",
-      "stock": "1.58.4_3",
+      "stock": "1.58.4_4",
       "description": "GNOME virtual file system",
       "history": [
         {
@@ -4179,6 +4212,17 @@
       "description": "Opensource browser engine using the GTK 3 toolkit",
       "history": [
         {
+          "date": "2026-12-29",
+          "version": "2.54.6",
+          "group": "desktop",
+          "section": "desktop-dec29",
+          "note": "WebKitGTK fixes change events after touch drags and finds hyphenation dictionaries in XDG data directories. Available in the signed repositories for FreeBSD 15 and 16 on amd64 and aarch64. FreeBSD 16 aarch64 requires userland 1600034 or newer. Preview the upgrade in a new boot environment. Desktop use has not been tested.",
+          "source": {
+            "15": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58",
+            "16": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58"
+          }
+        },
+        {
           "date": "2026-12-19",
           "version": "2.54.5",
           "group": "desktop",
@@ -4278,7 +4322,7 @@
     "xdg-desktop-portal": {
       "origin": "deskutils/xdg-desktop-portal",
       "recipe": "xdg-desktop-portal",
-      "stock": "1.22.1_2",
+      "stock": "1.22.2",
       "description": "Desktop portal with native FreeBSD file handling",
       "ref": "4fd340b0fdddf039da9f7fee01ea1d43729c4878",
       "guide": "wallpaper",
@@ -4448,11 +4492,11 @@
     }
   },
   "snapshots": {
-    "15": "46885a329f2cd55c03cfae9f742a528c1a197f17-630",
-    "16": "46885a329f2cd55c03cfae9f742a528c1a197f17-631"
+    "15": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58-653",
+    "16": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58-654"
   },
   "arm_snapshots": {
-    "15": "46885a329f2cd55c03cfae9f742a528c1a197f17-20261226151915",
-    "16": "46885a329f2cd55c03cfae9f742a528c1a197f17-20261226151916"
+    "15": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58-20261229182915",
+    "16": "1a589f6a887bee7bfaf39a20aa44e787e8e7ef58-20261229182916"
   }
 }
