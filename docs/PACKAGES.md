@@ -1,6 +1,6 @@
 # GNOME 51 package catalog
 
-Compared on 2026-12-26 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
+Compared on 2026-12-29 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
 [FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/46885a329f2cd55c03cfae9f742a528c1a197f17/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/46885a329f2cd55c03cfae9f742a528c1a197f17/packaging/freebsd/gnome51/laptop.ports)
 

@@ -1,6 +1,6 @@
 {
   "ports": "233a38c3718e2e2b6a03719ae1e886d56c4ef614",
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-29",
   "sources": {
     "15": "46885a329f2cd55c03cfae9f742a528c1a197f17",
     "16": "46885a329f2cd55c03cfae9f742a528c1a197f17"
@@ -524,6 +524,18 @@
       "stock": "0.41",
       "description": "UDisks2 service implementation for FreeBSD",
       "history": [
+        {
+          "date": "2026-12-29",
+          "version": "0.42",
+          "group": "pending",
+          "build": true,
+          "section": "desktop-dec29",
+          "note": "Mount options for FAT and ISO 9660 use whitespace separators. Quoted arguments are unsupported. Both BSD³ drive and ZFS object path fixes remain. Awaiting validation on FreeBSD 15 and 16 for amd64 and aarch64. Keep the current signed release until publication.",
+          "source": {
+            "15": "83005191796f91806f5235c8bd794fc8f04e5659",
+            "16": "83005191796f91806f5235c8bd794fc8f04e5659"
+          }
+        },
         {
           "date": "2026-12-19",
           "version": "0.41_2",
@@ -1246,6 +1258,18 @@
       "description": "Read Git forge notifications",
       "history": [
         {
+          "date": "2026-12-29",
+          "version": "1.1.0",
+          "group": "pending",
+          "build": true,
+          "section": "desktop-dec29",
+          "note": "Forge Sparks improves Forgejo notifications and fetches updates faster. The port compiles TypeScript offline. Awaiting validation on FreeBSD 15 and 16 for amd64 and aarch64. Keep the current signed release until publication.",
+          "source": {
+            "15": "83005191796f91806f5235c8bd794fc8f04e5659",
+            "16": "83005191796f91806f5235c8bd794fc8f04e5659"
+          }
+        },
+        {
           "date": "2026-12-19",
           "version": "1.0.1",
           "group": "signed",
@@ -1509,6 +1533,18 @@
       "stock": "2.88.3_1,2",
       "description": "Some useful routines of C programming (current stable version)",
       "history": [
+        {
+          "date": "2026-12-29",
+          "version": "2.90.3,2",
+          "group": "pending",
+          "build": true,
+          "section": "desktop-dec29",
+          "note": "GLib fixes security issues in file replacement and D-Bus message handling, and corrects Dublin time with slim timezone data. Awaiting validation on FreeBSD 15 and 16 for amd64 and aarch64. Keep the current signed release until publication.",
+          "source": {
+            "15": "83005191796f91806f5235c8bd794fc8f04e5659",
+            "16": "83005191796f91806f5235c8bd794fc8f04e5659"
+          }
+        },
         {
           "date": "2026-12-19",
           "version": "2.90.2,2",
@@ -4178,6 +4214,18 @@
       "stock": "2.46.6_10",
       "description": "Opensource browser engine using the GTK 3 toolkit",
       "history": [
+        {
+          "date": "2026-12-29",
+          "version": "2.54.6",
+          "group": "pending",
+          "build": true,
+          "section": "desktop-dec29",
+          "note": "WebKitGTK fixes change events after touch drags and finds hyphenation dictionaries in XDG data directories. Awaiting validation on FreeBSD 15 and 16 for amd64 and aarch64. Keep the current signed release until publication.",
+          "source": {
+            "15": "83005191796f91806f5235c8bd794fc8f04e5659",
+            "16": "83005191796f91806f5235c8bd794fc8f04e5659"
+          }
+        },
         {
           "date": "2026-12-19",
           "version": "2.54.5",
