@@ -1,8 +1,8 @@
 # GNOME 51 package catalog
 
-Compared on 2026-12-29 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/233a38c3718e2e2b6a03719ae1e886d56c4ef614). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
+Compared on 2026-12-29 with [FreeBSD ports](https://github.com/freebsd/freebsd-ports/tree/60b67820ec3189e84757634a80175e7f45b95b1f). A dash means there was no Makefile at the same origin. Versions include revisions and epochs.
 
-[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/46885a329f2cd55c03cfae9f742a528c1a197f17/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/46885a329f2cd55c03cfae9f742a528c1a197f17/packaging/freebsd/gnome51/laptop.ports)
+[FreeBSD 15 build plan](https://github.com/denislemire/bsd-cubed/blob/1a589f6a887bee7bfaf39a20aa44e787e8e7ef58/packaging/freebsd/gnome51/laptop.ports) · [FreeBSD 16 build plan](https://github.com/denislemire/bsd-cubed/blob/1a589f6a887bee7bfaf39a20aa44e787e8e7ef58/packaging/freebsd/gnome51/laptop.ports)
 
 - **Desktop** — The desktop metapackage, its direct dependencies and GDM for both releases on amd64 and aarch64.
 - **Available** — In all four signed snapshots. Install separately or as a dependency.
@@ -29,7 +29,7 @@ Compared on 2026-12-29 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [bsd3-gdm-fingerprint](https://bsd3.sh/packages/bsd3-gdm-fingerprint/) | 0.1.0 | — | Available | Optional GDM fingerprint login |
 | [bsd3-gnome51-desktop](https://bsd3.sh/packages/bsd3-gnome51-desktop/) | 51.2 | — | Desktop | Native BSD³ GNOME 51 desktop session and applications |
 | [bsd3-wireguard](https://bsd3.sh/packages/bsd3-wireguard/) | 0.1.0 | — | Available | WireGuard in Quick Settings |
-| [bsdisks](https://bsd3.sh/packages/bsdisks/) | 0.41_2 | 0.41 | Available | UDisks2 service implementation for FreeBSD |
+| [bsdisks](https://bsd3.sh/packages/bsdisks/) | 0.42 | 0.42 | Available | UDisks2 service implementation for FreeBSD |
 | [chess-clock](https://bsd3.sh/packages/chess-clock/) | 0.6.3 | — | Available | Time games of over-the-board chess |
 | [clairvoyant](https://bsd3.sh/packages/clairvoyant/) | 3.1.14 | — | Available | Get answers to yes-or-no questions |
 | [concessio](https://bsd3.sh/packages/concessio/) | 1.0.0 | — | Available | Understand file permissions |
@@ -44,21 +44,21 @@ Compared on 2026-12-29 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [drum-machine](https://bsd3.sh/packages/drum-machine/) | 2.2.0 | — | Available | Create and play drum beats |
 | [eartag](https://bsd3.sh/packages/eartag/) | 1.0.3 | — | Available | Edit audio file metadata |
 | [elastic](https://bsd3.sh/packages/elastic/) | 1.0.4 | — | Available | Design spring animations |
-| [electron45](https://bsd3.sh/packages/electron45/) | 45.8.1 | 45.7.0_1 | Optional | Electron 45 runtime for desktop applications on FreeBSD 16 amd64 |
+| [electron45](https://bsd3.sh/packages/electron45/) | 45.8.1 | 45.8.2 | Optional | Electron 45 runtime for desktop applications on FreeBSD 16 amd64 |
 | [emblem](https://bsd3.sh/packages/emblem/) | 1.7.0 | — | Available | Generate project avatars |
 | [epiphany](https://bsd3.sh/packages/epiphany/) | 51.3 | 47.7_4 | Desktop | Extremely lightweight and simple web browser for GNOME |
 | [evolution](https://bsd3.sh/packages/evolution/) | 3.62.2 | 3.56.2_4 | Desktop | Integrated mail, calendar and address book distributed suite |
 | [evolution-data-server](https://bsd3.sh/packages/evolution-data-server/) | 3.62.2 | 3.56.2_5 | Available | Centralized access to appointments and contacts |
 | [file-roller](https://bsd3.sh/packages/file-roller/) | 44.8,1 | 44.6_1,1 | Available | Archive Manager |
 | [folks](https://bsd3.sh/packages/folks/) | 0.15.12_1 | 0.15.12 | Available | Library to aggregates people from multiple sources |
-| [forge-sparks](https://bsd3.sh/packages/forge-sparks/) | 1.0.1 | — | Available | Read Git forge notifications |
+| [forge-sparks](https://bsd3.sh/packages/forge-sparks/) | 1.1.0 | — | Available | Read Git forge notifications |
 | [freebsd-airwave](https://bsd3.sh/packages/freebsd-airwave/) | 0.1.0.a4_3 | — | Available | Airwave Wi-Fi controls for GNOME |
 | [freebsd-bluewave](https://bsd3.sh/packages/freebsd-bluewave/) | 0.1.0 | — | Available | Bluetooth devices and headset battery levels in GNOME |
 | [gcr](https://bsd3.sh/packages/gcr/) | 4.4.1 | 4.4.0.1 | Available | Library for bits of crypto UI and parsing |
 | [gdm](https://bsd3.sh/packages/gdm/) | 51.2_2 | 47.0_2 | Desktop | GNOME display manager with native FreeBSD seat and session support |
 | [git-commit](https://bsd3.sh/packages/git-commit/) | 4.6 | — | Available | Write Git commit messages |
 | [gjs](https://bsd3.sh/packages/gjs/) | 1.90.2 | 1.82.3 | Available | GNOME Javascript binding |
-| [glib](https://bsd3.sh/packages/glib/) | 2.90.2,2 | 2.88.3_1,2 | Available | Some useful routines of C programming (current stable version) |
+| [glib](https://bsd3.sh/packages/glib/) | 2.90.3,2 | 2.88.3_1,2 | Available | Some useful routines of C programming (current stable version) |
 | [glibmm26](https://bsd3.sh/packages/glibmm26/) | 2.90.0 | 2.86.0 | Available | C++ bindings for GLib |
 | [glycin](https://bsd3.sh/packages/glycin/) | 2.2.6_1 | — | Available | Image loading and metadata libraries for GNOME |
 | [gmarkdown](https://bsd3.sh/packages/gmarkdown/) | 0.1.0_2 | — | Available | GitHub-style Markdown viewer for GNOME |
@@ -98,9 +98,9 @@ Compared on 2026-12-29 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [gnome-weather](https://bsd3.sh/packages/gnome-weather/) | 50.0 | 47.0_1 | Desktop | Weather application for GNOME |
 | [gradia](https://bsd3.sh/packages/gradia/) | 1.14.0 | — | Available | Annotate screenshots |
 | [gsettings-desktop-schemas](https://bsd3.sh/packages/gsettings-desktop-schemas/) | 51.0_1 | 47.1_2 | Desktop | Collection of globally shared GSetting schemas |
-| [gtk4](https://bsd3.sh/packages/gtk4/) | 4.24.2 | 4.22.5_1 | Desktop | Gimp Toolkit for X11 GUI (current stable version) |
+| [gtk4](https://bsd3.sh/packages/gtk4/) | 4.24.2 | 4.22.5_2 | Desktop | Gimp Toolkit for X11 GUI (current stable version) |
 | [gtkmm40](https://bsd3.sh/packages/gtkmm40/) | 4.24.0 | 4.20.0 | Available | C++ bindings for GTK 4 |
-| [gvfs](https://bsd3.sh/packages/gvfs/) | 1.62.0 | 1.58.4_3 | Desktop | GNOME virtual file system |
+| [gvfs](https://bsd3.sh/packages/gvfs/) | 1.62.0 | 1.58.4_4 | Desktop | GNOME virtual file system |
 | [hiit](https://bsd3.sh/packages/hiit/) | 1.11.0 | — | Available | Time exercise and rest intervals |
 | [ibus](https://bsd3.sh/packages/ibus/) | 1.5.35 | 1.5.34_2 | Desktop | Intelligent Input Bus for Unix-like systems |
 | [iotas](https://bsd3.sh/packages/iotas/) | 2026.10 | — | Available | Write and sync notes |
@@ -138,10 +138,10 @@ Compared on 2026-12-29 with [FreeBSD ports](https://github.com/freebsd/freebsd-p
 | [turnstile](https://bsd3.sh/packages/turnstile/) | 0.1.11 | — | Available | PAM login tracking and shared per-user Dinit supervision |
 | [valuta](https://bsd3.sh/packages/valuta/) | 1.4.2 | — | Available | Convert between currencies |
 | [webfont-kit-generator](https://bsd3.sh/packages/webfont-kit-generator/) | 1.3.0 | — | Available | Generate Webfont kits |
-| [webkit2-gtk_60](https://bsd3.sh/packages/webkit2-gtk_60/) | 2.54.5 | 2.46.6_10 | Desktop | Opensource browser engine using the GTK 3 toolkit |
+| [webkit2-gtk_60](https://bsd3.sh/packages/webkit2-gtk_60/) | 2.54.6 | 2.46.6_10 | Desktop | Opensource browser engine using the GTK 3 toolkit |
 | [wike](https://bsd3.sh/packages/wike/) | 3.2.1 | — | Available | Read Wikipedia articles |
 | [wordbook](https://bsd3.sh/packages/wordbook/) | 1.0.0 | — | Available | Look up words using WordNet |
-| [xdg-desktop-portal](https://bsd3.sh/packages/xdg-desktop-portal/) | 1.22.2 | 1.22.1_2 | Desktop | Desktop portal with native FreeBSD file handling |
+| [xdg-desktop-portal](https://bsd3.sh/packages/xdg-desktop-portal/) | 1.22.2 | 1.22.2 | Desktop | Desktop portal with native FreeBSD file handling |
 | [xdg-desktop-portal-gnome](https://bsd3.sh/packages/xdg-desktop-portal-gnome/) | 51.0 | 47.3 | Desktop | Backend implementation for xdg-desktop-portal for GNOME |
 | [yelp](https://bsd3.sh/packages/yelp/) | 49.2 | 42.3_2 | Desktop | Help browser for the GNOME desktop |
 | [yelp-xsl](https://bsd3.sh/packages/yelp-xsl/) | 49.0 | 42.4 | Available | DocBook XSLT stylesheets for yelp |
