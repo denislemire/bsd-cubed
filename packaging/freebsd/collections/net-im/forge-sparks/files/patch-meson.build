@@ -1,0 +1,19 @@
+# Emit JavaScript offline. The npm dependencies provide development types and tooling.
+
+--- meson.build.orig
++++ meson.build
+@@ -46,14 +45,0 @@
+-# Install node dependencies
+-cachedir = get_option('cachedir')
+-if cachedir == ''
+-  cachedir = meson.project_build_root() / 'npm-cache'
+-endif
+-
+-npm = find_program('npm')
+-npm_ci = custom_target(
+-  command: [npm, 'ci', '--cache', cachedir],
+-  console: true,
+-  depend_files: files('package-lock.json'),
+-  output: 'npm-ci',
+-)
+-

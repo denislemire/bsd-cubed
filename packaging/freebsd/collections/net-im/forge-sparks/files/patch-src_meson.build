@@ -1,0 +1,6 @@
+# Emit JavaScript offline. The npm dependencies provide development types and tooling.
+
+--- src/meson.build.orig
++++ src/meson.build
+@@ -29 +28,0 @@
+-  depends: [npm_ci],

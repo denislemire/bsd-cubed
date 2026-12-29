@@ -1,11 +1,8 @@
 PORTNAME=	forge-sparks
-DISTVERSION=	1.0.1
+DISTVERSION=	1.1.0
 CATEGORIES=	net-im gnome
 USE_GITHUB=	yes
 GH_ACCOUNT=	rafaelmardojai
-GH_PROJECT=	forge-sparks
-GH_TAGNAME=	1.0.1
-GH_TUPLE=	sonnyp:troll:595965429fa9aea1dd7bc4429f7bd5337343e04e:troll/troll
 
 MAINTAINER=	denis@lemire.name
 COMMENT=	Read Git forge notifications
@@ -15,7 +12,8 @@ LICENSE=	MIT
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
 BUILD_DEPENDS=	blueprint-compiler:devel/blueprint-compiler \
-		gjs:lang/gjs
+		gjs:lang/gjs \
+		tsc:lang/typescript-go
 RUN_DEPENDS=	gjs:lang/gjs \
 		libportal-gtk4>0:deskutils/libportal-gtk4 \
 		libsecret>0:security/libsecret \
