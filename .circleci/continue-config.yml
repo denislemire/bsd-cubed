@@ -18,6 +18,23 @@ parameters:
     type: boolean
     default: false
 
+commands:
+  verify-freebsd-152:
+    steps:
+      - run:
+          name: Verify FreeBSD 15.2 runner kernel and userland
+          command: |
+            set -eu
+            uname -v
+            freebsd-version -ku
+            test "$(uname -m)" = amd64
+            for version in "$(uname -r)" "$(freebsd-version -u)"; do
+              case "$version" in
+                15.2-RELEASE|15.2-RELEASE-p[0-9]*) ;;
+                *) echo "Unexpected FreeBSD version $version" >&2; exit 1 ;;
+              esac
+            done
+
 # Each update job has its own disposable machine. Signing and promotion stay separate.
 jobs:
   check-catalog:
@@ -57,9 +74,10 @@ jobs:
       BSD3_CI_PORTS_ROOT: /var/tmp/bsd3-ci-ports
       PORTSDIR: /var/tmp/bsd3-ci-ports
     machine:
-      image: freebsd-15.1:current
-    resource_class: freebsd.medium
+      image: freebsd-15.2:current
+    resource_class: freebsd.release152-medium
     steps:
+      - verify-freebsd-152
       - checkout
       - run:
           name: Install build and ports validation dependencies
@@ -146,9 +164,10 @@ jobs:
       BSD3_CI_PORTS_ROOT: /usr/ports
       PORTSDIR: /usr/ports
     machine:
-      image: freebsd-15.1:current
-    resource_class: freebsd.medium
+      image: freebsd-15.2:current
+    resource_class: freebsd.release152-medium
     steps:
+      - verify-freebsd-152
       - checkout
       - run:
           name: Check GNOME 51 patches and stage the native Session build
